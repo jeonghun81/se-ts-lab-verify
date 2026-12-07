@@ -1,0 +1,3 @@
+epoch=1796632427 run_seconds=0.023 block_size=1048576 bytes=20971520 status=ok
+epoch=1796632428 run_seconds=0.023 block_size=1048576 bytes=20971520 status=ok
+epoch=1796632429 run_seconds=0.021 block_size=1048576 bytes=20971520 status=ok
