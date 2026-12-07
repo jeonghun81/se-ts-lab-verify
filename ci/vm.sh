@@ -37,4 +37,4 @@ $S 'cd raw; sudo bash ~/cleanup.sh -y > cleanup.txt 2>&1; echo "rc=$?" >> cleanu
     sudo chmod -R a+r .' 
 $S 'tar czf - raw' | tar xzf - -C ../out
 cp console.log ../out/raw/ || true
-grep -E "^(=====|###|rc=)|Success" ../out/raw/drive.log || true
+grep -E "^(=====|###|rc=)|Success|FAIL" ../out/raw/drive.log || true
