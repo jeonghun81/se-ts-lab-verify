@@ -1,0 +1,5 @@
+pids: 6889                         1 6891.0000 6891.0000
+master=6881 workers=4              1   0.0000   0.0000
+/api/v1/products -                99   0.0046   0.0081
+/api/v1/orders own                49   0.0004   0.0061
+/api/v1/orders partner-b          16  19.1961  20.3022

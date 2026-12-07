@@ -1,0 +1,12 @@
+    54.88%  libpython3.12.so.1.0  [.] sre_ucs2_match
+    17.89%  libpython3.12.so.1.0  [.] sre_ucs1_charset
+    11.59%  libpython3.12.so.1.0  [.] sre_ucs2_count
+     9.35%  libc.so.6             [.] __memmove_avx_unaligned_erms
+     2.64%  libpython3.12.so.1.0  [.] sre_ucs2_match.cold
+     1.22%  libpython3.12.so.1.0  [.] memcpy@plt
+     0.81%  [kernel.kallsyms]     [k] irqentry_exit_to_user_mode
+     0.61%  [kernel.kallsyms]     [k] finish_task_switch.isra.0
+     0.41%  [kernel.kallsyms]     [k] handle_softirqs
+     0.20%  [kernel.kallsyms]     [k] __rseq_handle_notify_resume
+     0.20%  [kernel.kallsyms]     [k] kmem_cache_free
+     0.20%  libpython3.12.so.1.0  [.] _PyUnicode_IsWhitespace
