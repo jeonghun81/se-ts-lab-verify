@@ -716,15 +716,15 @@ judge_load_line() {
 
 check_load_health() {
   # 조치 뒤 새로 기록된 10초 구간 중 연속 2개가 모두 기준을 만족해야 PASS.
-  # 조치 직후 밀려 있던 요청이 빠지는 동안(안정화)은 최대 LOAD_SETTLE_S초까지 기다린다.
+  # 조치 직후 밀려 있던 요청이 빠지는 동안(안정화)은 최대 LOAD_SETTLE_S초(기본 180초)까지 기다린다.
   local n="$1" want got rexp t0 lines r i a b ra rb deadline
   want=$(expected_load_args "$n")
   got=$(sed -n 's/^LOAD_ARGS=//p' "$ETC_DIR/load.env" 2>/dev/null | tail -1)
   if [[ $got != "$want" ]]; then ng "부하 설정이 바뀌었습니다 (기대: $want / 현재: ${got:-없음}). 요청을 줄이는 것은 해결이 아닙니다"; return; fi
   rexp=0; [[ $want =~ --bad-every\ ([1-9][0-9]*) ]] && rexp=$(awk -v k="${BASH_REMATCH[1]}" 'BEGIN{print 1/k}')
-  t0=$(date +%s); deadline=$((t0 + ${LOAD_SETTLE_S:-90}))
+  t0=$(date +%s); deadline=$((t0 + ${LOAD_SETTLE_S:-180}))
   a=""; b=""; ra=""; rb=""
-  for ((i = 0; i < ${LOAD_SETTLE_S:-90} + 25; i++)); do
+  for ((i = 0; i < ${LOAD_SETTLE_S:-180} + 25; i++)); do
     lines=$(awk -v t="$t0" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null | tail -2 || true)
     if [[ $(grep -c . <<< "$lines") -ge 2 ]]; then
       a=$(sed -n 1p <<< "$lines"); b=$(sed -n 2p <<< "$lines")
@@ -753,7 +753,7 @@ check() {
   cur=$(cat "$STATE_DIR/current" 2>/dev/null || true)
   [[ $cur == "$n" ]] || die "지금 진행 중인 실습은 '${cur:-없음}'입니다. 실습 $n 을 채점하려면 먼저 sudo bash $0 start $n"
   pass=0; fail=0
-  echo "== 실습 $n 자가 확인 (약 40초~2분) =="
+  echo "== 실습 $n 자가 확인 (약 40초~3분) =="
   systemctl is-active --quiet se-ts-order-api && ok "주문 API 서비스 동작 중" \
     || ng "주문 API 서비스가 멈춰 있습니다 (서비스를 멈추는 것은 해결이 아닙니다)"
   if grep -qx 'LOAD_ARGS=.*' "$ETC_DIR/load.env" && systemctl is-active --quiet se-ts-load; then
@@ -842,7 +842,7 @@ check() {
   fi
   c_red "결과: 아직 해결되지 않음 (실패 $fail 항목)."
   if [[ $n == 2 || $n == 4 ]]; then
-    echo "  참고: 서비스를 재시작하지 않고 설정만 바꾼 직후라면 밀린 요청이 남아 있을 수 있습니다. 1~2분 뒤 다시 check 해 보세요."
+    echo "  참고: 서비스를 재시작하지 않고 설정만 바꾼 직후라면 밀린 요청이 남아 있을 수 있습니다. 1~2분 뒤 다시 check 해 보세요 (check는 이미 최대 3분 기다렸습니다)."
     bench_note
   fi
   return 1
