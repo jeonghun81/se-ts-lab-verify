@@ -10,7 +10,6 @@ for n in 1 2 3 4; do
   ck "lab$n broken" $n
   case $n in
    1) W=$(pgrep -P $(api) | head -1)
-      timeout 20 perf top -p $W --stdio -E 15 -d 5 > lab1_perftop.txt 2>&1 || true
       perf record -F 99 -g -p $W -o /tmp/p.data -- sleep 10 >/dev/null 2>&1; perf report -i /tmp/p.data --stdio --no-children --sort dso,sym -g none 2>/dev/null | grep -E "^ +[0-9]" | head -25 > lab1_perf_flat.txt; perf report -i /tmp/p.data --stdio --children --sort sym -g none 2>/dev/null | grep -E "^ +[0-9]" | head -30 > lab1_perf_children.txt
       awk '{n[$3" "$4]++; s[$3" "$4]+=$6; if($6>m[$3" "$4])m[$3" "$4]=$6} END{for(k in n) printf "%-30s %5d %8.4f %8.4f\n", k, n[k], s[k]/n[k], m[k]}' /var/log/se-ts-lab-api/access.log > lab1_access_agg.txt
       tail -3 /var/log/se-ts-lab-load/load.log > lab1_load.txt
@@ -40,4 +39,15 @@ done
 echo "===== lab 4 permanent fix (drop-in edit)"; bash $L start 4; sleep 40
 sed -i 's/^CPUQuota=.*/CPUQuota=400%/' /etc/systemd/system/se-ts-order-api.service.d/40-limits.conf; systemctl daemon-reload; systemctl restart se-ts-order-api; sleep 20; ck "lab4 fixed(drop-in)" 4; bash $L reset
 echo ===== wrong-number test; bash $L start 1; sleep 5; bash $L check 2; echo "rc=$?"; bash $L reset
+echo "===== diag"
+bash $L start 2 >/dev/null; systemctl stop se-ts-load; sed -i 's/^WORKERS=.*/WORKERS=4/' $E/order-api.env; systemctl restart se-ts-order-api; sleep 8
+for i in 1 2 3 4 5; do curl -s -o /dev/null -w 'report(-X perf) %{time_total}\n' http://127.0.0.1:8080/api/v1/report; done
+sed -i 's/^PYTHON_OPTS=.*/PYTHON_OPTS=/' $E/order-api.env; systemctl restart se-ts-order-api; sleep 8
+for i in 1 2 3 4 5; do curl -s -o /dev/null -w 'report(no perf) %{time_total}\n' http://127.0.0.1:8080/api/v1/report; done
+bash $L reset >/dev/null
+TIMEFORMAT="dd bs=1M real %R user %U sys %S"; for i in 1 2 3; do time dd if=/dev/zero of=/tmp/dd.out bs=1048576 count=20 status=none; done 2>&1
+readlink -f $(command -v dd); dd --version 2>&1 | head -1
+TIMEFORMAT="gnudd bs=1M real %R"; command -v gnudd && for i in 1 2; do time gnudd if=/dev/zero of=/tmp/dd.out bs=1048576 count=20 status=none; done 2>&1
+grep -E "run_seconds" /var/log/se-ts-lab-batch/batch.log 2>/dev/null | tail -3; sed -n '1,80p' /opt/se-ts-lab/*batch* 2>/dev/null | grep -n "dd\|time" | head
+python3 -c "import sys,sysconfig;print(sys.version);print(sysconfig.get_config_var('CFLAGS'))"
 echo DRIVE-DONE
