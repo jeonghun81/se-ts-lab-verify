@@ -55,6 +55,12 @@ pass=0; fail=0; check_load_health 2 >/dev/null; expect "두 구간 중 하나만
 { echo "epoch=1001 window_s=10.0 target_rps=45 offered=450 sent=450 ok=450 rejected=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
   echo "epoch=1011 window_s=10.0 target_rps=45 offered=451 sent=451 ok=448 rejected=0 error=0 timeout=0 skipped=0 inflight=3 avg_s=0.04"; } > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "두 구간 모두 정상 → PASS" 0 $(( fail>0 ))
+G="target_rps=45 offered=450 sent=450 ok=450 rejected=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
+B="target_rps=45 offered=450 sent=256 ok=271 rejected=0 error=0 timeout=30 skipped=194 inflight=79 avg_s=2.1"
+{ echo "epoch=1001 window_s=10.0 $B"; echo "epoch=1011 window_s=10.0 $B"; echo "epoch=1021 window_s=10.0 $G"; echo "epoch=1031 window_s=10.0 $G"; } > "$LOAD_LOG"
+pass=0; fail=0; check_load_health 2 >/dev/null; expect "조치 직후 밀린 요청이 빠진 뒤 연속 2구간 정상 → PASS" 0 $(( fail>0 ))
+{ echo "epoch=1001 window_s=10.0 $G"; echo "epoch=1011 window_s=10.0 $G"; echo "epoch=1021 window_s=10.0 $B"; } > "$LOAD_LOG"
+pass=0; fail=0; check_load_health 2 >/dev/null; expect "안정화 시간 안에 마지막 연속 2구간이 정상이 아님 → FAIL" 1 $(( fail>0 ))
 unset -f sleep date
 
 echo "== 3. preflight 충돌 검사 (B01)"

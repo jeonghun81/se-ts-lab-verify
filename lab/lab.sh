@@ -693,24 +693,31 @@ judge_load_line() {
 }
 
 check_load_health() {
-  # 조치 뒤 새로 기록된 10초 구간 2개가 모두 기준을 만족해야 PASS
-  local n="$1" want got rexp t0 lines l r i
+  # 조치 뒤 새로 기록된 10초 구간 중 연속 2개가 모두 기준을 만족해야 PASS.
+  # 조치 직후 밀려 있던 요청이 빠지는 동안(안정화)은 최대 LOAD_SETTLE_S초까지 기다린다.
+  local n="$1" want got rexp t0 lines r i a b ra rb deadline
   want=$(expected_load_args "$n")
   got=$(sed -n 's/^LOAD_ARGS=//p' "$ETC_DIR/load.env" 2>/dev/null | tail -1)
   if [[ $got != "$want" ]]; then ng "부하 설정이 바뀌었습니다 (기대: $want / 현재: ${got:-없음}). 요청을 줄이는 것은 해결이 아닙니다"; return; fi
   rexp=0; [[ $want =~ --bad-every\ ([1-9][0-9]*) ]] && rexp=$(awk -v k="${BASH_REMATCH[1]}" 'BEGIN{print 1/k}')
-  t0=$(date +%s)
-  for i in $(seq 30); do   # 새 구간 2개를 기다림 (최대 30초)
+  t0=$(date +%s); deadline=$((t0 + ${LOAD_SETTLE_S:-90}))
+  a=""; b=""; ra=""; rb=""
+  for ((i = 0; i < ${LOAD_SETTLE_S:-90} + 25; i++)); do
     lines=$(awk -v t="$t0" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null | tail -2 || true)
-    [[ $(grep -c . <<< "$lines") -ge 2 ]] && break
+    if [[ $(grep -c . <<< "$lines") -ge 2 ]]; then
+      a=$(sed -n 1p <<< "$lines"); b=$(sed -n 2p <<< "$lines")
+      ra=$(judge_load_line "$a" "$rexp"); rb=$(judge_load_line "$b" "$rexp")
+      [[ $ra == OK* && $rb == OK* ]] && break
+      (( $(date +%s) >= deadline )) && break
+    fi
     sleep 1
   done
-  if [[ $(grep -c . <<< "$lines") -lt 2 ]]; then ng "부하 발생기의 새 기록이 없습니다 (부하가 멈췄을 수 있음, $LOAD_LOG)"; return; fi
+  if [[ -z $b ]]; then ng "부하 발생기의 새 기록이 없습니다 (부하가 멈췄을 수 있음, $LOAD_LOG)"; return; fi
   i=0
-  while read -r l; do
-    i=$((i+1)); r=$(judge_load_line "$l" "$rexp")
+  for r in "$ra" "$rb"; do
+    i=$((i+1))
     if [[ $r == OK* ]]; then ok "부하 구간 $i 정상: ${r#OK }"; else ng "부하 구간 $i 이상: ${r#NG }"; fi
-  done <<< "$lines"
+  done
 }
 
 cgroup_path() { echo "/sys/fs/cgroup$(systemctl show -p ControlGroup --value se-ts-order-api 2>/dev/null)"; }
@@ -724,7 +731,7 @@ check() {
   cur=$(cat "$STATE_DIR/current" 2>/dev/null || true)
   [[ $cur == "$n" ]] || die "지금 진행 중인 실습은 '${cur:-없음}'입니다. 실습 $n 을 채점하려면 먼저 sudo bash $0 start $n"
   pass=0; fail=0
-  echo "== 실습 $n 자가 확인 (약 40초~1분) =="
+  echo "== 실습 $n 자가 확인 (약 40초~2분) =="
   systemctl is-active --quiet se-ts-order-api && ok "주문 API 서비스 동작 중" \
     || ng "주문 API 서비스가 멈춰 있습니다 (서비스를 멈추는 것은 해결이 아닙니다)"
   if grep -qx 'LOAD_ARGS=.*' "$ETC_DIR/load.env" && systemctl is-active --quiet se-ts-load; then
