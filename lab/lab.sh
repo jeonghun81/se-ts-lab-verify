@@ -500,6 +500,25 @@ cleanup_assets() {
   if [[ $keep != keep-state && -f $STATE_DIR/$MARK && ! -L $STATE_DIR ]]; then rm -rf "$STATE_DIR"; fi
 }
 
+# 기준 환경 허용 범위: 집계 요청 1건 계산 시간(중앙값)이 BENCH_MAX초 이하이면
+# 워커 4개로 초당 45건을 충분한 여유를 두고 처리한다 (Evidence v0.5 참조).
+BENCH_MAX=0.045
+cpu_bench() {
+  python3 -X perf -c 'import time,statistics
+t=[]
+for _ in range(15):
+    a=time.perf_counter(); sum(i*i for i in range(600000)); t.append(time.perf_counter()-a)
+print(f"{statistics.median(t):.4f}")' 2>/dev/null || python3 -c 'import time;a=time.perf_counter();sum(i*i for i in range(600000));print(f"{time.perf_counter()-a:.4f}")'
+}
+
+bench_note() {   # 기준보다 느린 VM이면 안내
+  local b; b=$(cat "$STATE_DIR/cpu_bench" 2>/dev/null || true)
+  [[ -n $b ]] || return 0
+  if awk -v b="$b" -v m="$BENCH_MAX" 'BEGIN{exit !(b>m)}'; then
+    c_ylw "[lab] 이 VM의 집계 요청 1건 계산 시간은 ${b}초로 기준(${BENCH_MAX}초 이하)보다 느립니다. 실습 2·4는 정답 조치 뒤에도 부하 기준을 못 맞출 수 있습니다. 더 빠른 CPU의 VM을 쓰거나 vCPU를 늘리세요."
+  fi
+}
+
 setup() {
   local u n
   need_root setup
@@ -531,6 +550,9 @@ setup() {
   echo "version=$LAB_VERSION os=$OS_FAMILY date=$(date -Is)" > "$STATE_DIR/installed"
   rm -f "$STATE_DIR/setup-failed"
   c_grn "[lab] 설치 완료."
+  cpu_bench > "$STATE_DIR/cpu_bench" || true
+  info "집계 요청 1건 계산 시간(중앙값): $(cat "$STATE_DIR/cpu_bench")초 (기준 ${BENCH_MAX}초 이하)"
+  bench_note
   info "이번 설치로 새로 설치되거나 버전이 바뀐 패키지 $(wc -l < "$STATE_DIR/pkgs.changed")개 (목록: $STATE_DIR/pkgs.changed)"
   info "cleanup은 패키지를 지우지 않습니다. VM을 완전히 되돌리려면 스냅샷을 복원하세요."
 }
@@ -819,6 +841,10 @@ check() {
     return 0
   fi
   c_red "결과: 아직 해결되지 않음 (실패 $fail 항목)."
+  if [[ $n == 2 || $n == 4 ]]; then
+    echo "  참고: 서비스를 재시작하지 않고 설정만 바꾼 직후라면 밀린 요청이 남아 있을 수 있습니다. 1~2분 뒤 다시 check 해 보세요."
+    bench_note
+  fi
   return 1
 }
 
@@ -839,6 +865,7 @@ status() {
   echo "OS: $OS_PRETTY (family=$OS_FAMILY, 지원 대상 버전=$OS_TARGET — 인수시험 상태는 Evidence 참조)"
   if installed; then echo "설치: $(cat "$STATE_DIR/installed")"; else echo "설치: 안 됨"; fi
   echo "진행 중 실습: $(cat "$STATE_DIR/current" 2>/dev/null || echo 없음)"
+  echo "집계 요청 1건 계산 시간: $(cat "$STATE_DIR/cpu_bench" 2>/dev/null || echo 미측정)초 (기준 ${BENCH_MAX}초 이하)"
   for u in "${UNITS[@]}"; do printf '  %-18s %s\n' "$u" "$(systemctl is-active "$u" 2>/dev/null || true)"; done
 }
 
