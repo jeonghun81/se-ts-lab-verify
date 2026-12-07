@@ -429,6 +429,10 @@ setup() {
   need_root setup
   detect_os
   if installed; then info "이미 설치되어 있습니다."; return 0; fi
+  n=$(nproc)
+  if (( n < 4 )) && [[ ${SE_TS_ALLOW_SMALL:-} != 1 ]]; then
+    die "vCPU가 ${n}개입니다. 실습 2·4는 vCPU 4개 기준이라 정답 조치 후에도 응답 기준을 못 맞출 수 있습니다. VM을 vCPU 4개로 늘린 뒤 다시 실행하세요. (그대로 진행: sudo SE_TS_ALLOW_SMALL=1 bash lab.sh setup)"
+  fi
   [[ $OS_VERIFIED == yes ]] || c_ylw "[lab] 검증 대상이 아닌 OS입니다(${OS_PRETTY}). 계속 진행합니다."
   preflight
   mkdir -p "$STATE_DIR"; touch "$STATE_DIR/$MARK"

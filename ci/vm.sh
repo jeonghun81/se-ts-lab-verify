@@ -29,7 +29,7 @@ S="ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerA
 for i in $(seq 90); do $S 'test -f /run/seed-done' 2>/dev/null && break; sleep 5; done
 scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i key -P 2222 ../lab/lab.sh ../lab/cleanup.sh ../ci/drive.sh lab@127.0.0.1:~/
 $S 'mkdir -p raw; cd raw; { cat /etc/os-release; uname -r; python3 -V; systemctl --version | head -1; nproc; lscpu | grep "Model name"; getenforce 2>/dev/null || true; } > versions.txt 2>&1'
-$S 'cd raw; sudo bash ~/lab.sh setup > setup.txt 2>&1; echo "setup rc=$?" >> setup.txt'
+$S 'cd raw; sudo SE_TS_ALLOW_SMALL=1 bash ~/lab.sh setup > setup.txt 2>&1; echo "setup rc=$?" >> setup.txt'
 $S 'cd raw; sudo bash ~/drive.sh > drive.log 2>&1 || true'
 $S 'cd raw; sudo bash ~/cleanup.sh -y > cleanup.txt 2>&1; echo "rc=$?" >> cleanup.txt
     { systemctl list-units "se-ts-*" --all --no-legend; sudo ls -d /opt/se-ts* /etc/se-ts* /var/lib/se-ts* /var/log/se-ts* /etc/systemd/system/se-ts* /run/systemd/system.control/se-ts* /var/log/private/se-ts* /var/lib/private/se-ts* 2>/dev/null; } > after_cleanup.txt
