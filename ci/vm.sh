@@ -21,7 +21,7 @@ runcmd:
 EOC
 printf 'instance-id: v1\nlocal-hostname: lab-%s\n' "$OS" > meta-data
 cloud-localds seed.iso user-data meta-data
-qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 8192 \
+qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp "$(nproc)" -m 4096 \
   -drive file=disk.qcow2,if=virtio -drive file=seed.iso,if=virtio,format=raw \
   -netdev user,id=n0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=n0 \
   -display none -serial file:"$W/console.log" -daemonize
