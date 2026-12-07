@@ -14,11 +14,12 @@
 #          VM을 실습 전 상태로 완전히 되돌리는 방법은 스냅샷 복원뿐입니다.
 #          cleanup은 랩이 만든 자산만 지우며, 설치·업그레이드된 패키지는 그대로 둡니다.
 #          앱은 127.0.0.1:8080 에만 열리며 방화벽 설정은 바꾸지 않습니다.
-# 버전   : v0.3 (2026-12-07) — Rocky Linux·Ubuntu VM 전체 실행 검증 전
+# 버전   : v0.5 (2026-12-07) — 기준 환경 Rocky Linux 10.3, vCPU 4. 인수시험 결과는 Evidence 참조
+#          Ubuntu 26.04는 추가 지원 검증 대상
 # =============================================================================
 set -euo pipefail
 
-LAB_VERSION="0.3"
+LAB_VERSION="0.5"
 APP_DIR=/opt/se-ts-lab
 ETC_DIR=/etc/se-ts-lab
 STATE_DIR=/var/lib/se-ts-lab
@@ -30,9 +31,18 @@ API_LOG=/var/log/se-ts-lab-api/access.log
 LOAD_LOG=/var/log/se-ts-lab-load/load.log
 BATCH_LOG=/var/log/se-ts-lab-batch/batch.log
 MARK=".se-ts-lab-owned"
+LOG_ROOT=/var/log
+LIB_ROOT=/var/lib
+PKG_REC_DIR=/root
 PORT=8080
 BASE_URL="http://127.0.0.1:${PORT}"
 DROPIN_DIR="$UNIT_DIR/se-ts-order-api.service.d"
+DROPIN_FILE="$DROPIN_DIR/40-limits.conf"
+LAB_TAG="SE-TS-001 lab"
+# systemctl set-property 가 만드는 드롭인 (런타임 / 영구)
+CTRL_DIRS=(/run/systemd/system.control /etc/systemd/system.control)
+# 유닛 파일이 놓일 수 있는 위치 (이 중 어디에든 같은 이름이 있으면 충돌)
+UNIT_PATHS=(/etc/systemd/system /run/systemd/system /etc/systemd/system.control /run/systemd/system.control /run/systemd/transient /usr/lib/systemd/system /lib/systemd/system /usr/local/lib/systemd/system)
 
 c_red() { printf '\033[31m%s\033[0m\n' "$*"; }
 c_grn() { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -55,8 +65,8 @@ detect_os() {
     *) die "지원하지 않는 OS입니다: ${OS_PRETTY}" ;;
   esac
   case "${ID}:${VERSION_ID:-}" in
-    rocky:10*|ubuntu:26.04*) OS_VERIFIED=yes ;;
-    *) OS_VERIFIED=no ;;
+    rocky:10*|ubuntu:26.04*) OS_TARGET=yes ;;   # 지원 대상 버전인지일 뿐, 인수시험 통과를 뜻하지 않음
+    *) OS_TARGET=no ;;
   esac
   command -v systemctl >/dev/null || die "systemd가 필요합니다."
 }
@@ -72,29 +82,43 @@ manifest_add() { mkdir -p "$STATE_DIR"; echo "$1 $2" >> "$STATE_DIR/manifest"; }
 
 port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; }
 
+exists() { [[ -e $1 || -L $1 ]]; }   # 끊어진 심볼릭 링크도 "있음"으로 본다
+
 preflight() {
-  # 이미 있는 것을 덮어쓰지 않는다: 랩 표시가 없는 같은 이름의 자산이 있으면 중단
-  local p u n bad=0
+  # 이미 있는 것을 덮어쓰거나 지우지 않는다. 랩이 만든 것이 아닌 같은 이름의 자산이 하나라도 있으면 중단
+  local p u n d bad=0
   for p in "$APP_DIR" "$ETC_DIR" "$STATE_DIR"; do
-    if [[ -e $p && ! -f $p/$MARK ]]; then c_red "  이미 있는 경로: $p (이 랩이 만든 것이 아님)"; bad=1; fi
+    if [[ -L $p ]]; then c_red "  심볼릭 링크로 된 경로: $p"; bad=1
+    elif exists "$p" && [[ ! -f $p/$MARK ]]; then c_red "  이미 있는 경로: $p (이 랩이 만든 것이 아님)"; bad=1; fi
   done
   for u in "${UNITS[@]}"; do
-    if [[ -e $UNIT_DIR/$u.service ]] && ! grep -q "SE-TS-001 lab" "$UNIT_DIR/$u.service" 2>/dev/null; then
-      c_red "  이미 있는 서비스: $u.service"; bad=1
-    fi
-    if [[ ! -e $UNIT_DIR/$u.service ]] && systemctl cat "$u.service" >/dev/null 2>&1; then
+    for d in "${UNIT_PATHS[@]}"; do
+      if exists "$d/$u.service"; then
+        if [[ $d == "$UNIT_DIR" && ! -L $d/$u.service ]] && grep -q "$LAB_TAG" "$d/$u.service" 2>/dev/null; then :
+        else c_red "  이미 있는 서비스 파일: $d/$u.service"; bad=1; fi
+      fi
+      if exists "$d/$u.service.d"; then
+        # 랩이 남긴 빈 드롭인 디렉터리나 랩 드롭인만 있는 경우가 아니면 충돌
+        if [[ $d == "$UNIT_DIR" && $u == se-ts-order-api && ! -L $d/$u.service.d ]] \
+           && [[ -z $(find "$d/$u.service.d" -mindepth 1 ! -path "$DROPIN_FILE" 2>/dev/null) ]]; then :
+        else c_red "  이미 있는 드롭인 설정: $d/$u.service.d"; bad=1; fi
+      fi
+    done
+    if systemctl cat "$u.service" >/dev/null 2>&1 && ! exists "$UNIT_DIR/$u.service"; then
       c_red "  같은 이름의 서비스가 다른 위치에 있음: $u.service"; bad=1
     fi
   done
   for n in "${LOGNAMES[@]}"; do
-    if [[ -e /var/log/$n || -e /var/log/private/$n ]] && [[ ! -f $STATE_DIR/manifest ]]; then
-      c_red "  이미 있는 로그 경로: /var/log/$n"; bad=1
-    fi
+    for p in "$LOG_ROOT/$n" "$LIB_ROOT/$n" "$LOG_ROOT/private/$n" "$LIB_ROOT/private/$n"; do
+      if exists "$p" && ! grep -qx "logname $n" "$STATE_DIR/manifest" 2>/dev/null; then
+        c_red "  이미 있는 로그·상태 경로: $p"; bad=1
+      fi
+    done
   done
   if port_in_use && ! systemctl is-active --quiet se-ts-order-api 2>/dev/null; then
     c_red "  127.0.0.1:$PORT 를 다른 프로그램이 쓰고 있습니다"; bad=1
   fi
-  [[ $bad -eq 0 ]] || die "충돌이 있어 설치하지 않았습니다. 실습 전용 VM에서 실행하세요."
+  [[ $bad -eq 0 ]] || die "충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요."
 }
 
 # ---------------------------------------------------------------- 설치
@@ -225,9 +249,12 @@ PYEOF
   cat > "$APP_DIR/load_lab.py" <<'PYEOF'
 # -*- coding: utf-8 -*-
 """SE-TS-001 실습용 부하 발생기 (교육용)
-- 목표 RPS로 요청을 보내고 10초마다 실제 결과를 $LOGS_DIRECTORY/load.log 에 남긴다.
-  형식: epoch=초 sent=보낸건수 ok=2xx건수 rejected=4xx건수 error=5xx·연결실패 timeout=시간초과
-        skipped=앞선 요청이 밀려 보내지 못한 건수 avg_s=평균응답
+- 목표 RPS(초당 요청 수)에 맞춰 요청을 보내고, 10초마다 그 구간의 결과를 $LOGS_DIRECTORY/load.log 에 남긴다.
+  형식: epoch=초 window_s=구간길이 target_rps=목표 offered=보내야 했던 건수(=sent+skipped)
+        sent=실제로 보낸 건수 ok=2xx rejected=4xx error=5xx·연결실패 timeout=시간초과
+        skipped=대기 중 요청이 상한(150)을 넘어 보내지 못한 건수 inflight=기록 시점에 응답을 기다리는 건수
+        avg_s=완료된 요청의 평균 응답 시간
+  ok·rejected 등 완료 건수는 그 구간에 '끝난' 요청 수라서, 앞 구간에 보낸 요청이 섞일 수 있다.
 """
 import argparse, json, os, sys, threading, time, urllib.error, urllib.request
 
@@ -236,6 +263,8 @@ BAD_MEMO = "부재시경비실에맡겨주세요항상감사합니다문앞에�
 MODE = "orders"
 LOCK = threading.Lock()
 ST = dict(sent=0, ok=0, rejected=0, error=0, timeout=0, skipped=0, t=0.0)
+INFLIGHT = [0]
+TARGET = [0.0]
 MAX_INFLIGHT = 150   # 동시에 기다리는 요청 상한. 넘으면 보내지 않고 skipped로 센다
 
 
@@ -243,6 +272,7 @@ def bump(k, dt):
     with LOCK:
         ST[k] += 1
         ST["t"] += dt
+        INFLIGHT[0] -= 1
 
 
 def req(url, bad, i):
@@ -268,16 +298,21 @@ def req(url, bad, i):
 
 
 def reporter(out):
+    last = time.time()
     while True:
         time.sleep(10)
         with LOCK:
+            now = time.time()
             s = dict(ST)
+            infl = INFLIGHT[0]
             for k in ST:
                 ST[k] = 0 if k != "t" else 0.0
+        win, last = now - last, now
         done = s["ok"] + s["rejected"] + s["error"] + s["timeout"]
         avg = s["t"] / done if done else 0
-        out.write(f"epoch={int(time.time())} sent={s['sent']} ok={s['ok']} rejected={s['rejected']} "
-                  f"error={s['error']} timeout={s['timeout']} skipped={s['skipped']} avg_s={avg:.3f}\n")
+        out.write(f"epoch={int(now)} window_s={win:.1f} target_rps={TARGET[0]:g} offered={s['sent'] + s['skipped']} "
+                  f"sent={s['sent']} ok={s['ok']} rejected={s['rejected']} error={s['error']} timeout={s['timeout']} "
+                  f"skipped={s['skipped']} inflight={infl} avg_s={avg:.3f}\n")
         out.flush()
 
 
@@ -290,22 +325,29 @@ if __name__ == "__main__":
     ap.add_argument("--mode", choices=["orders", "report"], default="orders")
     a = ap.parse_args()
     MODE = a.mode
+    TARGET[0] = a.rps
     d = os.environ.get("LOGS_DIRECTORY")
     out = open(os.path.join(d.split(":")[0], "load.log"), "a") if d else sys.stdout
     threading.Thread(target=reporter, args=(out,), daemon=True).start()
-    end = time.time() + a.seconds if a.seconds else None
+    t0 = time.time()
+    end = t0 + a.seconds if a.seconds else None
     i = 0
     while end is None or time.time() < end:
         i += 1
         bad = a.bad_every > 0 and i % a.bad_every == 0
-        if threading.active_count() < MAX_INFLIGHT:
-            with LOCK:
+        with LOCK:
+            room = INFLIGHT[0] < MAX_INFLIGHT
+            if room:
                 ST["sent"] += 1
-            threading.Thread(target=req, args=(a.url, bad, i), daemon=True).start()
-        else:
-            with LOCK:
+                INFLIGHT[0] += 1
+            else:
                 ST["skipped"] += 1
-        time.sleep(1 / a.rps)
+        if room:
+            threading.Thread(target=req, args=(a.url, bad, i), daemon=True).start()
+        # 목표 시각표(t0 + i/rps)에 맞춰 보낸다. 늦어지면 쉬지 않고 따라잡는다
+        delay = t0 + i / a.rps - time.time()
+        if delay > 0:
+            time.sleep(delay)
 PYEOF
 
   cat > "$APP_DIR/batch_job.sh" <<'SHEOF'
@@ -397,31 +439,65 @@ BLOCK_SIZE=1048576
 EOF
 }
 
+remove_lab_dropins() {
+  # 랩 서비스(se-ts-order-api)의 드롭인 중 랩이 만든 것과 set-property 가 만든 CPUQuota 파일만 지운다.
+  # systemctl revert 는 쓰지 않는다 (그 서비스의 모든 드롭인을 지우기 때문).
+  local d f left
+  if [[ -f $DROPIN_FILE && ! -L $DROPIN_FILE ]] && grep -q "$LAB_TAG" "$DROPIN_FILE"; then rm -f "$DROPIN_FILE"; fi
+  for d in "${CTRL_DIRS[@]}"; do
+    f="$d/se-ts-order-api.service.d/50-CPUQuota.conf"
+    [[ -f $f && ! -L $f ]] && rm -f "$f"
+    rmdir "$d/se-ts-order-api.service.d" 2>/dev/null || true
+  done
+  [[ -d $DROPIN_DIR && ! -L $DROPIN_DIR ]] && rmdir "$DROPIN_DIR" 2>/dev/null || true
+  for d in "$DROPIN_DIR" "${CTRL_DIRS[@]/%//se-ts-order-api.service.d}"; do
+    if [[ -d $d ]]; then
+      left=$(find "$d" -mindepth 1 -maxdepth 1 2>/dev/null | tr '\n' ' ')
+      [[ -n $left ]] && c_ylw "  [lab] 직접 만든 드롭인이 남아 있어 그대로 두었습니다: $left"
+    fi
+  done
+  return 0
+}
+
+allowed_unit() { local u; for u in "${UNITS[@]}"; do [[ $1 == "$UNIT_DIR/$u.service" ]] && return 0; done; return 1; }
+allowed_log()  { local n; for n in "${LOGNAMES[@]}"; do [[ $1 == "$n" ]] && return 0; done; return 1; }
+
+# shellcheck disable=SC2120  # setup 실패 trap 에서 keep-state 인자로 호출됨
 cleanup_assets() {
-  # manifest에 있는 것만 지운다
-  local kind path u n
+  # manifest에 있는 것 중, 랩이 만들 수 있는 경로이고 랩 표시가 있는 것만 지운다.
+  # $1 == keep-state 이면 설치 기록(STATE_DIR)은 남긴다 (setup 실패 시 복구 기록 보존)
+  local keep="${1:-}" kind path u n
   [[ -f $STATE_DIR/manifest ]] || return 0
   for u in "${UNITS[@]}"; do systemctl stop "$u.service" >/dev/null 2>&1 || true; done
+  remove_lab_dropins
   while read -r kind path; do
     case $kind in
       unit)
+        if ! allowed_unit "$path" || [[ -L $path ]]; then c_ylw "  [lab] 기록과 맞지 않아 건너뜀: $kind $path"; continue; fi
+        [[ -e $path ]] || continue
+        if ! grep -q "$LAB_TAG" "$path"; then c_ylw "  [lab] 랩 표시가 없어 지우지 않음: $path"; continue; fi
         u=$(basename "$path")
         systemctl disable "$u" >/dev/null 2>&1 || true
-        systemctl revert "$u" >/dev/null 2>&1 || true
-        rm -f "$path"; rm -rf "$path.d"
+        rm -f "$path"
         systemctl reset-failed "$u" >/dev/null 2>&1 || true ;;
       logname)
         n=$path
-        rm -rf "/var/log/private/$n" "/var/lib/private/$n"
-        [[ -L /var/log/$n ]] && rm -f "/var/log/$n"
-        [[ -L /var/lib/$n ]] && rm -f "/var/lib/$n"
-        [[ -d /var/log/$n && ! -L /var/log/$n ]] && rm -rf "/var/log/$n"
-        [[ -d /var/lib/$n && ! -L /var/lib/$n ]] && rm -rf "/var/lib/$n" ;;
+        if ! allowed_log "$n"; then c_ylw "  [lab] 기록과 맞지 않아 건너뜀: $kind $n"; continue; fi
+        rm -rf "${LOG_ROOT:?}/private/$n" "${LIB_ROOT:?}/private/$n"
+        [[ -L $LOG_ROOT/$n ]] && rm -f "$LOG_ROOT/$n"
+        [[ -L $LIB_ROOT/$n ]] && rm -f "$LIB_ROOT/$n"
+        [[ -d $LOG_ROOT/$n && ! -L $LOG_ROOT/$n ]] && rm -rf "${LOG_ROOT:?}/$n"
+        [[ -d $LIB_ROOT/$n && ! -L $LIB_ROOT/$n ]] && rm -rf "${LIB_ROOT:?}/$n" ;;
       dir)
+        case $path in "$APP_DIR"|"$ETC_DIR"|"$STATE_DIR") ;; *) c_ylw "  [lab] 기록과 맞지 않아 건너뜀: $kind $path"; continue ;; esac
+        [[ $path == "$STATE_DIR" ]] && continue          # 설치 기록은 맨 마지막에 따로 처리
+        [[ -L $path ]] && { c_ylw "  [lab] 심볼릭 링크라 지우지 않음: $path"; continue; }
         [[ -f $path/$MARK ]] && rm -rf "$path" ;;
+      *) c_ylw "  [lab] 알 수 없는 기록: $kind $path" ;;
     esac
   done < <(tac "$STATE_DIR/manifest")
   systemctl daemon-reload
+  if [[ $keep != keep-state && -f $STATE_DIR/$MARK && ! -L $STATE_DIR ]]; then rm -rf "$STATE_DIR"; fi
 }
 
 setup() {
@@ -433,25 +509,27 @@ setup() {
   if (( n < 4 )) && [[ ${SE_TS_ALLOW_SMALL:-} != 1 ]]; then
     die "vCPU가 ${n}개입니다. 실습 2·4는 vCPU 4개 기준이라 정답 조치 후에도 응답 기준을 못 맞출 수 있습니다. VM을 vCPU 4개로 늘린 뒤 다시 실행하세요. (그대로 진행: sudo SE_TS_ALLOW_SMALL=1 bash lab.sh setup)"
   fi
-  [[ $OS_VERIFIED == yes ]] || c_ylw "[lab] 검증 대상이 아닌 OS입니다(${OS_PRETTY}). 계속 진행합니다."
+  [[ $OS_TARGET == yes ]] || c_ylw "[lab] 지원 대상 버전이 아닌 OS입니다(${OS_PRETTY}). 계속 진행합니다."
   preflight
   mkdir -p "$STATE_DIR"; touch "$STATE_DIR/$MARK"
-  : > "$STATE_DIR/manifest"
+  # 앞선 설치 시도의 기록(manifest·패키지 변경)은 지우지 않고 이어 쓴다
+  [[ -f $STATE_DIR/manifest ]] || : > "$STATE_DIR/manifest"
   # 설치 도중 실패하면 지금까지 만든 랩 자산을 정리한다 (패키지는 그대로)
   # shellcheck disable=SC2154
-  trap 'rc=$?; if [[ $rc -ne 0 ]]; then c_red "[lab] 설치 중 오류(코드 $rc). 만든 자산을 정리합니다."; cleanup_assets || true; rm -rf "$STATE_DIR"; fi' EXIT
-  manifest_add dir "$STATE_DIR"
+  trap 'rc=$?; if [[ $rc -ne 0 ]]; then c_red "[lab] 설치 중 오류(코드 $rc). 만든 자산을 정리하고 기록은 $STATE_DIR 에 남깁니다."; cleanup_assets keep-state || true; echo "rc=$rc date=$(date -Is)" >> "$STATE_DIR/setup-failed"; c_ylw "[lab] 기록까지 지우려면: sudo bash $0 cleanup"; fi' EXIT
+  grep -qx "dir $STATE_DIR" "$STATE_DIR/manifest" || manifest_add dir "$STATE_DIR"
   pkg_snapshot > "$STATE_DIR/pkgs.before"
   install_packages
   pkg_snapshot > "$STATE_DIR/pkgs.after"
-  comm -13 "$STATE_DIR/pkgs.before" "$STATE_DIR/pkgs.after" > "$STATE_DIR/pkgs.changed" || true
-  manifest_add dir "$APP_DIR"; write_app
-  manifest_add dir "$ETC_DIR"; write_baseline_config
-  for u in "${UNITS[@]}"; do manifest_add unit "$UNIT_DIR/$u.service"; done
-  for n in "${LOGNAMES[@]}"; do manifest_add logname "$n"; done
+  comm -13 "$STATE_DIR/pkgs.before" "$STATE_DIR/pkgs.after" >> "$STATE_DIR/pkgs.changed" || true
+  grep -qx "dir $APP_DIR" "$STATE_DIR/manifest" || manifest_add dir "$APP_DIR"; write_app
+  grep -qx "dir $ETC_DIR" "$STATE_DIR/manifest" || manifest_add dir "$ETC_DIR"; write_baseline_config
+  for u in "${UNITS[@]}"; do grep -qx "unit $UNIT_DIR/$u.service" "$STATE_DIR/manifest" || manifest_add unit "$UNIT_DIR/$u.service"; done
+  for n in "${LOGNAMES[@]}"; do grep -qx "logname $n" "$STATE_DIR/manifest" || manifest_add logname "$n"; done
   write_units
   trap - EXIT
   echo "version=$LAB_VERSION os=$OS_FAMILY date=$(date -Is)" > "$STATE_DIR/installed"
+  rm -f "$STATE_DIR/setup-failed"
   c_grn "[lab] 설치 완료."
   info "이번 설치로 새로 설치되거나 버전이 바뀐 패키지 $(wc -l < "$STATE_DIR/pkgs.changed")개 (목록: $STATE_DIR/pkgs.changed)"
   info "cleanup은 패키지를 지우지 않습니다. VM을 완전히 되돌리려면 스냅샷을 복원하세요."
@@ -460,8 +538,7 @@ setup() {
 # ---------------------------------------------------------------- 시나리오
 stop_all() {
   systemctl stop "${UNITS[@]/%/.service}" >/dev/null 2>&1 || true
-  systemctl revert se-ts-order-api.service >/dev/null 2>&1 || true   # set-property 등 런타임·드롭인 설정 제거
-  rm -rf "$DROPIN_DIR"
+  remove_lab_dropins   # 랩 드롭인과 set-property 가 만든 CPUQuota 파일만 제거 (revert 사용 안 함)
   systemctl daemon-reload
 }
 
@@ -511,7 +588,7 @@ start() {
       ;;
     4)
       mkdir -p "$DROPIN_DIR"
-      printf '[Service]\nCPUQuota=50%%\n' > "$DROPIN_DIR/40-limits.conf"
+      printf '# %s — 실습 4 장애 설정\n[Service]\nCPUQuota=50%%\n' "$LAB_TAG" > "$DROPIN_FILE"
       echo 'LOAD_ARGS=--mode report --rps 45' > "$ETC_DIR/load.env"
       systemctl daemon-reload
       systemctl start se-ts-order-api se-ts-load
@@ -575,27 +652,65 @@ check_probe() {
 main_pid() { systemctl show -p MainPID --value "$1" 2>/dev/null || echo 0; }
 running_cmdline() { local p; p=$(main_pid "$1"); [[ $p -gt 0 ]] && tr '\0' ' ' < "/proc/$p/cmdline"; }
 
+# 실습별 부하 설정(바뀌면 안 됨)
+expected_load_args() {
+  case $1 in
+    1) echo "--mode orders --rps 20 --bad-every 10" ;;
+    3) echo "--mode orders --rps 20 --bad-every 0" ;;
+    2|4) echo "--mode report --rps 45" ;;
+  esac
+}
+
+# 부하 기록 한 줄을 판정한다 (단위 시험을 위해 분리). 인자: 기록줄 거절기대비율(0~1)
+# 출력: "OK 설명" 또는 "NG 설명"
+# 기준 (vCPU 4 기준 환경에서 정한 허용 오차)
+#  1) offered >= 목표×구간×0.9   : 부하 발생기가 목표 요청률을 실제로 냈다
+#  2) sent    >= offered×0.98     : 대기 요청이 밀려 보내지 못한 건(skipped)이 2% 이하
+#  3) 완료    >= sent×0.9         : 보낸 만큼 응답이 끝났다 (구간 경계 오차 허용)
+#  4) error+timeout <= 완료×0.02
+#  5) 정상 응답 비율: ok >= 완료×(1-기대거절-0.05), rejected <= 완료×(기대거절+0.05)
+#  6) inflight <= 목표 1초 분량 : 응답 대기가 쌓이지 않았다
+judge_load_line() {
+  awk -v line="$1" -v rexp="$2" 'BEGIN{
+    n=split(line, f, " "); for(i=1;i<=n;i++){ split(f[i], kv, "="); v[kv[1]]=kv[2] }
+    tr=v["target_rps"]+0; w=v["window_s"]+0; off=v["offered"]+0; se=v["sent"]+0; ok=v["ok"]+0
+    rj=v["rejected"]+0; er=v["error"]+0; to=v["timeout"]+0; sk=v["skipped"]+0; inf=v["inflight"]+0
+    done=ok+rj+er+to
+    msg=sprintf("목표 %g/초×%.0f초=%.0f건, 보내야 함 %d, 보냄 %d, 완료 %d(성공 %d, 거절 %d, 오류 %d, 시간 초과 %d), 못 보냄 %d, 대기 %d", tr, w, tr*w, off, se, done, ok, rj, er, to, sk, inf)
+    why=""
+    if (tr<=0 || w<=0 || !("offered" in v)) why=why " 기록 형식 오류"
+    else {
+      if (off < tr*w*0.9) why=why " 목표 요청률 미달"
+      if (se < off*0.98) why=why " 밀려서 못 보낸 요청 많음"
+      if (done < se*0.9) why=why " 보낸 요청 대부분이 끝나지 않음"
+      if (er+to > done*0.02) why=why " 오류·시간 초과 많음"
+      if (ok < done*(1-rexp-0.05)) why=why " 정상 응답 비율 낮음"
+      if (rj > done*(rexp+0.05)) why=why " 거절 비율 높음"
+      if (inf > tr) why=why " 응답 대기가 쌓임"
+    }
+    if (why=="") print "OK " msg; else print "NG " msg " →" why
+  }'
+}
+
 check_load_health() {
-  # 부하 발생기가 실제로 요청을 보내고 있고, 최근 10초 결과에서 오류·시간 초과가 5% 미만인지
-  local line sent okc rej err to sk epoch now
-  now=$(date +%s)
-  sleep 11   # 조치 뒤 새 집계가 한 번 이상 나오도록 기다림
-  line=$(tail -1 "$LOAD_LOG" 2>/dev/null || true)
-  if [[ -z $line ]]; then ng "부하 발생기 결과 기록이 없습니다 ($LOAD_LOG)"; return; fi
-  epoch=$(sed -n 's/.*epoch=\([0-9]*\).*/\1/p' <<< "$line")
-  sent=$(sed -n 's/.*sent=\([0-9]*\).*/\1/p' <<< "$line")
-  okc=$(sed -n 's/.* ok=\([0-9]*\).*/\1/p' <<< "$line")
-  rej=$(sed -n 's/.*rejected=\([0-9]*\).*/\1/p' <<< "$line")
-  err=$(sed -n 's/.*error=\([0-9]*\).*/\1/p' <<< "$line")
-  to=$(sed -n 's/.*timeout=\([0-9]*\).*/\1/p' <<< "$line")
-  sk=$(sed -n 's/.*skipped=\([0-9]*\).*/\1/p' <<< "$line"); sk=${sk:-0}
-  if [[ -z $epoch || $epoch -lt $now ]]; then ng "부하 발생기의 최근 기록이 없습니다 (부하가 멈췄을 수 있음)"; return; fi
-  local tot=$((okc + rej + err + to))
-  if [[ $sent -gt 0 && $tot -gt 0 ]] && (( (err + to + sk) * 20 < tot + sk )); then
-    ok "부하 정상 처리: 최근 10초 보냄 ${sent}, 성공 ${okc}, 거절(4xx) ${rej}, 오류 ${err}, 시간 초과 ${to}, 밀려서 못 보냄 ${sk}"
-  else
-    ng "부하 처리 이상: 최근 10초 보냄 ${sent}, 성공 ${okc}, 거절(4xx) ${rej}, 오류 ${err}, 시간 초과 ${to}, 밀려서 못 보냄 ${sk}"
-  fi
+  # 조치 뒤 새로 기록된 10초 구간 2개가 모두 기준을 만족해야 PASS
+  local n="$1" want got rexp t0 lines l r i
+  want=$(expected_load_args "$n")
+  got=$(sed -n 's/^LOAD_ARGS=//p' "$ETC_DIR/load.env" 2>/dev/null | tail -1)
+  if [[ $got != "$want" ]]; then ng "부하 설정이 바뀌었습니다 (기대: $want / 현재: ${got:-없음}). 요청을 줄이는 것은 해결이 아닙니다"; return; fi
+  rexp=0; [[ $want =~ --bad-every\ ([1-9][0-9]*) ]] && rexp=$(awk -v k="${BASH_REMATCH[1]}" 'BEGIN{print 1/k}')
+  t0=$(date +%s)
+  for i in $(seq 30); do   # 새 구간 2개를 기다림 (최대 30초)
+    lines=$(awk -v t="$t0" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null | tail -2 || true)
+    [[ $(grep -c . <<< "$lines") -ge 2 ]] && break
+    sleep 1
+  done
+  if [[ $(grep -c . <<< "$lines") -lt 2 ]]; then ng "부하 발생기의 새 기록이 없습니다 (부하가 멈췄을 수 있음, $LOAD_LOG)"; return; fi
+  i=0
+  while read -r l; do
+    i=$((i+1)); r=$(judge_load_line "$l" "$rexp")
+    if [[ $r == OK* ]]; then ok "부하 구간 $i 정상: ${r#OK }"; else ng "부하 구간 $i 이상: ${r#NG }"; fi
+  done <<< "$lines"
 }
 
 cgroup_path() { echo "/sys/fs/cgroup$(systemctl show -p ControlGroup --value se-ts-order-api 2>/dev/null)"; }
@@ -609,7 +724,7 @@ check() {
   cur=$(cat "$STATE_DIR/current" 2>/dev/null || true)
   [[ $cur == "$n" ]] || die "지금 진행 중인 실습은 '${cur:-없음}'입니다. 실습 $n 을 채점하려면 먼저 sudo bash $0 start $n"
   pass=0; fail=0
-  echo "== 실습 $n 자가 확인 (약 30초) =="
+  echo "== 실습 $n 자가 확인 (약 40초~1분) =="
   systemctl is-active --quiet se-ts-order-api && ok "주문 API 서비스 동작 중" \
     || ng "주문 API 서비스가 멈춰 있습니다 (서비스를 멈추는 것은 해결이 아닙니다)"
   if grep -qx 'LOAD_ARGS=.*' "$ETC_DIR/load.env" && systemctl is-active --quiet se-ts-load; then
@@ -622,7 +737,7 @@ check() {
       if [[ $cmd == *"--pattern fixed"* ]]; then ok "실행 중인 API가 수정한 검증 로직(fixed)을 사용"
       elif [[ $cmd == *"--pattern none"* ]]; then ng "입력 검증을 끈 상태(none)입니다. 증상은 사라지지만 검증이 없어지는 위험한 조치입니다"
       else ng "실행 중인 API가 아직 문제 검증 로직을 쓰고 있습니다 (설정만 바꾸고 재시작하지 않았는지 확인)"; fi
-      check_load_health
+      check_load_health "$n"
       check_probe "상품 조회" GET /api/v1/products 200 0.5
       check_probe "정상 주문 생성" POST /api/v1/orders 201 0.5 '{"delivery_memo":"문 앞에 놓아 주세요"}'
       check_probe "제휴몰 B 형식 입력의 처리 시간" POST /api/v1/orders 400 0.5 '{"delivery_memo":"부재시경비실에맡겨주세요항상감사합니다문앞에놓아주시#B1029"}'
@@ -633,7 +748,7 @@ check() {
       w=$(pgrep -P "$(main_pid se-ts-order-api)" 2>/dev/null | wc -l || true)
       if [[ $w -ge 2 ]]; then ok "실행 중인 API 워커 프로세스 ${w}개"
       else ng "실행 중인 API 워커 프로세스 ${w}개 (설정만 바꾸고 재시작하지 않았는지 확인)"; fi
-      check_load_health
+      check_load_health "$n"
       check_probe "집계 API" GET /api/v1/report 200 1.0
       check_probe "상품 조회" GET /api/v1/products 200 0.5
       ;;
@@ -657,7 +772,9 @@ check() {
         if lt "$rs" 1; then ok "배치 1회 ${rs}초 (기준 1초 미만, block_size=${bs})"
         else ng "배치 1회 ${rs}초 — 아직 느립니다 (block_size=${bs})"; fi
       fi
-      check_load_health
+      check_load_health "$n"
+      check_probe "상품 조회" GET /api/v1/products 200 0.5
+      check_probe "정상 주문 생성" POST /api/v1/orders 201 0.5 '{"delivery_memo":"문 앞에 놓아 주세요"}'
       ;;
     4)
       local q cg p1 t1 p2 t2 dp dt
@@ -665,6 +782,11 @@ check() {
       if quota_ok "$q"; then ok "CPU 할당량 ${q} (1코어 이상)"
       else ng "CPU 할당량이 '${q:-확인 불가}' 입니다 (1코어 미만이거나 값을 읽지 못함)"; fi
       cg=$(cgroup_path)
+      local mx
+      mx=$(cat "$cg/cpu.max" 2>/dev/null || true)
+      if [[ $mx == max* ]] || awk -v m="$mx" 'BEGIN{split(m,a," "); exit !(a[2]>0 && a[1]/a[2]>=1)}'; then
+        ok "cgroup 실효 할당량 cpu.max='${mx}' (1코어 이상 또는 제한 없음)"
+      else ng "cgroup 실효 할당량 cpu.max='${mx:-읽지 못함}' — 실제 적용된 제한이 아직 1코어 미만입니다 (재시작·daemon-reload 확인)"; fi
       p1=$(cpu_stat "$cg" nr_periods); t1=$(cpu_stat "$cg" nr_throttled)
       sleep 5
       p2=$(cpu_stat "$cg" nr_periods); t2=$(cpu_stat "$cg" nr_throttled)
@@ -675,7 +797,7 @@ check() {
       elif [[ -r $cg/cpu.max ]] && [[ $(cut -d' ' -f1 "$cg/cpu.max") == max ]]; then
         ok "cgroup cpu.max 제한 없음"
       else ng "cgroup cpu.stat 을 읽지 못했습니다 ($cg)"; fi
-      check_load_health
+      check_load_health "$n"
       check_probe "집계 API" GET /api/v1/report 200 1.0
       ;;
   esac
@@ -707,7 +829,7 @@ success_banner() {
 status() {
   local u
   detect_os
-  echo "OS: $OS_PRETTY (family=$OS_FAMILY, 검증 대상=$OS_VERIFIED)"
+  echo "OS: $OS_PRETTY (family=$OS_FAMILY, 지원 대상 버전=$OS_TARGET — 인수시험 상태는 Evidence 참조)"
   if installed; then echo "설치: $(cat "$STATE_DIR/installed")"; else echo "설치: 안 됨"; fi
   echo "진행 중 실습: $(cat "$STATE_DIR/current" 2>/dev/null || echo 없음)"
   for u in "${UNITS[@]}"; do printf '  %-18s %s\n' "$u" "$(systemctl is-active "$u" 2>/dev/null || true)"; done
@@ -726,14 +848,18 @@ cleanup() {
   fi
   echo "이 랩이 만든 다음 자산만 지웁니다 (설치 기록: $STATE_DIR/manifest):"
   sed 's/^/  - /' "$STATE_DIR/manifest"
-  echo "지우지 않는 것: 설치·업그레이드된 패키지 (목록: $STATE_DIR/pkgs.changed — 정리 전에 복사해 두세요)"
+  echo "지우지 않는 것: 설치·업그레이드된 패키지 (목록은 $PKG_REC_DIR/se-ts-lab-pkgs.changed.<시각>.txt 로 남김), 직접 만든 드롭인 설정"
   echo "VM을 실습 전 상태로 완전히 되돌리려면 정리 후 VM 스냅샷을 복원하세요."
   if [[ $yes != "-y" ]]; then
     read -r -p "계속할까요? [y/N] " ans
     [[ $ans == y || $ans == Y ]] || { echo "취소했습니다."; exit 0; }
   fi
-  [[ -s $STATE_DIR/pkgs.changed ]] && cp "$STATE_DIR/pkgs.changed" "/root/se-ts-lab-pkgs.changed.txt" 2>/dev/null \
-    && info "패키지 변경 목록을 /root/se-ts-lab-pkgs.changed.txt 로 남겼습니다."
+  local rec
+  if [[ -s $STATE_DIR/pkgs.changed ]]; then
+    rec="$PKG_REC_DIR/se-ts-lab-pkgs.changed.$(date +%Y%m%d-%H%M%S).txt"
+    [[ -e $rec ]] && rec="${rec%.txt}.$$.txt"          # 기존 기록을 덮어쓰지 않음
+    cp "$STATE_DIR/pkgs.changed" "$rec" && info "패키지 변경 목록을 $rec 로 남겼습니다."
+  fi
   cleanup_assets
   c_grn "[lab] 랩 자산 정리 완료. 패키지는 그대로 두었습니다."
 }

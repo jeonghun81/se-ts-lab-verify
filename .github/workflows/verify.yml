@@ -4,35 +4,44 @@ on:
 permissions:
   contents: write
 jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (lab.sh v0.5)
+        run: |
+          sha256sum lab/lab.sh lab/cleanup.sh lab/tests/test_lab.sh
+          bash -n lab/lab.sh && shellcheck -S warning lab/lab.sh && echo LINT-OK
+          bash lab/tests/test_lab.sh
   vm:
     strategy:
       fail-fast: false
       matrix:
-        os: [rocky, ubuntu]
+        include:
+          - { os: rocky, run: 1 }
+          - { os: rocky, run: 2 }
+          - { os: rocky, run: 3 }
+          - { os: ubuntu, run: 1 }
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          ls -l /dev/kvm; nproc; free -g
+          ls -l /dev/kvm; nproc; free -g; lscpu | grep 'Model name'
       - name: Install QEMU
         run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils
-      - name: Run lab in VM
-        run: bash ci/vm.sh ${{ matrix.os }}
+      - name: Run lab in VM (vCPU 4)
+        run: VCPU=4 bash ci/vm.sh ${{ matrix.os }}
       - name: Save raw results to branch
         if: always()
         run: |
           set -x
-          B=results-${{ matrix.os }}
+          B=results-v05-${{ matrix.os }}-r${{ matrix.run }}
           mkdir -p /tmp/res && cp -r out/raw /tmp/res/ || true
+          { echo "run_id=${{ github.run_id }} attempt=${{ github.run_attempt }} commit=${{ github.sha }} os=${{ matrix.os }} run=${{ matrix.run }}"; nproc; lscpu | grep 'Model name'; } > /tmp/res/raw/ci_meta.txt || true
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git checkout --orphan "$B"; git rm -rqf . ; rm -rf work out
-          cp -r /tmp/res/raw . && git add raw && git commit -qm "raw results ${{ matrix.os }} ${{ github.run_id }}" && git push -f origin "$B"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: raw-${{ matrix.os }}
-          path: out/raw
+          cp -r /tmp/res/raw . && git add raw && git commit -qm "raw results v0.5 ${{ matrix.os }} r${{ matrix.run }} ${{ github.run_id }}" && git push -f origin "$B"
