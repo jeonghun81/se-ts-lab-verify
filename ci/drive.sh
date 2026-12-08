@@ -25,6 +25,8 @@ for n in 1 2 3 4; do
       sudo grep -c '^#' /var/log/se-ts-lab-api/access.log > lab1_access_headerlines.txt
       sudo tail -3 /var/log/se-ts-lab-load/load.log > lab1_load.txt
       setload "--mode orders --rps 5 --bad-every 10"; sleep 25; ck "lab1-wrong-lower-rps" 1 1; setload "$orig"
+      # V05-M01: 실행 중 부하만 낮추고 파일은 원래대로 되돌림 (재시작 안 함) → FAIL
+      setload "--mode orders --rps 5 --bad-every 10"; echo "LOAD_ARGS=$orig" > $E/load.env; sleep 25; ck "lab1-wrong-file-restored-only" 1 1; systemctl restart se-ts-load
       systemctl stop se-ts-load; ck "lab1-wrong-stop-load" 1 1; systemctl start se-ts-load
       sed -i 's/^PATTERN=.*/PATTERN=none/' $E/order-api.env; systemctl restart se-ts-order-api; sleep 20; ck "lab1-wrong-none" 1 1
       sed -i 's/^PATTERN=.*/PATTERN=fixed/' $E/order-api.env; ck "lab1-config-only" 1 1
@@ -50,7 +52,7 @@ for n in 1 2 3 4; do
       sudo tail -3 /var/log/se-ts-lab-load/load.log > lab4_load_broken.txt
       systemctl restart se-ts-order-api; sleep 20; ck "lab4-wrong-restart-only" 4 1
       systemctl set-property --runtime se-ts-order-api.service CPUQuota=400%; sleep 20; ck "lab4-fixed-runtime" 4 0
-      { ls -l /run/systemd/system.control/$CTRL/ /etc/systemd/system/$CTRL/; systemctl show se-ts-order-api -p CPUQuotaPerSecUSec; } > lab4_dropins.txt 2>&1
+      { ls -l /run/systemd/system.control/$CTRL/ /etc/systemd/system/$CTRL/; cat /run/systemd/system.control/$CTRL/50-CPUQuota.conf; systemctl show se-ts-order-api -p CPUQuotaPerSecUSec; } > lab4_dropins.txt 2>&1
       systemctl daemon-reload; sleep 3; systemctl show se-ts-order-api -p CPUQuotaPerSecUSec >> lab4_dropins.txt; ck "lab4-after-daemon-reload" 4 0
       { CG=$(cgpath); cat "$CG/cpu.max"; cat "$CG/cpu.stat"; sleep 5; cat "$CG/cpu.stat"; } > lab4_cgroup_fixed.txt 2>&1
       # V04-M05: 런타임 설정을 지우면 다시 FAIL 이어야 함 (런타임이 실제 해결 수단이었는지 확인)
@@ -71,6 +73,11 @@ echo "===== lab 4 permanent set-property (system.control 영구 설정)"
 bash $L start 4; sleep 40; systemctl set-property se-ts-order-api.service CPUQuota=400%; sleep 20; ck "lab4-fixed-setproperty-persistent" 4 0
 ls -la /etc/systemd/system.control/$CTRL/ > lab4_persistent.txt 2>&1; bash $L reset
 ls -la /etc/systemd/system.control/$CTRL/ >> lab4_persistent.txt 2>&1; echo "after reset rc=$?" >> lab4_persistent.txt
+echo "===== V05-B01: 설치 뒤 표시 없는 40-limits.conf 를 둔 채 start 4"
+mkdir -p /etc/systemd/system/$CTRL; printf '[Service]\nCPUQuota=123%%\n' > /etc/systemd/system/$CTRL/40-limits.conf; h0=$(sha256sum /etc/systemd/system/$CTRL/40-limits.conf)
+bash $L start 4 > b01_start.tmp 2>&1; rc=$?; cat b01_start.tmp; h1=$(sha256sum /etc/systemd/system/$CTRL/40-limits.conf)
+if [[ $rc -ne 0 && "$h0" == "$h1" ]]; then v=OK; else v=NG; fi; echo "RESULT b01-start4-unmarked expect=2 rc=$rc $v" | tee -a results.txt
+rm -f /etc/systemd/system/$CTRL/40-limits.conf; rmdir /etc/systemd/system/$CTRL; systemctl daemon-reload
 echo "===== wrong-number test"; bash $L start 1; sleep 5; bash $L check 2; echo "rc=$?"; bash $L reset
 echo "===== timing"
 TIMEFORMAT="dd bs=1M real %R user %U sys %S"; for i in 1 2 3; do time dd if=/dev/zero of=/tmp/dd.out bs=1048576 count=20 status=none; done 2>&1

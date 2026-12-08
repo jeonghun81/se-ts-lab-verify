@@ -4,13 +4,15 @@ L=/home/lab/lab.sh; D=/etc/systemd/system/se-ts-order-api.service.d; C=/etc/syst
 snap(){ ls -d /opt/se-ts* /etc/se-ts* /var/lib/se-ts* /var/lib/private/se-ts* /var/log/se-ts* /var/log/private/se-ts* /etc/systemd/system/se-ts* /run/systemd/system.control/se-ts* /etc/systemd/system.control/se-ts* 2>/dev/null; }
 case $1 in
 preflight)
-  for t in dropin dangling statedir; do
+  for t in dropin dangling statedir unmarked40 link40; do
     case $t in
       dropin)   mkdir -p $D; printf '[Service]\n# site sentinel\n' > $D/10-site.conf ;;
       dangling) ln -s /nonexistent /opt/se-ts-lab ;;
       statedir) mkdir -p /var/lib/private/se-ts-lab-batch; touch /var/lib/private/se-ts-lab-batch/keep ;;
+      unmarked40) mkdir -p $D; printf '[Service]\nCPUQuota=123%%\n' > $D/40-limits.conf ;;
+      link40)   mkdir -p $D; ln -s /nonexistent $D/40-limits.conf ;;
     esac
-    before=$(snap | sort); bash $L setup > pf.tmp 2>&1; rc=$?; after=$(snap | sort)
+    before=$(snap | sort; find $D -exec sha256sum {} + 2>/dev/null; ls -la $D 2>/dev/null); bash $L setup > pf.tmp 2>&1; rc=$?; after=$(snap | sort; find $D -exec sha256sum {} + 2>/dev/null; ls -la $D 2>/dev/null)
     echo "## conflict=$t setup rc=$rc"; tail -4 pf.tmp
     if [[ $rc -ne 0 && "$before" == "$after" ]]; then echo "RESULT b01-preflight-$t OK (중단, 변경 없음)"; else echo "RESULT b01-preflight-$t NG"; diff <(echo "$before") <(echo "$after"); fi
     rm -rf $D /opt/se-ts-lab /var/lib/private/se-ts-lab-batch

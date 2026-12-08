@@ -28,13 +28,13 @@ c_red(){ echo "    | $*"; }; c_ylw(){ echo "    | $*"; }; c_grn(){ :; }; info(){
 die(){ echo "    | die: $*"; return 2; }
 
 echo "== 1. 부하 판정 judge_load_line (V04-M01)"
-L(){ echo "epoch=1 window_s=10.0 target_rps=$1 offered=$2 sent=$3 ok=$4 rejected=$5 error=$6 timeout=$7 skipped=$8 inflight=$9 avg_s=0.01"; }
+L(){ echo "epoch=1 window_s=10.0 target_rps=$1 offered=$2 sent=$3 ok=$4 rejected=$5 exp400=${10:-$5} error=$6 timeout=$7 skipped=$8 inflight=$9 avg_s=0.01"; }
 j(){ [[ $(judge_load_line "$1" "$2") == OK* ]] && echo 0 || echo 1; }
 expect "Alex 사례 1: 10초 동안 1건만 보내고 1건 성공 → FAIL"     1 "$(j "$(L 20 1 1 1 0 0 0 0 0)" 0)"
 expect "Alex 사례 2: 100건 모두 4xx 거절 → FAIL"                  1 "$(j "$(L 20 200 200 0 200 0 0 0 0)" 0)"
 expect "Alex 사례 2': 실습1(거절 10% 기대)에서도 100% 거절 → FAIL" 1 "$(j "$(L 20 200 200 0 200 0 0 0 0)" 0.1)"
 expect "Alex 사례 3: 200건 보내고 1건만 완료 → FAIL"              1 "$(j "$(L 20 200 200 1 0 0 0 0 199)" 0)"
-expect "이전 형식 기록(목표·offered 없음) → FAIL"                1 "$(j "epoch=1 sent=1 ok=1 rejected=0 error=0 timeout=0 skipped=0 avg_s=0" 0)"
+expect "이전 형식 기록(목표·offered 없음) → FAIL"                1 "$(j "epoch=1 sent=1 ok=1 rejected=0 exp400=0 error=0 timeout=0 skipped=0 avg_s=0" 0)"
 expect "목표 요청률 미달(45/초 목표에 200건) → FAIL"             1 "$(j "$(L 45 200 200 200 0 0 0 0 0)" 0)"
 expect "밀려서 못 보냄 5% → FAIL"                                 1 "$(j "$(L 45 450 427 427 0 0 0 23 3)" 0)"
 expect "시간 초과 3% → FAIL"                                      1 "$(j "$(L 45 450 450 436 0 0 14 0 2)" 0)"
@@ -42,25 +42,47 @@ expect "대기 요청이 쌓임(inflight 120 > 45) → FAIL"               1 "$(
 expect "정상: 실습 2·4 45/초 450건 전부 성공 → PASS"              0 "$(j "$(L 45 450 450 449 0 0 0 0 2)" 0)"
 expect "정상: 실습 1 20/초, 거절 10%(제휴몰 B) → PASS"            0 "$(j "$(L 20 200 200 180 20 0 0 0 1)" 0.1)"
 expect "정상: 실습 3 20/초 전부 성공 → PASS"                      0 "$(j "$(L 20 199 199 199 0 0 0 0 0)" 0)"
+jw(){ [[ $(judge_load_line "$1" "$2" "$3") == OK* ]] && echo 0 || echo 1; }
+expect "L01-005: 기준 45/초인데 기록 목표 5/초(50건 전부 성공) → FAIL" 1 "$(jw "$(L 5 50 50 50 0 0 0 0 0)" 0 45)"
+expect "L01-005: 실습 1 정상 200건·거절 0건(의도한 400 없음) → FAIL"  1 "$(jw "$(L 20 200 200 200 0 0 0 0 0)" 0.1 20)"
+expect "L01-005: 실습 1 거절 20건이 모두 의도 밖 4xx → FAIL"           1 "$(jw "$(L 20 200 200 180 20 0 0 0 1 0)" 0.1 20)"
+expect "L01-005: 실습 3 의도 밖 4xx 5% → FAIL"                        1 "$(jw "$(L 20 200 200 190 10 0 0 0 0 0)" 0 20)"
+expect "L01-005: 관측 구간 30초 → FAIL"                                1 "$(jw "$(L 45 450 450 450 0 0 0 0 0 | sed 's/window_s=10.0/window_s=30.0/')" 0 45)"
+expect "L01-005: exp400 필드 없는 v0.5 형식 → FAIL"                    1 "$(jw "$(L 45 450 450 450 0 0 0 0 0 | sed 's/ exp400=[0-9]*//')" 0 45)"
+expect "L01-005: 정상 실습 1 (기준 20/초, 의도한 400 20건) → PASS"     0 "$(jw "$(L 20 200 200 180 20 0 0 0 1 20)" 0.1 20)"
+expect "L01-005: 정상 실습 2·4 (기준 45/초) → PASS"                    0 "$(jw "$(L 45 450 450 449 0 0 0 0 2)" 0 45)"
 
 echo "== 2. check_load_health: 부하 설정 변경·기록 없음"
 sandbox clh; mkdir -p "$ETC_DIR"; sleep(){ :; }; date(){ if [[ ${1:-} == +%s ]]; then echo 1000; else command date "$@"; fi; }
+RUNCMD="/usr/bin/python3 /opt/se-ts-lab/load_lab.py --url http://127.0.0.1:8080 --mode report --rps 45 "
+running_cmdline(){ echo "$RUNCMD"; }
 echo 'LOAD_ARGS=--mode report --rps 10' > "$ETC_DIR/load.env"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "목표를 45→10으로 낮춤 → FAIL" 1 $(( fail>0 ))
 echo 'LOAD_ARGS=--mode report --rps 45' > "$ETC_DIR/load.env"; : > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "새 기록 없음 → FAIL" 1 $(( fail>0 ))
-{ echo "epoch=1001 window_s=10.0 target_rps=45 offered=450 sent=450 ok=450 rejected=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
-  echo "epoch=1011 window_s=10.0 target_rps=45 offered=450 sent=450 ok=1 rejected=0 error=0 timeout=0 skipped=0 inflight=449 avg_s=0.04"; } > "$LOAD_LOG"
+{ echo "epoch=1001 window_s=10.0 target_rps=45 offered=450 sent=450 ok=450 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
+  echo "epoch=1011 window_s=10.0 target_rps=45 offered=450 sent=450 ok=1 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=449 avg_s=0.04"; } > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "두 구간 중 하나만 정상 → FAIL" 1 $(( fail>0 ))
-{ echo "epoch=1001 window_s=10.0 target_rps=45 offered=450 sent=450 ok=450 rejected=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
-  echo "epoch=1011 window_s=10.0 target_rps=45 offered=451 sent=451 ok=448 rejected=0 error=0 timeout=0 skipped=0 inflight=3 avg_s=0.04"; } > "$LOAD_LOG"
+{ echo "epoch=1001 window_s=10.0 target_rps=45 offered=450 sent=450 ok=450 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
+  echo "epoch=1011 window_s=10.0 target_rps=45 offered=451 sent=451 ok=448 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=3 avg_s=0.04"; } > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "두 구간 모두 정상 → PASS" 0 $(( fail>0 ))
-G="target_rps=45 offered=450 sent=450 ok=450 rejected=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
-B="target_rps=45 offered=450 sent=256 ok=271 rejected=0 error=0 timeout=30 skipped=194 inflight=79 avg_s=2.1"
+G="target_rps=45 offered=450 sent=450 ok=450 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=1 avg_s=0.04"
+B="target_rps=45 offered=450 sent=256 ok=271 rejected=0 exp400=0 error=0 timeout=30 skipped=194 inflight=79 avg_s=2.1"
 { echo "epoch=1001 window_s=10.0 $B"; echo "epoch=1011 window_s=10.0 $B"; echo "epoch=1021 window_s=10.0 $G"; echo "epoch=1031 window_s=10.0 $G"; } > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "조치 직후 밀린 요청이 빠진 뒤 연속 2구간 정상 → PASS" 0 $(( fail>0 ))
 { echo "epoch=1001 window_s=10.0 $G"; echo "epoch=1011 window_s=10.0 $G"; echo "epoch=1021 window_s=10.0 $B"; } > "$LOAD_LOG"
 pass=0; fail=0; check_load_health 2 >/dev/null; expect "안정화 시간 안에 마지막 연속 2구간이 정상이 아님 → FAIL" 1 $(( fail>0 ))
+echo 'LOAD_ARGS=--mode report --rps 45' > "$ETC_DIR/load.env"
+RUNCMD="/usr/bin/python3 /opt/se-ts-lab/load_lab.py --url http://127.0.0.1:8080 --mode report --rps 5 "
+{ echo "epoch=1001 window_s=10.0 $G"; echo "epoch=1011 window_s=10.0 $G"; } > "$LOAD_LOG"
+pass=0; fail=0; check_load_health 2 >/dev/null; expect "L01-005: 파일은 45로 되돌렸지만 실행 중 부하는 --rps 5 → FAIL" 1 $(( fail>0 ))
+RUNCMD="/usr/bin/python3 /opt/se-ts-lab/load_lab.py --url http://127.0.0.1:8080 --mode report --rps 45 "
+L5="target_rps=5 offered=50 sent=50 ok=50 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=0 avg_s=0.01"
+{ echo "epoch=1010 window_s=10.0 $L5"; echo "epoch=1020 window_s=10.0 $L5"; } > "$LOAD_LOG"
+pass=0; fail=0; check_load_health 2 >/dev/null; expect "L01-005: 설정·실행 인자는 45, 로그는 목표 5/초 두 구간 → FAIL" 1 $(( fail>0 ))
+running_cmdline(){ return 1; }
+{ echo "epoch=1001 window_s=10.0 $G"; echo "epoch=1011 window_s=10.0 $G"; } > "$LOAD_LOG"
+pass=0; fail=0; check_load_health 2 >/dev/null; expect "L01-005: 부하 발생기 프로세스 없음 → FAIL" 1 $(( fail>0 ))
 unset -f sleep date
 
 echo "== 3. preflight 충돌 검사 (B01)"
@@ -73,11 +95,30 @@ sandbox pf4; mkdir -p "$LIB_ROOT/private/se-ts-lab-batch"; expect "기존 상태
 sandbox pf5; ln -s /nonexistent "$UNIT_DIR/se-ts-load.service"; expect "끊어진 심볼릭 링크 유닛 파일 → 중단" 2 "$(pf)"
 sandbox pf6; echo "[Unit]" > "$UNIT_DIR/se-ts-batch.service"; expect "랩 표시 없는 같은 이름 유닛 → 중단" 2 "$(pf)"
 sandbox pf7; mkdir -p "$ETC_DIR"; expect "랩 표시 없는 /etc/se-ts-lab → 중단" 2 "$(pf)"
+hashdir(){ find "$T/$1" \( -type f -o -type l \) ! -name systemctl.log | sort | xargs -r sha256sum 2>/dev/null | sha256sum; }
+sandbox pf8; mkdir -p "$DROPIN_DIR"; printf '[Service]\nCPUQuota=123%%\n' > "$DROPIN_FILE"; h0=$(hashdir pf8)
+expect "V05-B01: 랩 표시 없는 40-limits.conf 하나만 있음 → 중단" 2 "$(pf)"
+expect "V05-B01: 위 경우 전후 파일 해시 같음" 0 "$([[ $(hashdir pf8) == "$h0" ]]; echo $?)"
+sandbox pf9; mkdir -p "$DROPIN_DIR"; ln -s /nonexistent "$DROPIN_FILE"; expect "V05-B01: 40-limits.conf 가 끊어진 링크 → 중단" 2 "$(pf)"
+sandbox pf10; mkdir -p "$DROPIN_DIR" "$T/pf10/x"; printf '# SE-TS-001 lab\n[Service]\n' > "$T/pf10/x/real.conf"; ln -s "$T/pf10/x/real.conf" "$DROPIN_FILE"
+expect "V05-B01: 랩 표시가 있어도 40-limits.conf 가 링크 → 중단" 2 "$(pf)"
+sandbox pf11; mkdir -p "$T/pf11/x"; ln -s "$T/pf11/x" "$DROPIN_DIR"; expect "V05-B01: 드롭인 디렉터리가 링크 → 중단" 2 "$(pf)"
+sandbox pf12; mkdir -p "$DROPIN_DIR"; printf '# SE-TS-001 lab — 실습 4 장애 설정\n[Service]\nCPUQuota=50%%\n' > "$DROPIN_FILE"; expect "V05-B01: 랩 표시 있는 40-limits.conf 만 있음 → 통과" 0 "$(pf)"
+echo "== 3b. start·reset 전 소유 확인 assert_lab_owned (V05-B01)"
+ao(){ assert_lab_owned >/dev/null 2>&1; echo $?; }
+sandbox ao; mkdir -p "$APP_DIR" "$ETC_DIR" "$STATE_DIR" "$DROPIN_DIR"; touch "$APP_DIR/$MARK" "$ETC_DIR/$MARK" "$STATE_DIR/$MARK"
+for u in se-ts-order-api se-ts-load se-ts-batch; do echo "Description=SE-TS-001 lab x" > "$UNIT_DIR/$u.service"; done
+expect "정상 랩 설치 → 통과" 0 "$(ao)"
+printf '[Service]\nCPUQuota=123%%\n' > "$DROPIN_FILE"; h0=$(sha256sum "$DROPIN_FILE")
+expect "설치 뒤 누가 표시 없는 40-limits.conf 를 둠 → 중단(덮어쓰지 않음)" 2 "$(ao)"
+expect "위 파일 내용 그대로" 0 "$([[ $(sha256sum "$DROPIN_FILE") == "$h0" ]]; echo $?)"
+rm -f "$DROPIN_FILE"; echo "[Unit]" > "$UNIT_DIR/se-ts-load.service"; expect "표시 없는 서비스 파일로 바뀜 → 중단" 2 "$(ao)"
 
 echo "== 4. 드롭인 정리 remove_lab_dropins (systemctl revert 미사용)"
 sandbox dr; mkdir -p "$DROPIN_DIR" "${CTRL_DIRS[0]}/se-ts-order-api.service.d" "${CTRL_DIRS[1]}/se-ts-order-api.service.d"
 printf '# SE-TS-001 lab\n[Service]\nCPUQuota=50%%\n' > "$DROPIN_FILE"; echo "[Service]" > "$DROPIN_DIR/90-student.conf"
-echo "[Service]" > "${CTRL_DIRS[0]}/se-ts-order-api.service.d/50-CPUQuota.conf"; echo "[Service]" > "${CTRL_DIRS[1]}/se-ts-order-api.service.d/50-CPUQuota.conf"
+printf "# This is a drop-in unit file extension, created via \"systemctl set-property\"\n# or an equivalent operation. Do not edit.\n[Service]\nCPUQuota=400%%\n" > "${CTRL_DIRS[0]}/se-ts-order-api.service.d/50-CPUQuota.conf"; printf "# This is a drop-in unit file extension, created via \"systemctl set-property\"\n# or an equivalent operation. Do not edit.\n[Service]\nCPUQuota=400%%\n" > "${CTRL_DIRS[1]}/se-ts-order-api.service.d/50-CPUQuota.conf"
+mkdir -p "$T/dr/run/systemd/system.control/se-ts-load.service.d"; printf "[Service]\\nCPUQuota=10%%\\nMemoryMax=1G\\n" > "$T/dr/run/systemd/system.control/se-ts-load.service.d/50-CPUQuota.conf"
 echo "[Service]" > "${CTRL_DIRS[1]}/se-ts-order-api.service.d/50-MemoryMax.conf"
 remove_lab_dropins >/dev/null
 expect "랩 드롭인 40-limits.conf 삭제" 1 "$([[ -e $DROPIN_FILE ]]; echo $?)"
@@ -85,7 +126,10 @@ expect "런타임 50-CPUQuota.conf 삭제" 1 "$([[ -e ${CTRL_DIRS[0]}/se-ts-orde
 expect "영구 50-CPUQuota.conf 삭제" 1 "$([[ -e ${CTRL_DIRS[1]}/se-ts-order-api.service.d/50-CPUQuota.conf ]]; echo $?)"
 expect "직접 만든 90-student.conf 보존" 0 "$([[ -e $DROPIN_DIR/90-student.conf ]]; echo $?)"
 expect "다른 속성 50-MemoryMax.conf 보존" 0 "$([[ -e ${CTRL_DIRS[1]}/se-ts-order-api.service.d/50-MemoryMax.conf ]]; echo $?)"
-expect "systemctl revert 호출 없음" 1 "$(grep -qs revert "$SYSLOG" && echo 0 || echo 1)"
+sandbox dr2; mkdir -p "${CTRL_DIRS[0]}/se-ts-order-api.service.d"; printf '[Service]\nCPUQuota=10%%\nMemoryMax=1G\n' > "${CTRL_DIRS[0]}/se-ts-order-api.service.d/50-CPUQuota.conf"
+remove_lab_dropins >/dev/null
+expect "V05-B01: set-property 머리말 없는 50-CPUQuota.conf(다른 설정 포함) 보존" 0 "$([[ -f ${CTRL_DIRS[0]}/se-ts-order-api.service.d/50-CPUQuota.conf ]]; echo $?)"
+sandbox dr; expect "systemctl revert 호출 없음" 1 "$(grep -qs revert "$SYSLOG" && echo 0 || echo 1)"
 
 echo "== 5. manifest 기반 정리 cleanup_assets"
 sandbox ca; mkdir -p "$APP_DIR" "$ETC_DIR" "$STATE_DIR" "$r/outside"; r=$T/ca

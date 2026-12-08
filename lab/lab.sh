@@ -84,6 +84,28 @@ port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; }
 
 exists() { [[ -e $1 || -L $1 ]]; }   # 끊어진 심볼릭 링크도 "있음"으로 본다
 
+# 랩이 만든 드롭인인지: 심볼릭 링크가 아닌 일반 파일이고 랩 표시가 있어야 함
+lab_owned_dropin() { [[ -f $1 && ! -L $1 ]] && grep -q "$LAB_TAG" "$1" 2>/dev/null; }
+# systemctl set-property 가 랩 서비스에 만든 CPUQuota 파일인지: 일반 파일, set-property 머리말, CPUQuota 외 설정 없음
+setprop_cpuquota_file() {
+  [[ -f $1 && ! -L $1 ]] || return 1
+  grep -q 'set-property' "$1" 2>/dev/null || return 1
+  ! grep -vE '^[[:space:]]*(#.*)?$|^\[Service\]$|^CPUQuota=' "$1" | grep -q .
+}
+# start·reset 전에: 랩이 쓰는 경로가 여전히 랩 소유인지 확인. 아니면 아무것도 바꾸지 않고 중단
+assert_lab_owned() {
+  local p u bad=0
+  for p in "$APP_DIR" "$ETC_DIR" "$STATE_DIR"; do
+    if [[ -L $p ]] || { exists "$p" && [[ ! -f $p/$MARK ]]; }; then c_red "  랩 소유가 아닌 경로: $p"; bad=1; fi
+  done
+  for u in "${UNITS[@]}"; do
+    if exists "$UNIT_DIR/$u.service" && ! lab_owned_dropin "$UNIT_DIR/$u.service"; then c_red "  랩 소유가 아닌 서비스 파일: $UNIT_DIR/$u.service"; bad=1; fi
+  done
+  if [[ -L $DROPIN_DIR ]] || { exists "$DROPIN_DIR" && [[ ! -d $DROPIN_DIR ]]; }; then c_red "  드롭인 디렉터리가 일반 디렉터리가 아님: $DROPIN_DIR"; bad=1; fi
+  if exists "$DROPIN_FILE" && ! lab_owned_dropin "$DROPIN_FILE"; then c_red "  랩 표시가 없거나 링크인 드롭인: $DROPIN_FILE"; bad=1; fi
+  [[ $bad -eq 0 ]] || die "랩이 만들지 않은 파일이 랩 경로에 있어 아무것도 바꾸지 않았습니다. 위 파일을 확인하세요."
+}
+
 preflight() {
   # 이미 있는 것을 덮어쓰거나 지우지 않는다. 랩이 만든 것이 아닌 같은 이름의 자산이 하나라도 있으면 중단
   local p u n d bad=0
@@ -99,8 +121,9 @@ preflight() {
       fi
       if exists "$d/$u.service.d"; then
         # 랩이 남긴 빈 드롭인 디렉터리나 랩 드롭인만 있는 경우가 아니면 충돌
-        if [[ $d == "$UNIT_DIR" && $u == se-ts-order-api && ! -L $d/$u.service.d ]] \
-           && [[ -z $(find "$d/$u.service.d" -mindepth 1 ! -path "$DROPIN_FILE" 2>/dev/null) ]]; then :
+        if [[ $d == "$UNIT_DIR" && $u == se-ts-order-api && -d $d/$u.service.d && ! -L $d/$u.service.d ]] \
+           && [[ -z $(find "$d/$u.service.d" -mindepth 1 ! -path "$DROPIN_FILE" 2>/dev/null) ]] \
+           && { ! exists "$DROPIN_FILE" || lab_owned_dropin "$DROPIN_FILE"; }; then :
         else c_red "  이미 있는 드롭인 설정: $d/$u.service.d"; bad=1; fi
       fi
     done
@@ -251,7 +274,7 @@ PYEOF
 """SE-TS-001 실습용 부하 발생기 (교육용)
 - 목표 RPS(초당 요청 수)에 맞춰 요청을 보내고, 10초마다 그 구간의 결과를 $LOGS_DIRECTORY/load.log 에 남긴다.
   형식: epoch=초 window_s=구간길이 target_rps=목표 offered=보내야 했던 건수(=sent+skipped)
-        sent=실제로 보낸 건수 ok=2xx rejected=4xx error=5xx·연결실패 timeout=시간초과
+        sent=실제로 보낸 건수 ok=2xx rejected=4xx exp400=그중 의도한 거절(제휴몰 B 형식 → 400) error=5xx·연결실패 timeout=시간초과
         skipped=대기 중 요청이 상한(150)을 넘어 보내지 못한 건수 inflight=기록 시점에 응답을 기다리는 건수
         avg_s=완료된 요청의 평균 응답 시간
   ok·rejected 등 완료 건수는 그 구간에 '끝난' 요청 수라서, 앞 구간에 보낸 요청이 섞일 수 있다.
@@ -262,7 +285,7 @@ GOOD_MEMO = "문 앞에 놓아 주세요"
 BAD_MEMO = "부재시경비실에맡겨주세요항상감사합니다문앞에놓아주시#B1029"
 MODE = "orders"
 LOCK = threading.Lock()
-ST = dict(sent=0, ok=0, rejected=0, error=0, timeout=0, skipped=0, t=0.0)
+ST = dict(sent=0, ok=0, rejected=0, exp400=0, error=0, timeout=0, skipped=0, t=0.0)
 INFLIGHT = [0]
 TARGET = [0.0]
 MAX_INFLIGHT = 150   # 동시에 기다리는 요청 상한. 넘으면 보내지 않고 skipped로 센다
@@ -290,6 +313,9 @@ def req(url, bad, i):
         urllib.request.urlopen(r, timeout=15).read()
         bump("ok", time.time() - t0)
     except urllib.error.HTTPError as e:
+        if bad and e.code == 400:   # 시나리오가 의도한 거절(제휴몰 B 형식 입력 → 400)
+            with LOCK:
+                ST["exp400"] += 1
         bump("rejected" if e.code < 500 else "error", time.time() - t0)
     except TimeoutError:
         bump("timeout", time.time() - t0)
@@ -311,7 +337,7 @@ def reporter(out):
         done = s["ok"] + s["rejected"] + s["error"] + s["timeout"]
         avg = s["t"] / done if done else 0
         out.write(f"epoch={int(now)} window_s={win:.1f} target_rps={TARGET[0]:g} offered={s['sent'] + s['skipped']} "
-                  f"sent={s['sent']} ok={s['ok']} rejected={s['rejected']} error={s['error']} timeout={s['timeout']} "
+                  f"sent={s['sent']} ok={s['ok']} rejected={s['rejected']} exp400={s['exp400']} error={s['error']} timeout={s['timeout']} "
                   f"skipped={s['skipped']} inflight={infl} avg_s={avg:.3f}\n")
         out.flush()
 
@@ -443,10 +469,11 @@ remove_lab_dropins() {
   # 랩 서비스(se-ts-order-api)의 드롭인 중 랩이 만든 것과 set-property 가 만든 CPUQuota 파일만 지운다.
   # systemctl revert 는 쓰지 않는다 (그 서비스의 모든 드롭인을 지우기 때문).
   local d f left
-  if [[ -f $DROPIN_FILE && ! -L $DROPIN_FILE ]] && grep -q "$LAB_TAG" "$DROPIN_FILE"; then rm -f "$DROPIN_FILE"; fi
+  if [[ ! -L $DROPIN_DIR ]] && lab_owned_dropin "$DROPIN_FILE"; then rm -f "$DROPIN_FILE"; fi
   for d in "${CTRL_DIRS[@]}"; do
+    [[ -L $d || -L $d/se-ts-order-api.service.d ]] && continue
     f="$d/se-ts-order-api.service.d/50-CPUQuota.conf"
-    [[ -f $f && ! -L $f ]] && rm -f "$f"
+    setprop_cpuquota_file "$f" && rm -f "$f"
     rmdir "$d/se-ts-order-api.service.d" 2>/dev/null || true
   done
   [[ -d $DROPIN_DIR && ! -L $DROPIN_DIR ]] && rmdir "$DROPIN_DIR" 2>/dev/null || true
@@ -573,6 +600,7 @@ truncate_logs() {
 reset() {
   need_root reset
   installed || die "설치되어 있지 않습니다."
+  assert_lab_owned
   stop_all
   write_baseline_config
   write_units
@@ -586,6 +614,7 @@ start() {
   [[ $n =~ ^[1-4]$ ]] || die "실습 번호(1~4)를 주세요: sudo bash $0 start 1"
   need_root start
   installed || setup
+  assert_lab_owned
   stop_all
   write_baseline_config
   write_units
@@ -693,21 +722,28 @@ expected_load_args() {
 #  5) 정상 응답 비율: ok >= 완료×(1-기대거절-0.05), rejected <= 완료×(기대거절+0.05)
 #  6) inflight <= 목표 1초 분량 : 응답 대기가 쌓이지 않았다
 judge_load_line() {
-  awk -v line="$1" -v rexp="$2" 'BEGIN{
+  # 인자: 기록줄 거절기대비율(0~1) [시나리오 목표 초당 건수]
+  awk -v line="$1" -v rexp="$2" -v want="${3:-}" 'BEGIN{
     n=split(line, f, " "); for(i=1;i<=n;i++){ split(f[i], kv, "="); v[kv[1]]=kv[2] }
+    m=split("target_rps window_s offered sent ok rejected exp400 error timeout skipped inflight", req, " ")
+    for (i=1;i<=m;i++) if (!(req[i] in v)) miss=1   # 값을 읽기 전에 검사 (awk는 읽으면 항목을 만든다)
     tr=v["target_rps"]+0; w=v["window_s"]+0; off=v["offered"]+0; se=v["sent"]+0; ok=v["ok"]+0
-    rj=v["rejected"]+0; er=v["error"]+0; to=v["timeout"]+0; sk=v["skipped"]+0; inf=v["inflight"]+0
+    rj=v["rejected"]+0; e4=v["exp400"]+0; er=v["error"]+0; to=v["timeout"]+0; sk=v["skipped"]+0; inf=v["inflight"]+0
     done=ok+rj+er+to
-    msg=sprintf("목표 %g/초×%.0f초=%.0f건, 보내야 함 %d, 보냄 %d, 완료 %d(성공 %d, 거절 %d, 오류 %d, 시간 초과 %d), 못 보냄 %d, 대기 %d", tr, w, tr*w, off, se, done, ok, rj, er, to, sk, inf)
+    msg=sprintf("목표 %g/초×%.0f초=%.0f건, 보내야 함 %d, 보냄 %d, 완료 %d(성공 %d, 거절 %d[의도한 400 %d], 오류 %d, 시간 초과 %d), 못 보냄 %d, 대기 %d", tr, w, tr*w, off, se, done, ok, rj, e4, er, to, sk, inf)
     why=""
-    if (tr<=0 || w<=0 || !("offered" in v)) why=why " 기록 형식 오류"
+    if (miss || tr<=0) why=why " 기록 형식 오류"
     else {
+      if (want != "" && tr != want+0) why=why " 기록된 목표 요청률이 실습 기준(" want "/초)과 다름"
+      if (w < 9 || w > 11) why=why " 관측 구간이 10초가 아님"
       if (off < tr*w*0.9) why=why " 목표 요청률 미달"
       if (se < off*0.98) why=why " 밀려서 못 보낸 요청 많음"
       if (done < se*0.9) why=why " 보낸 요청 대부분이 끝나지 않음"
       if (er+to > done*0.02) why=why " 오류·시간 초과 많음"
       if (ok < done*(1-rexp-0.05)) why=why " 정상 응답 비율 낮음"
       if (rj > done*(rexp+0.05)) why=why " 거절 비율 높음"
+      if (rexp > 0 && e4 < done*(rexp-0.05)) why=why " 의도한 거절(400) 부족"
+      if (rj-e4 > done*0.02) why=why " 예상 밖 4xx 많음"
       if (inf > tr) why=why " 응답 대기가 쌓임"
     }
     if (why=="") print "OK " msg; else print "NG " msg " →" why
@@ -721,6 +757,11 @@ check_load_health() {
   want=$(expected_load_args "$n")
   got=$(sed -n 's/^LOAD_ARGS=//p' "$ETC_DIR/load.env" 2>/dev/null | tail -1)
   if [[ $got != "$want" ]]; then ng "부하 설정이 바뀌었습니다 (기대: $want / 현재: ${got:-없음}). 요청을 줄이는 것은 해결이 아닙니다"; return; fi
+  # 실제로 실행 중인 부하 발생기의 인자도 시나리오 값과 같아야 함 (파일만 되돌린 경우 탐지)
+  local cmd wrps
+  cmd=$(running_cmdline se-ts-load || true); cmd=" ${cmd% } "
+  if [[ $cmd != *" $want "* ]]; then ng "실행 중인 부하 발생기 인자가 실습 기준과 다릅니다 (기대: $want / 실행 중: ${cmd:- 없음 }). 설정을 바꿨다면 되돌리고 se-ts-load 를 재시작하세요"; return; fi
+  [[ $want =~ --rps\ ([0-9.]+) ]] && wrps=${BASH_REMATCH[1]}
   rexp=0; [[ $want =~ --bad-every\ ([1-9][0-9]*) ]] && rexp=$(awk -v k="${BASH_REMATCH[1]}" 'BEGIN{print 1/k}')
   t0=$(date +%s); deadline=$((t0 + ${LOAD_SETTLE_S:-180}))
   a=""; b=""; ra=""; rb=""
@@ -728,7 +769,7 @@ check_load_health() {
     lines=$(awk -v t="$t0" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null | tail -2 || true)
     if [[ $(grep -c . <<< "$lines") -ge 2 ]]; then
       a=$(sed -n 1p <<< "$lines"); b=$(sed -n 2p <<< "$lines")
-      ra=$(judge_load_line "$a" "$rexp"); rb=$(judge_load_line "$b" "$rexp")
+      ra=$(judge_load_line "$a" "$rexp" "$wrps"); rb=$(judge_load_line "$b" "$rexp" "$wrps")
       [[ $ra == OK* && $rb == OK* ]] && break
       (( $(date +%s) >= deadline )) && break
     fi
