@@ -1,0 +1,33 @@
+/etc/systemd/system/se-ts-order-api.service.d/:
+total 4
+-rw-r--r--. 1 root root 66 Dec  8 01:33 40-limits.conf
+
+/run/systemd/system.control/se-ts-order-api.service.d/:
+total 4
+-rw-r--r--. 1 root root 148 Dec  8 01:41 50-CPUQuota.conf
+# This is a drop-in unit file extension, created via "systemctl set-property"
+# or an equivalent operation. Do not edit.
+[Service]
+CPUQuota=400.00%
+CPUQuotaPerSecUSec=4s
+CPUQuotaPerSecUSec=4s
+## runtime removed
+ls: cannot access '/etc/systemd/system.control/se-ts-order-api.service.d/': No such file or directory
+/run/systemd/system.control/se-ts-order-api.service.d/:
+total 0
+drwxr-xr-x. 2 root root 40 Dec  8 01:42 .
+drwxr-xr-x. 3 root root 60 Dec  8 01:41 ..
+CPUQuotaPerSecUSec=500ms
+50000 100000
+## drop-in only
+ls: cannot access '/etc/systemd/system.control/se-ts-order-api.service.d/': No such file or directory
+/run/systemd/system.control/se-ts-order-api.service.d/:
+total 0
+drwxr-xr-x. 2 root root 40 Dec  8 01:42 .
+drwxr-xr-x. 3 root root 60 Dec  8 01:41 ..
+# /etc/systemd/system/se-ts-order-api.service.d/40-limits.conf
+# SE-TS-001 lab — 실습 4 장애 설정
+[Service]
+CPUQuota=400%
+CPUQuotaPerSecUSec=4s
+400000 100000

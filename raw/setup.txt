@@ -1,0 +1,14 @@
+[lab] 패키지 설치 (Rocky Linux 10.3 (Red Quartz))
+Importing GPG key 0x6FEDFC85:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: FC22 6859 C086 0BF0 DDB9 5B08 5B10 6C73 6FED FC85
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+Importing GPG key 0x2EBBA43F:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: E336 84D4 2EBB A43F CB7D 2CC3 C0F4 72FC 3280 EB2F 3A6F 3850 C232 12DB ECF4 49E0
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+[32m[lab] 설치 완료.[0m
+[lab] 집계 요청 1건 계산 시간(중앙값): 0.0287초 (기준 0.045초 이하)
+[lab] 이번 설치로 새로 설치되거나 버전이 바뀐 패키지 79개 (목록: /var/lib/se-ts-lab/pkgs.changed)
+[lab] cleanup은 패키지를 지우지 않습니다. VM을 완전히 되돌리려면 스냅샷을 복원하세요.
+setup rc=0
