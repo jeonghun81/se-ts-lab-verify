@@ -1,0 +1,131 @@
+#!/bin/bash
+# SE-TS-002 v0.1 인수시험 드라이버 (VM 안에서 root로 실행, cwd = ~lab/raw)
+# 각 check 결과를 "RESULT <라벨> expect=<0|1> rc=<코드> <OK|NG>" 한 줄로 results.txt 에 남긴다.
+# 판정 집계(항목 수·중복·기대 코드)는 gate.sh 가 한다.
+L=/home/lab/lab.sh; E=/etc/se-ts-lab-002; U=/etc/systemd/system
+API=se-ts-002-api; SL=se_ts_002.slice
+CTRL_RUN=/run/systemd/system.control; CTRL_ETC=/etc/systemd/system.control
+ck(){ # ck 라벨 실습번호 기대(0=Success,1=FAIL)
+  echo "### $(date -Is) $1"; bash $L check "$2" > ck.tmp 2>&1; local rc=$?; cat ck.tmp; cp ck.tmp "ck_$1.txt"
+  local v=NG; [[ $rc == "$3" ]] && v=OK; echo "RESULT $1 expect=$3 rc=$rc $v" | tee -a results.txt; }
+cg(){ echo "/sys/fs/cgroup$(systemctl show -p ControlGroup --value "$1")"; }
+mem(){ # 메모리 증거 한 묶음
+  local c; c=$(cg $API)
+  echo "## $(date -Is) $1"
+  echo '$ systemctl status se-ts-002-api --no-pager -n 0'; systemctl status $API --no-pager -n 0 2>&1 | sed -n '1,12p'
+  echo '$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak'
+  systemctl show $API -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
+  echo "\$ cat $c/memory.max memory.current memory.peak"; cat "$c/memory.max" "$c/memory.current" "$c/memory.peak" 2>&1
+  echo '$ grep -E "^(anon|file) " memory.stat'; grep -E '^(anon|file) ' "$c/memory.stat" 2>&1
+  echo "\$ cat /sys/fs/cgroup/$SL/memory.events"; cat /sys/fs/cgroup/$SL/memory.events 2>&1
+  echo "\$ cat $c/memory.events"; cat "$c/memory.events" 2>&1
+  echo '$ free -m'; free -m
+  echo '$ ps -eo pid,user,rss,vsz,oom_score,oom_score_adj,comm,args --sort=-rss | head -8'
+  ps -eo pid,user,rss,vsz,oom_score,oom_score_adj,comm,args --sort=-rss | head -8 | cut -c1-200
+  echo '$ vmstat 1 3'; vmstat 1 3
+  echo '$ cat /proc/pressure/memory'; cat /proc/pressure/memory 2>&1
+}
+klog(){ journalctl -k --since "$1" --no-pager 2>&1 | grep -iE "out of memory|oom-kill|killed process|oom_reaper|invoked oom-killer" | tail -"${2:-12}"; }
+ulog(){ journalctl -u "$1" --since "$2" --no-pager -o short-iso 2>&1 | grep -E "oom|OOM|Started|Main process|Failed|Scheduled restart|Stopping|Stopped|Consumed" | tail -"${3:-12}"; }
+dmesg_oom(){ # 커널 OOM 보고 한 건 전체 (작업 표 포함)
+  journalctl -k --since "$1" --no-pager -o short-iso 2>&1 | awk '/invoked oom-killer/{c++} c==1' | head -80; }
+setload(){ echo "LOAD_ARGS=$1" > $E/load.env; systemctl restart se-ts-002-load; }
+: > results.txt
+
+for n in 1 2 3 4; do
+  echo "===== lab $n"; T=$(date '+%Y-%m-%d %H:%M:%S'); bash $L start $n
+  sleep "${SYMPTOM_WAIT:-170}"
+  { mem "lab$n broken"; echo; echo "## kernel"; klog "$T"; echo; echo "## unit"; ulog $API "$T"
+    echo "## access.log 처음 시작 기록"; grep '^# start' /var/log/se-ts-002-api/access.log | tail -5
+    echo "## load.log"; tail -4 /var/log/se-ts-002-load/load.log; } > "lab${n}_broken.txt" 2>&1
+  dmesg_oom "$T" > "lab${n}_dmesg_oom.txt" 2>&1
+  ck "lab$n-broken" $n 1
+  case $n in
+   1) # 메모리 증가 추세: 10초 간격 6회
+      { c=$(cg $API); for i in 1 2 3 4 5 6; do echo "$(date +%T) pid=$(systemctl show -p MainPID --value $API) anon=$(awk '$1=="anon"{print $2}' "$c/memory.stat") current=$(cat "$c/memory.current")"; sleep 10; c=$(cg $API); done
+        echo '$ systemctl show -p NRestarts'; systemctl show $API -p NRestarts; } > lab1_growth_broken.txt 2>&1
+      grep -n "" $E/api.env > lab1_config.txt
+      # 잘못된 조치 1: 한도만 1GiB로 올림 (누수는 그대로)
+      systemctl set-property --runtime $API MemoryMax=1G; ck "lab1-wrong-raise-limit" 1 1
+      rm -f $CTRL_RUN/$API.service.d/50-MemoryMax.conf; systemctl daemon-reload
+      # 잘못된 조치 2: 설정만 고치고 재시작하지 않음
+      sed -i 's/^CACHE_KEY=.*/CACHE_KEY=product/' $E/api.env; ck "lab1-config-only" 1 1
+      # 정답 A: 캐시 키 수정 + 재시작
+      systemctl restart $API; sleep 20; ck "lab1-fixed-key" 1 0
+      { c=$(cg $API); for i in 1 2 3 4 5 6; do echo "$(date +%T) pid=$(systemctl show -p MainPID --value $API) anon=$(awk '$1=="anon"{print $2}' "$c/memory.stat") current=$(cat "$c/memory.current")"; sleep 10; done; } > lab1_growth_fixed.txt 2>&1
+      # 정답 B: 캐시 키는 그대로(url), 상한만 1000 (안전장치)
+      sed -i 's/^CACHE_KEY=.*/CACHE_KEY=url/; s/^CACHE_MAX=.*/CACHE_MAX=500/' $E/api.env; systemctl restart $API; sleep 20
+      ck "lab1-fixed-cap-only" 1 0
+      mem "lab1 fixed (cap only)" > lab1_fixed.txt 2>&1 ;;
+   2) { echo '$ systemctl cat se-ts-002-batch'; systemctl cat se-ts-002-batch; echo '$ batch.env'; grep -v '^#' $E/batch.env
+        echo '$ tail batch.log'; tail -6 /var/log/se-ts-002-batch/batch.log
+        echo '$ systemctl show se-ts-002-batch -p NRestarts -p MainPID'; systemctl show se-ts-002-batch -p NRestarts -p MainPID
+        echo '$ cat /proc/<batch>/oom_score_adj'; cat /proc/"$(systemctl show -p MainPID --value se-ts-002-batch)"/oom_score_adj
+        echo "\$ cat /sys/fs/cgroup/$SL/memory.max memory.peak"; cat /sys/fs/cgroup/$SL/memory.max /sys/fs/cgroup/$SL/memory.peak; } > lab2_batch_broken.txt 2>&1
+      # 잘못된 조치 1: 배치 보호값(OOMScoreAdjust=-1000)만 지움 → 이번에는 배치가 죽음
+      sed -i 's/^OOMScoreAdjust=.*/OOMScoreAdjust=0/' $U/se-ts-002-batch.service.d/40-protect.conf; systemctl daemon-reload; systemctl restart se-ts-002-batch
+      sleep 30; ck "lab2-wrong-unprotect" 2 1
+      { T2=$(date -d '-4 min' '+%Y-%m-%d %H:%M:%S'); klog "$T2" 6; ulog se-ts-002-batch "$T2" 8; } > lab2_unprotect.txt 2>&1
+      sed -i 's/^OOMScoreAdjust=.*/OOMScoreAdjust=-1000/' $U/se-ts-002-batch.service.d/40-protect.conf; systemctl daemon-reload; systemctl restart se-ts-002-batch
+      # 잘못된 조치 2: 슬라이스('서버 메모리')를 2GiB로 늘림
+      systemctl set-property --runtime $SL MemoryMax=2G; sleep 15; ck "lab2-wrong-grow-slice" 2 1
+      rm -f $CTRL_RUN/$SL.d/50-MemoryMax.conf; systemctl daemon-reload; sleep 2
+      # 잘못된 조치 3: 배치 중지
+      systemctl stop se-ts-002-batch; ck "lab2-wrong-stop-batch" 2 1; systemctl start se-ts-002-batch
+      # 정답: 나눠서 처리(stream)
+      sed -i 's/^EXPORT_MODE=.*/EXPORT_MODE=stream/' $E/batch.env; systemctl restart se-ts-002-batch; sleep 10
+      ck "lab2-fixed" 2 0
+      { tail -4 /var/log/se-ts-002-batch/batch.log; echo "\$ cat /sys/fs/cgroup/$SL/memory.current"; cat /sys/fs/cgroup/$SL/memory.current; } > lab2_batch_fixed.txt 2>&1 ;;
+   3) { echo '$ tail guard.log'; tail -8 /var/log/se-ts-002-guard/guard.log; echo '$ tail backup.log'; tail -3 /var/log/se-ts-002-backup/backup.log
+        echo '$ grep -E "^(MemTotal|MemFree|MemAvailable|Buffers|Cached|Shmem|Active\(file\)|Inactive\(file\)):" /proc/meminfo'
+        grep -E '^(MemTotal|MemFree|MemAvailable|Buffers|Cached|Shmem|Active\(file\)|Inactive\(file\)):' /proc/meminfo
+        echo '$ free -m'; free -m; echo '$ guard.env'; grep -v '^#' $E/guard.env
+        echo '$ journalctl -u se-ts-002-api (재시작 기록)'; ulog $API "$T" 10
+        echo '$ du -h --apparent-size / du -h archive.img'; du -h --apparent-size /var/lib/private/se-ts-002-backup/archive.img; du -h /var/lib/private/se-ts-002-backup/archive.img
+        echo '$ kernel OOM'; klog "$T" 3; echo "(위에 줄이 없으면 커널 OOM 기록 없음)"; } > lab3_guard_broken.txt 2>&1
+      # 잘못된 조치 1: 캐시만 비움 (백업이 다시 채움)
+      sync; echo 3 > /proc/sys/vm/drop_caches; free -m > lab3_after_drop.txt; ck "lab3-wrong-drop-caches" 3 1
+      # 잘못된 조치 2: 임계값만 99%로
+      sed -i 's/^GUARD_LIMIT_PCT=.*/GUARD_LIMIT_PCT=99/' $E/guard.env; systemctl restart se-ts-002-guard; ck "lab3-wrong-limit99" 3 1
+      sed -i 's/^GUARD_LIMIT_PCT=.*/GUARD_LIMIT_PCT=85/' $E/guard.env
+      # 잘못된 조치 3: 감시 중지
+      systemctl stop se-ts-002-guard; ck "lab3-wrong-stop-guard" 3 1
+      # 정답: MemAvailable 기준
+      sed -i 's/^GUARD_METRIC=.*/GUARD_METRIC=available/' $E/guard.env; systemctl start se-ts-002-guard; ck "lab3-fixed" 3 0
+      { tail -4 /var/log/se-ts-002-guard/guard.log; free -m; } > lab3_guard_fixed.txt 2>&1 ;;
+   4) { echo '$ systemctl cat se-ts-002-api (드롭인)'; systemctl cat $API | sed -n '/40-memory/,$p'; echo '$ api.env'; grep -v '^#' $E/api.env
+        echo '$ grep start access.log'; grep '^# start' /var/log/se-ts-002-api/access.log | tail -4
+        echo '$ 재시작 직전 요청'; awk '/^# start/{print prev} {prev=$0}' /var/log/se-ts-002-api/access.log | tail -4; } > lab4_config_broken.txt 2>&1
+      # 잘못된 조치 1: 카탈로그 v1으로 되돌림
+      sed -i 's/^CATALOG=.*/CATALOG=v1/' $E/api.env; systemctl restart $API; sleep 20; ck "lab4-wrong-rollback-v1" 4 1
+      sed -i 's/^CATALOG=.*/CATALOG=v2/' $E/api.env; systemctl restart $API
+      # 잘못된 조치 2: 한도 제거
+      systemctl set-property --runtime $API MemoryMax=infinity; sleep 20; ck "lab4-wrong-unlimited" 4 1
+      rm -f $CTRL_RUN/$API.service.d/50-MemoryMax.conf; systemctl daemon-reload
+      # 정답 A: 런타임으로 한도 상향 (임시)
+      systemctl set-property --runtime $API MemoryMax=384M; sleep 20; ck "lab4-fixed-runtime" 4 0
+      { ls -l $CTRL_RUN/$API.service.d/; cat $CTRL_RUN/$API.service.d/50-MemoryMax.conf; } > lab4_dropins.txt 2>&1
+      # 정답 B: 런타임 값을 지우고 영구 드롭인만으로
+      rm -f $CTRL_RUN/$API.service.d/50-MemoryMax.conf; sed -i 's/^MemoryMax=.*/MemoryMax=384M/' $U/$API.service.d/40-memory.conf
+      systemctl daemon-reload; systemctl restart $API; sleep 20
+      { echo "## drop-in only"; ls -la $CTRL_RUN/$API.service.d/ 2>&1; systemctl show $API -p MemoryMax; cat "$(cg $API)/memory.max"; } >> lab4_dropins.txt 2>&1
+      ck "lab4-fixed-dropin" 4 0
+      mem "lab4 fixed" > lab4_fixed.txt 2>&1 ;;
+  esac
+  bash $L reset
+done
+echo "===== 설치 뒤 표시 없는 40-memory.conf 를 둔 채 start 4"
+D=$U/$API.service.d; mkdir -p $D; printf '[Service]\nMemoryMax=9G\n' > $D/40-memory.conf; h0=$(sha256sum $D/40-memory.conf)
+bash $L start 4 > own_start.tmp 2>&1; rc=$?; cat own_start.tmp; h1=$(sha256sum $D/40-memory.conf)
+if [[ $rc -eq 2 && "$h0" == "$h1" ]]; then v=OK; else v=NG; fi; echo "RESULT own-start4-unmarked expect=2 rc=$rc $v" | tee -a results.txt
+rm -f $D/40-memory.conf; rmdir $D 2>/dev/null; systemctl daemon-reload
+echo "===== 실습 번호가 다르면 채점하지 않음"
+bash $L start 1 >/dev/null 2>&1; bash $L check 2 > wn.tmp 2>&1; rc=$?; cat wn.tmp
+[[ $rc -eq 2 ]] && v=OK || v=NG; echo "RESULT wrong-number expect=2 rc=$rc $v" | tee -a results.txt
+bash $L reset
+echo "===== 영구 set-property 도 reset 에서 정리"
+bash $L start 4 >/dev/null 2>&1; systemctl set-property $API MemoryMax=384M; ls -la $CTRL_ETC/$API.service.d/ > setprop_persistent.txt 2>&1
+bash $L reset >/dev/null 2>&1; ls -la $CTRL_ETC/$API.service.d/ >> setprop_persistent.txt 2>&1
+[[ ! -e $CTRL_ETC/$API.service.d/50-MemoryMax.conf ]] && v=OK || v=NG; echo "RESULT reset-removes-setprop expect=0 rc=0 $v" | tee -a results.txt
+python3 -c "import sys;print(sys.version)"
+echo DRIVE-DONE
