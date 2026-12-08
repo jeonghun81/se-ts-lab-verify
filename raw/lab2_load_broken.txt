@@ -1,0 +1,3 @@
+epoch=1796692972 window_s=10.0 target_rps=45 offered=450 sent=369 ok=291 rejected=0 exp400=0 error=2 timeout=76 skipped=81 inflight=150 avg_s=4.519
+epoch=1796692982 window_s=10.0 target_rps=45 offered=450 sent=336 ok=281 rejected=0 exp400=0 error=2 timeout=53 skipped=114 inflight=150 avg_s=4.178
+epoch=1796692992 window_s=10.0 target_rps=45 offered=450 sent=328 ok=252 rejected=0 exp400=0 error=2 timeout=74 skipped=122 inflight=150 avg_s=4.870
