@@ -1,0 +1,21 @@
+## conflict=dropin setup rc=2
+[31m  이미 있는 드롭인 설정: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] 충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요.[0m
+RESULT b01-preflight-dropin OK (중단, 변경 없음)
+## conflict=dangling setup rc=2
+[31m  심볼릭 링크로 된 경로: /opt/se-ts-lab[0m
+[31m[lab] 충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요.[0m
+RESULT b01-preflight-dangling OK (중단, 변경 없음)
+## conflict=statedir setup rc=2
+[31m  이미 있는 로그·상태 경로: /var/lib/private/se-ts-lab-batch[0m
+[31m[lab] 충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요.[0m
+RESULT b01-preflight-statedir OK (중단, 변경 없음)
+## conflict=unmarked40 setup rc=2
+[31m  이미 있는 드롭인 설정: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] 충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요.[0m
+RESULT b01-preflight-unmarked40 OK (중단, 변경 없음)
+## conflict=link40 setup rc=2
+[31m  이미 있는 드롭인 설정: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] 충돌이 있어 설치하지 않았습니다. 아무것도 바꾸지 않았습니다. 실습 전용 VM에서 실행하세요.[0m
+RESULT b01-preflight-link40 OK (중단, 변경 없음)
+rc=0

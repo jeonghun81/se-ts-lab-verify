@@ -1,0 +1,40 @@
+ControlGroup=/system.slice/se-ts-order-api.service
+CPUQuotaPerSecUSec=500ms
+# /etc/systemd/system/se-ts-order-api.service
+[Unit]
+Description=SE-TS-001 lab order API (training only)
+
+[Service]
+EnvironmentFile=/etc/se-ts-lab/order-api.env
+ExecStart=/usr/bin/python3 $PYTHON_OPTS /opt/se-ts-lab/order_api_lab.py --host 127.0.0.1 --port 8080 --workers ${WORKERS} --pattern ${PATTERN}
+DynamicUser=yes
+LogsDirectory=se-ts-lab-api
+Restart=on-failure
+KillMode=control-group
+
+# /etc/systemd/system/se-ts-order-api.service.d/40-limits.conf
+# SE-TS-001 lab — 실습 4 장애 설정
+[Service]
+CPUQuota=50%
+CG=/sys/fs/cgroup/system.slice/se-ts-order-api.service
+50000 100000
+usage_usec 114413261
+user_usec 113982918
+system_usec 430342
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 2317
+nr_throttled 2277
+throttled_usec 625243151
+nr_bursts 0
+burst_usec 0
+usage_usec 116935067
+user_usec 116498197
+system_usec 436870
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 2367
+nr_throttled 2327
+throttled_usec 635022014
+nr_bursts 0
+burst_usec 0

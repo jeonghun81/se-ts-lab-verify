@@ -1,0 +1,9 @@
+    56.05%  libpython3.12.so.1.0  [.] sre_ucs2_match
+    20.15%  libpython3.12.so.1.0  [.] sre_ucs1_charset
+     9.29%  libpython3.12.so.1.0  [.] sre_ucs2_count
+     8.98%  libc.so.6             [.] __memmove_avx512_unaligned_erms
+     2.19%  libpython3.12.so.1.0  [.] memcpy@plt
+     1.98%  libpython3.12.so.1.0  [.] sre_ucs2_match.cold
+     1.15%  libpython3.12.so.1.0  [.] _PyUnicode_IsWhitespace
+     0.10%  [kernel.kallsyms]     [k] handle_softirqs
+     0.10%  libpython3.12.so.1.0  [.] _PyEval_EvalFrameDefault

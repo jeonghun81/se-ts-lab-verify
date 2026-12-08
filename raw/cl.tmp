@@ -1,0 +1,16 @@
+이 랩이 만든 다음 자산만 지웁니다 (설치 기록: /var/lib/se-ts-lab/manifest):
+  - dir /var/lib/se-ts-lab
+  - dir /opt/se-ts-lab
+  - dir /etc/se-ts-lab
+  - unit /etc/systemd/system/se-ts-order-api.service
+  - unit /etc/systemd/system/se-ts-load.service
+  - unit /etc/systemd/system/se-ts-batch.service
+  - logname se-ts-lab-api
+  - logname se-ts-lab-load
+  - logname se-ts-lab-batch
+지우지 않는 것: 설치·업그레이드된 패키지 (목록은 /root/se-ts-lab-pkgs.changed.<시각>.txt 로 남김), 직접 만든 드롭인 설정
+VM을 실습 전 상태로 완전히 되돌리려면 정리 후 VM 스냅샷을 복원하세요.
+[lab] 패키지 변경 목록을 /root/se-ts-lab-pkgs.changed.20261208-014217.txt 로 남겼습니다.
+[33m  [lab] 직접 만든 드롭인이 남아 있어 그대로 두었습니다: /etc/systemd/system/se-ts-order-api.service.d/90-student.conf [0m
+[33m  [lab] 직접 만든 드롭인이 남아 있어 그대로 두었습니다: /etc/systemd/system.control/se-ts-order-api.service.d/60-other.conf [0m
+[32m[lab] 랩 자산 정리 완료. 패키지는 그대로 두었습니다.[0m

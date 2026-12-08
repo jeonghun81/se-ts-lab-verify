@@ -1,0 +1,2 @@
+COMMAND
+dd if=/dev/zero of=/var/lib/se-ts-lab-batch/batch.out bs=1 count=20971520 status=none
