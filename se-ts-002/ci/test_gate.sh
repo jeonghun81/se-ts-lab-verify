@@ -1,0 +1,18 @@
+#!/bin/bash
+# gate.sh 자체 시험: 정상 raw는 통과, NG·누락·중복·추가·rc 실패는 모두 실패해야 한다
+# 사용: bash test_gate.sh <정상 raw 디렉터리>
+G=$(dirname "$0")/gate.sh; SRC=$1; pass=0; fail=0
+t() { local name=$1 want=$2 d; d=$(mktemp -d); cp -r "$SRC"/. "$d"; eval "$3"; bash "$G" "$d" >/dev/null; local rc=$?
+  if [[ $rc -eq $want ]]; then pass=$((pass+1)); echo "PASS $name"; else fail=$((fail+1)); echo "FAIL $name (rc=$rc)"; fi; rm -rf "$d"; }
+t ok 0 ':'
+t one-ng 1 'sed -i "s/^RESULT lab2-fixed expect=0 rc=0 OK/RESULT lab2-fixed expect=0 rc=1 NG/" $d/results.txt'
+t safety-ng 1 'sed -i "s/^RESULT safety-residue OK/RESULT safety-residue NG/" $d/safety_cleanup.txt'
+t missing 1 'sed -i "/^RESULT lab3-fixed /d" $d/results.txt'
+t duplicate 1 'l=$(grep "^RESULT lab1-broken " $d/results.txt); echo "$l" >> $d/results.txt'
+t extra 1 'echo "RESULT lab9-extra OK" >> $d/results.txt'
+t okish-suffix 1 'sed -i "s/^RESULT lab4-broken .*/RESULT lab4-broken expect=1 rc=0 NOT-OK/" $d/results.txt'
+t setup-rc 1 'sed -i "s/^setup rc=0$/setup rc=1/" $d/setup.txt'
+t drive-undone 1 'sed -i "/^DRIVE-DONE$/d" $d/drive.log'
+t drive-rc 1 'sed -i "s/^drive rc=0$/drive rc=1/" $d/drive.log'
+t no-version 1 'sed -i "s/lab=SE-TS-002 version=/lab=X/" $d/setup_installed.txt'
+echo "gate 시험: PASS $pass / FAIL $fail"; [[ $fail -eq 0 ]]

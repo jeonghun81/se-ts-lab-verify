@@ -15,7 +15,7 @@ all=$(cat "$R/safety_preflight.txt" "$R/results.txt" "$R/safety_cleanup.txt" 2>/
 for k in "${EXPECT[@]}"; do
   c=$(grep -c "^RESULT $k " <<< "$all")
   if [[ $c -ne 1 ]]; then echo "GATE NG $k: ${c}회 기록 (1회여야 함)"; bad=1; continue; fi
-  grep -q "^RESULT $k .* OK" <<< "$all" || { echo "GATE NG $k: $(grep "^RESULT $k " <<< "$all")"; bad=1; }
+  grep -Eq "^RESULT $k( .*)? OK( |$)" <<< "$all" || { echo "GATE NG $k: $(grep "^RESULT $k " <<< "$all")"; bad=1; }
 done
 n=$(grep -c . <<< "$all"); [[ $n -eq ${#EXPECT[@]} ]] || { echo "GATE NG RESULT 줄 ${n}개 (기대 ${#EXPECT[@]}개)"; bad=1; }
 grep -q '^setup rc=0$' "$R/setup.txt" 2>/dev/null || { echo "GATE NG setup rc"; bad=1; }

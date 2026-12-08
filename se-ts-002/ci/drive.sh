@@ -15,20 +15,26 @@ mem(){ # 메모리 증거 한 묶음
   echo '$ systemctl status se-ts-002-api --no-pager -n 0'; systemctl status $API --no-pager -n 0 2>&1 | sed -n '1,12p'
   echo '$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak'
   systemctl show $API -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
-  echo "\$ cat $c/memory.max memory.current memory.peak"; cat "$c/memory.max" "$c/memory.current" "$c/memory.peak" 2>&1
-  echo '$ grep -E "^(anon|file) " memory.stat'; grep -E '^(anon|file) ' "$c/memory.stat" 2>&1
+  if [[ $c != /sys/fs/cgroup ]]; then
+    echo "\$ cat $c/memory.max memory.current memory.peak"; cat "$c/memory.max" "$c/memory.current" "$c/memory.peak" 2>&1
+    echo "\$ grep -E '^(anon|file) ' $c/memory.stat"; grep -E '^(anon|file) ' "$c/memory.stat" 2>&1
+    echo "\$ cat $c/memory.events"; cat "$c/memory.events" 2>&1
+  else echo "(주문 API cgroup 없음: 재시작 중)"; fi
+  echo "\$ cat /sys/fs/cgroup/$SL/memory.max memory.current"; cat /sys/fs/cgroup/$SL/memory.max /sys/fs/cgroup/$SL/memory.current 2>&1
+  echo "\$ grep -E '^(anon|file) ' /sys/fs/cgroup/$SL/memory.stat"; grep -E '^(anon|file) ' /sys/fs/cgroup/$SL/memory.stat 2>&1
   echo "\$ cat /sys/fs/cgroup/$SL/memory.events"; cat /sys/fs/cgroup/$SL/memory.events 2>&1
-  echo "\$ cat $c/memory.events"; cat "$c/memory.events" 2>&1
   echo '$ free -m'; free -m
-  echo '$ ps -eo pid,user,rss,vsz,oom_score,oom_score_adj,comm,args --sort=-rss | head -8'
-  ps -eo pid,user,rss,vsz,oom_score,oom_score_adj,comm,args --sort=-rss | head -8 | cut -c1-200
+  echo '$ ps -eo pid,user,rss,comm,args --sort=-rss | head -6'
+  ps -eo pid,user,rss,comm,args --sort=-rss | head -6 | cut -c1-200
+  echo '$ for p in <상위 5개 PID>; do echo "$p $(cat /proc/$p/oom_score) $(cat /proc/$p/oom_score_adj)"; done'
+  for p in $(ps -eo pid --sort=-rss --no-headers | head -5); do echo "$p oom_score=$(cat /proc/$p/oom_score 2>&1) oom_score_adj=$(cat /proc/$p/oom_score_adj 2>&1)"; done
   echo '$ vmstat 1 3'; vmstat 1 3
   echo '$ cat /proc/pressure/memory'; cat /proc/pressure/memory 2>&1
 }
 klog(){ journalctl -k --since "$1" --no-pager 2>&1 | grep -iE "out of memory|oom-kill|killed process|oom_reaper|invoked oom-killer" | tail -"${2:-12}"; }
 ulog(){ journalctl -u "$1" --since "$2" --no-pager -o short-iso 2>&1 | grep -E "oom|OOM|Started|Main process|Failed|Scheduled restart|Stopping|Stopped|Consumed" | tail -"${3:-12}"; }
 dmesg_oom(){ # 커널 OOM 보고 한 건 전체 (작업 표 포함)
-  journalctl -k --since "$1" --no-pager -o short-iso 2>&1 | awk '/invoked oom-killer/{c++} c==1' | head -80; }
+  journalctl -k --since "$1" --no-pager -o short-iso 2>&1 | awk '/invoked oom-killer/{c++} c==1{print} c==1 && /Killed process/{exit}' | head -400; }
 setload(){ echo "LOAD_ARGS=$1" > $E/load.env; systemctl restart se-ts-002-load; }
 : > results.txt
 

@@ -25,8 +25,10 @@ jobs:
           bash -n lab/lab.sh && shellcheck -S warning lab/lab.sh && echo LINT-OK
           bash lab/tests/test_lab.sh | tee unit.txt
           grep -qx "결과: PASS ${UNIT_EXPECT} / FAIL 0" unit.txt || { echo "단위 시험 건수가 기대(${UNIT_EXPECT})와 다르거나 실패가 있음"; exit 1; }
+          bash ci/test_gate.sh ci/fixtures/gate_ok | tee gate_test.txt
+          grep -qx "gate 시험: PASS 11 / FAIL 0" gate_test.txt || { echo "gate 자체 시험 실패"; exit 1; }
         env:
-          UNIT_EXPECT: "126"
+          UNIT_EXPECT: "132"
   plan:
     runs-on: ubuntu-latest
     outputs:

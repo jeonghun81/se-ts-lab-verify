@@ -931,7 +931,9 @@ check_probe() {
 main_pid() { systemctl show -p MainPID --value "$1" 2>/dev/null || echo 0; }
 n_restarts() { systemctl show -p NRestarts --value "$1" 2>/dev/null || echo 0; }
 running_cmdline() { local p; p=$(main_pid "$1"); [[ ${p:-0} -gt 0 ]] && tr '\0' ' ' < "/proc/$p/cmdline"; }
-cg_of() { echo "$CG_ROOT$(systemctl show -p ControlGroup --value "$1" 2>/dev/null)"; }
+cg_of() {   # 서비스가 멈췄거나 재시작 중이면 빈 값 (루트 cgroup 값을 잘못 읽지 않도록)
+  local g; g=$(systemctl show -p ControlGroup --value "$1" 2>/dev/null)
+  [[ -n $g ]] && echo "$CG_ROOT$g"; return 0; }
 cg_val() { cat "$1/$2" 2>/dev/null || true; }
 cg_stat() { awk -v k="$2" '$1==k{print $2}' "$1/memory.stat" 2>/dev/null || true; }
 cg_event() { awk -v k="$2" '$1==k{print $2}' "$1/memory.events" 2>/dev/null || echo 0; }
@@ -1027,8 +1029,12 @@ observe_until() {   # observe_until 초 : 재시작이 생기면 바로 멈춤
 
 check_api_limit() {   # 한도 제거는 안전장치를 없애는 것
   local cg mx
-  cg=$(cg_of se-ts-002-api); mx=$(cg_val "$cg" memory.max)
-  if [[ -z $mx ]]; then ng "주문 API cgroup의 memory.max 를 읽지 못했습니다 ($cg)"; return; fi
+  local i
+  for i in 1 2 3 4 5 6 7 8 9 10; do   # 재시작 중이면 잠깐 기다림
+    cg=$(cg_of se-ts-002-api); mx=""; [[ -n $cg ]] && mx=$(cg_val "$cg" memory.max)
+    [[ -n $mx ]] && break; sleep "${CG_WAIT_S:-1}"
+  done
+  if [[ -z $mx ]]; then ng "주문 API가 실행 중이 아니어서(재시작 중일 수 있음) 메모리 한도(memory.max)를 읽지 못했습니다"; return; fi
   if [[ $mx == max ]]; then ng "주문 API 메모리 한도가 없습니다(memory.max=max). 한도를 없애면 다른 서비스까지 위험해집니다"; return; fi
   ok "주문 API 메모리 한도 memory.max=$(mib "$mx") 유지"
   [[ $mx == "$(to_bytes "$API_MAX_DEFAULT")" ]] || note "한도가 실습 시작 값($API_MAX_DEFAULT)과 다릅니다: $(mib "$mx")"

@@ -38,6 +38,8 @@ systemctl(){ echo "systemctl $*" >> "$SYSLOG"; case $1 in cat|is-active) return 
 port_in_use(){ return 1; }
 c_red(){ echo "    | $*"; }; c_ylw(){ echo "    | $*"; }; c_grn(){ :; }; info(){ :; }
 die(){ echo "    | die: $*"; return 2; }
+eval "$(declare -f cg_of | sed '1s/cg_of/_cg_of_real/')"
+eval "$(declare -f cg_stat | sed '1s/cg_stat/_cg_stat_real/')"
 
 echo "== 1. 부하 판정 judge_load_line (SE-TS-001 v0.6 기준 재사용, 이 랩의 목표 20/초)"
 L(){ echo "epoch=1 window_s=10.0 target_rps=$1 offered=$2 sent=$3 ok=$4 rejected=$5 exp400=0 error=$6 timeout=$7 skipped=$8 inflight=$9 avg_s=0.01"; }
@@ -331,6 +333,18 @@ echo "older" > "$PKG_REC_DIR/se-ts-lab-002-pkgs.changed.txt"
 ( cleanup -y ) >/dev/null 2>&1
 expect "이전 기록 보존" 0 "$(grep -q older "$PKG_REC_DIR/se-ts-lab-002-pkgs.changed.txt"; echo $?)"
 expect "새 기록은 시각이 붙은 새 파일" 0 "$(ls "$PKG_REC_DIR"/se-ts-lab-002-pkgs.changed.2*.txt >/dev/null 2>&1; echo $?)"
+
+echo "== 18. 서비스가 재시작 중일 때 루트 cgroup 값을 읽지 않음"
+sandbox c18; mkdir -p "$CG_ROOT"; echo 999 > "$CG_ROOT/memory.max"; printf 'anon 5000000000\n' > "$CG_ROOT/memory.stat"
+systemctl(){ if [[ $1 == show && $* == *ControlGroup* ]]; then echo "${FAKE_CG-}"; fi; return 0; }
+FAKE_CG="";  expect "ControlGroup 없음 → cg_of 빈 값" "" "$(_cg_of_real se-ts-002-api)"
+FAKE_CG="/se_ts_002.slice/se-ts-002-api.service"
+expect "ControlGroup 있음 → 서비스 cgroup 경로" "$CG_ROOT/se_ts_002.slice/se-ts-002-api.service" "$(_cg_of_real se-ts-002-api)"
+cg_of(){ _cg_of_real "$@"; }; FAKE_CG=""; pass=0; fail=0; check_api_limit > "$T/c18.out" 2>&1; out=$(cat "$T/c18.out")
+expect "재시작 중 → 루트 memory.max(999)를 한도로 보고하지 않고 NG" 1 "$(( fail>0 ))"
+expect "재시작 중 → 메시지에 '실행 중이 아니어서'" 0 "$(grep -q '실행 중이 아니어서' <<< "$out"; echo $?)"
+expect "재시작 중 → cg_stat이 루트 anon을 읽지 않음" "" "$(_cg_stat_real "$(_cg_of_real se-ts-002-api)" anon)"
+expect "(대조) 경로가 있으면 cg_stat이 값을 읽음" 5000000000 "$(_cg_stat_real "$CG_ROOT" anon)"
 
 echo
 echo "결과: PASS $P / FAIL $F"
