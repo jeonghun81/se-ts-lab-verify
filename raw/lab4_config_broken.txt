@@ -1,0 +1,19 @@
+$ systemctl cat se-ts-002-api (드롭인)
+# /etc/systemd/system/se-ts-002-api.service.d/40-memory.conf
+# SE-TS-002 lab — 주문 API 메모리 한도 (도입 당시 측정값 기준으로 정함)
+[Service]
+MemoryMax=256M
+$ api.env
+CACHE_KEY=product
+CACHE_MAX=500
+CATALOG=v2
+$ grep start access.log
+# start pid=99685 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=100244 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=100960 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=101609 catalog=v2(200MB) cache_key=product cache_max=500
+$ 재시작 직전 요청
+02:09:53 GET /api/v1/products 200 0.0002 50
+02:10:08 GET /api/v1/products 200 0.0002 49
+02:10:23 GET /api/v1/products 200 0.0001 49
+02:10:38 GET /api/v1/products 200 0.0001 49

@@ -1,0 +1,5 @@
+run_id=48205718282 attempt=1 commit=58b207125894b0cabe3c5c90acd28523424d6516 os=rocky run=2 vcpu=4
+4
+Model name:                              Intel(R) Xeon(R) 6973P-C
+               total        used        free      shared  buff/cache   available
+Mem:              15           4           8           0           2          10

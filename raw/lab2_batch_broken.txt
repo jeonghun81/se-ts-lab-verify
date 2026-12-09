@@ -1,0 +1,42 @@
+$ systemctl cat se-ts-002-batch
+# /etc/systemd/system/se-ts-002-batch.service
+# SE-TS-002 lab
+[Unit]
+Description=SE-TS-002 lab settlement export batch (training only)
+StartLimitIntervalSec=0
+
+[Service]
+Slice=se_ts_002.slice
+EnvironmentFile=/etc/se-ts-lab-002/batch.env
+ExecStart=/usr/bin/python3 /opt/se-ts-lab-002/export_batch.py --mode ${EXPORT_MODE} --export-mb ${EXPORT_MB} --chunk-mb ${CHUNK_MB}
+DynamicUser=yes
+LogsDirectory=se-ts-002-batch
+MemoryAccounting=yes
+MemorySwapMax=0
+OOMPolicy=stop
+Restart=always
+RestartSec=2
+
+# /etc/systemd/system/se-ts-002-batch.service.d/40-protect.conf
+# SE-TS-002 lab — 정산 배치가 OOM으로 죽지 않도록 보호 (운영팀 설정)
+[Service]
+OOMScoreAdjust=-1000
+$ batch.env
+EXPORT_MODE=full
+EXPORT_MB=960
+CHUNK_MB=64
+$ tail batch.log
+epoch=1796780971 event=end run=4 mode=full export_mb=960 chunk_mb=64 peak_mb=960 maxrss_mb=975 run_seconds=20.5 status=ok
+epoch=1796780981 event=start run=5 mode=full export_mb=960 chunk_mb=64
+epoch=1796781001 event=end run=5 mode=full export_mb=960 chunk_mb=64 peak_mb=960 maxrss_mb=975 run_seconds=20.5 status=ok
+epoch=1796781011 event=start run=6 mode=full export_mb=960 chunk_mb=64
+epoch=1796781032 event=end run=6 mode=full export_mb=960 chunk_mb=64 peak_mb=960 maxrss_mb=975 run_seconds=20.5 status=ok
+epoch=1796781042 event=start run=7 mode=full export_mb=960 chunk_mb=64
+$ systemctl show se-ts-002-batch -p NRestarts -p MainPID
+MainPID=42560
+NRestarts=0
+$ cat /proc/<batch>/oom_score_adj
+-1000
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.max memory.peak
+1073741824
+1073741824
