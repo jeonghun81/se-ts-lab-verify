@@ -1,0 +1,6 @@
+[lab] Installing packages (Ubuntu 26.04.1 LTS)
+[32m[lab] Install complete.[0m
+[lab] Time for one report request (median): 0.0261 s (reference 0.045 s or less)
+[lab] Packages newly installed or changed by this install: 4 (list: /var/lib/se-ts-lab/pkgs.changed)
+[lab] cleanup does not remove packages. To get the VM fully back, restore your snapshot.
+setup rc=0

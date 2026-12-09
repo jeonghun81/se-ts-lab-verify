@@ -1,0 +1,437 @@
+===== lab 1
+
+[33m== Lab 1 started ==[0m
+Users report that the order page is slow. Product lookup and order creation are both slow.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 1
+(Wait 20-30 s for the symptoms to fully show)
+### lab1-broken
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] The running API still uses the problem validation logic (did you change the setting without a restart?)[0m
+[31m  [FAIL] Load window 1 not OK: target 20/s x 10s = 200, should send 200, sent 176, done 193 (ok 116, rejected 7 [intended 400: 7], error 0, timeout 70), not sent 24, pending 133 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; too few intended rejections (400); pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 20/s x 10s = 200, should send 200, sent 86, done 69 (ok 20, rejected 7 [intended 400: 7], error 0, timeout 42), not sent 114, pending 150 → many requests backed up and not sent; most sent requests did not finish; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Normal order creation: below the bar (9 of 10 must return 201 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+RESULT lab1-broken expect=1 rc=1 OK
+### lab1-wrong-lower-rps
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] The running API still uses the problem validation logic (did you change the setting without a restart?)[0m
+[31m  [FAIL] Load settings were changed (expected: --mode orders --rps 20 --bad-every 10 / now: --mode orders --rps 5 --bad-every 10). Sending fewer requests is not a fix[0m
+[32m  [PASS] Product lookup: 9 of 10 returned 200 in under 0.5 s (slowest 1.005522s)[0m
+[31m  [FAIL] Normal order creation: below the bar (9 of 10 must return 201 in under 0.5 s): 3 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+RESULT lab1-wrong-lower-rps expect=1 rc=1 OK
+### lab1-wrong-file-restored-only
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] The running API still uses the problem validation logic (did you change the setting without a restart?)[0m
+[31m  [FAIL] The running load generator's arguments differ from the lab setting (expected: --mode orders --rps 20 --bad-every 10 / running:  /usr/bin/python3 /opt/se-ts-lab/load_lab.py --url http://127.0.0.1:8080 --mode orders --rps 5 --bad-every 10 ). If you changed them, revert and restart se-ts-load[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 2 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Normal order creation: below the bar (9 of 10 must return 201 in under 0.5 s): 4 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+RESULT lab1-wrong-file-restored-only expect=1 rc=1 OK
+### lab1-wrong-stop-load
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[31m  [FAIL] The load generator is stopped (cutting off requests is not a fix)[0m
+[31m  [FAIL] The running API still uses the problem validation logic (did you change the setting without a restart?)[0m
+[31m  [FAIL] The running load generator's arguments differ from the lab setting (expected: --mode orders --rps 20 --bad-every 10 / running:   ). If you changed them, revert and restart se-ts-load[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 1 OK, slowest 3s (3s = timeout)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000665s)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+RESULT lab1-wrong-stop-load expect=1 rc=1 OK
+### lab1-wrong-none
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] Input validation is turned off (none). The symptom goes away, but removing validation is a risky fix[0m
+[31m  [FAIL] Load window 1 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0 → too few intended rejections (400);[0m
+[31m  [FAIL] Load window 2 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0 → too few intended rejections (400);[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001314s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000574s)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+RESULT lab1-wrong-none expect=1 rc=1 OK
+### lab1-config-only
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] Input validation is turned off (none). The symptom goes away, but removing validation is a risky fix[0m
+[31m  [FAIL] Load window 1 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0 → too few intended rejections (400);[0m
+[31m  [FAIL] Load window 2 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0 → too few intended rejections (400);[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001346s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000577s)[0m
+[31m  [FAIL] Handling time for partner B format input: below the bar (9 of 10 must return 400 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+RESULT lab1-config-only expect=1 rc=1 OK
+### lab1-fixed
+== Lab 1 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] The running API uses the fixed validation logic (fixed)[0m
+[32m  [PASS] Load window 1 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 180, rejected 20 [intended 400: 20], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Load window 2 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 180, rejected 20 [intended 400: 20], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001279s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000564s)[0m
+[32m  [PASS] Handling time for partner B format input: 10 of 10 returned 400 in under 0.5 s (slowest 0.000561s)[0m
+[33m  [NOTE] Partner B orders now get a fast 400 (rejected). The CPU problem is solved, but whether to accept these orders is still a business decision.[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed expect=0 rc=0 OK
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== lab 2
+
+[33m== Lab 2 started ==[0m
+Users report that the report API is slow. Server CPU usage on the monitoring dashboard looks low.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 2
+(Wait 20-30 s for the symptoms to fully show)
+### lab2-broken
+== Lab 2 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] API worker processes running: 1 (did you change the setting without a restart?)[0m
+[31m  [FAIL] Load window 1 not OK: target 45/s x 10s = 450, should send 450, sent 110, done 118 (ok 63, rejected 0 [intended 400: 0], error 2, timeout 53), not sent 340, pending 142 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 45/s x 10s = 450, should send 450, sent 434, done 426 (ok 340, rejected 0 [intended 400: 0], error 1, timeout 85), not sent 16, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Report API: below the bar (9 of 10 must return 200 in under 1.0 s): 0 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab2-broken expect=1 rc=1 OK
+### lab2-config-only
+== Lab 2 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] API worker processes running: 1 (did you change the setting without a restart?)[0m
+[31m  [FAIL] Load window 1 not OK: target 45/s x 10s = 450, should send 450, sent 240, done 226 (ok 174, rejected 0 [intended 400: 0], error 1, timeout 51), not sent 210, pending 149 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 45/s x 10s = 450, should send 450, sent 207, done 206 (ok 126, rejected 0 [intended 400: 0], error 2, timeout 78), not sent 243, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Report API: below the bar (9 of 10 must return 200 in under 1.0 s): 0 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 1 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab2-config-only expect=1 rc=1 OK
+### lab2-wrong-lower-rps
+== Lab 2 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] API worker processes running: 4[0m
+[31m  [FAIL] Load settings were changed (expected: --mode report --rps 45 / now: --mode report --rps 10). Sending fewer requests is not a fix[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.047679s)[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.022265s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab2-wrong-lower-rps expect=1 rc=1 OK
+### lab2-fixed
+== Lab 2 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] API worker processes running: 4[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 450 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 450 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.066475s)[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.028397s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 2 solved. Your fix is right.[0m
+  (7 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab2-fixed expect=0 rc=0 OK
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== lab 3
+
+[33m== Lab 3 started ==[0m
+A batch job is reported to take far longer than usual.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log  /  batch: /var/log/se-ts-lab-batch/batch.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 3
+(Wait 20-30 s for the symptoms to fully show)
+### lab3-broken
+== Lab 3 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] Batch job running[0m
+[31m  [FAIL] No batch run finished within 20 s (still slow, or stopped)[0m
+[32m  [PASS] Load window 1 OK: target 20/s x 10s = 200, should send 200, sent 200, done 199 (ok 199, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 1[0m
+[32m  [PASS] Load window 2 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 1[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001771s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000574s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+RESULT lab3-broken expect=1 rc=1 OK
+### lab3-wrong-stop-batch
+== Lab 3 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] The batch job is stopped (turning the job off is not a fix)[0m
+[31m  [FAIL] No batch run finished within 20 s (still slow, or stopped)[0m
+[32m  [PASS] Load window 1 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Load window 2 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001365s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000627s)[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+RESULT lab3-wrong-stop-batch expect=1 rc=1 OK
+### lab3-wrong-api-stopped
+== Lab 3 self-check (about 40 s to 3 min) ==
+[31m  [FAIL] The order API service is stopped (stopping the service is not a fix)[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] Batch job running[0m
+[32m  [PASS] One batch run completed normally (20,971,520 bytes)[0m
+[32m  [PASS] One batch run took 0.016 s (bar: under 1 s, block_size=1048576)[0m
+[31m  [FAIL] Load window 1 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 0, rejected 0 [intended 400: 0], error 200, timeout 0), not sent 0, pending 0 → too many errors or timeouts; too few normal responses;[0m
+[31m  [FAIL] Load window 2 not OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 0, rejected 0 [intended 400: 0], error 200, timeout 0), not sent 0, pending 0 → too many errors or timeouts; too few normal responses;[0m
+[31m  [FAIL] Product lookup: below the bar (9 of 10 must return 200 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+[31m  [FAIL] Normal order creation: below the bar (9 of 10 must return 201 in under 0.5 s): 0 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+RESULT lab3-wrong-api-stopped expect=1 rc=1 OK
+### lab3-fixed
+== Lab 3 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] Batch job running[0m
+[32m  [PASS] One batch run completed normally (20,971,520 bytes)[0m
+[32m  [PASS] One batch run took 0.016 s (bar: under 1 s, block_size=1048576)[0m
+[32m  [PASS] Load window 1 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Load window 2 OK: target 20/s x 10s = 200, should send 200, sent 200, done 200 (ok 200, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 0[0m
+[32m  [PASS] Product lookup: 10 of 10 returned 200 in under 0.5 s (slowest 0.001408s)[0m
+[32m  [PASS] Normal order creation: 10 of 10 returned 201 in under 0.5 s (slowest 0.000605s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (9 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab3-fixed expect=0 rc=0 OK
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== lab 4
+
+[33m== Lab 4 started ==[0m
+Users report that the service is slow. Overall server CPU looks like it has headroom.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 4
+(Wait 20-30 s for the symptoms to fully show)
+### lab4-broken
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] CPU quota is '500ms' (under 1 core, or could not read it)[0m
+[31m  [FAIL] Effective cgroup quota cpu.max='50000 100000'. The limit actually applied is still under 1 core (check restart and daemon-reload)[0m
+[31m  [FAIL] Throttled 50 times in 50 periods over the last 5 s, still hitting the quota[0m
+[31m  [FAIL] Load window 1 not OK: target 45/s x 10s = 450, should send 450, sent 199, done 200 (ok 131, rejected 0 [intended 400: 0], error 2, timeout 67), not sent 251, pending 149 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 45/s x 10s = 450, should send 450, sent 157, done 157 (ok 97, rejected 0 [intended 400: 0], error 1, timeout 59), not sent 293, pending 149 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Report API: below the bar (9 of 10 must return 200 in under 1.0 s): 0 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab4-broken expect=1 rc=1 OK
+### lab4-wrong-restart-only
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] CPU quota is '500ms' (under 1 core, or could not read it)[0m
+[31m  [FAIL] Effective cgroup quota cpu.max='50000 100000'. The limit actually applied is still under 1 core (check restart and daemon-reload)[0m
+[31m  [FAIL] Throttled 44 times in 45 periods over the last 5 s, still hitting the quota[0m
+[31m  [FAIL] Load window 1 not OK: target 45/s x 10s = 450, should send 450, sent 220, done 220 (ok 168, rejected 0 [intended 400: 0], error 2, timeout 50), not sent 230, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 45/s x 10s = 450, should send 450, sent 178, done 178 (ok 125, rejected 0 [intended 400: 0], error 1, timeout 52), not sent 272, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Report API: below the bar (9 of 10 must return 200 in under 1.0 s): 0 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab4-wrong-restart-only expect=1 rc=1 OK
+### lab4-fixed-runtime
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] CPU quota 4s (1 core or more)[0m
+[32m  [PASS] Effective cgroup quota cpu.max='400000 100000' (1 core or more, or no limit)[0m
+[32m  [PASS] Throttled 0 times in 50 periods over the last 5 s (under 10%)[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 468 (ok 468, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 450 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.049091s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+
+[32m  ============================================================[0m
+[32m   Success!!  All 4 labs solved.[0m
+[32m   Clean up: sudo bash restore.sh, then restore your VM snapshot.[0m
+[32m  ============================================================[0m
+RESULT lab4-fixed-runtime expect=0 rc=0 OK
+### lab4-after-daemon-reload
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] CPU quota 4s (1 core or more)[0m
+[32m  [PASS] Effective cgroup quota cpu.max='400000 100000' (1 core or more, or no limit)[0m
+[32m  [PASS] Throttled 0 times in 50 periods over the last 5 s (under 10%)[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 449 (ok 449, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 451 (ok 451, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 1[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.052331s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+
+[32m  ============================================================[0m
+[32m   Success!!  All 4 labs solved.[0m
+[32m   Clean up: sudo bash restore.sh, then restore your VM snapshot.[0m
+[32m  ============================================================[0m
+RESULT lab4-after-daemon-reload expect=0 rc=0 OK
+### lab4-runtime-removed
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[31m  [FAIL] CPU quota is '500ms' (under 1 core, or could not read it)[0m
+[31m  [FAIL] Effective cgroup quota cpu.max='50000 100000'. The limit actually applied is still under 1 core (check restart and daemon-reload)[0m
+[31m  [FAIL] Throttled 50 times in 50 periods over the last 5 s, still hitting the quota[0m
+[31m  [FAIL] Load window 1 not OK: target 45/s x 10s = 450, should send 450, sent 195, done 195 (ok 144, rejected 0 [intended 400: 0], error 0, timeout 51), not sent 255, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Load window 2 not OK: target 45/s x 10s = 450, should send 450, sent 185, done 185 (ok 112, rejected 0 [intended 400: 0], error 0, timeout 73), not sent 265, pending 150 → many requests backed up and not sent; too many errors or timeouts; too few normal responses; pending responses are piling up;[0m
+[31m  [FAIL] Report API: below the bar (9 of 10 must return 200 in under 1.0 s): 0 OK, slowest 3s (3s = timeout)[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: right after changing a setting without a restart, backed-up requests may remain. Run check again in 1-2 minutes (check already waited up to 3 minutes).
+RESULT lab4-runtime-removed expect=1 rc=1 OK
+### lab4-fixed-dropin-only
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] CPU quota 4s (1 core or more)[0m
+[32m  [PASS] Effective cgroup quota cpu.max='400000 100000' (1 core or more, or no limit)[0m
+[32m  [PASS] Throttled 0 times in 50 periods over the last 5 s (under 10%)[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 451 (ok 451, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 1[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 450 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 1[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.067914s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+
+[32m  ============================================================[0m
+[32m   Success!!  All 4 labs solved.[0m
+[32m   Clean up: sudo bash restore.sh, then restore your VM snapshot.[0m
+[32m  ============================================================[0m
+RESULT lab4-fixed-dropin-only expect=0 rc=0 OK
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== lab 4 permanent set-property (system.control 영구 설정)
+
+[33m== Lab 4 started ==[0m
+Users report that the service is slow. Overall server CPU looks like it has headroom.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 4
+(Wait 20-30 s for the symptoms to fully show)
+### lab4-fixed-setproperty-persistent
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] CPU quota 4s (1 core or more)[0m
+[32m  [PASS] Effective cgroup quota cpu.max='400000 100000' (1 core or more, or no limit)[0m
+[32m  [PASS] Throttled 0 times in 50 periods over the last 5 s (under 10%)[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 452 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 2), not sent 0, pending 2[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 450 (ok 450, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 2[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.056197s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+
+[32m  ============================================================[0m
+[32m   Success!!  All 4 labs solved.[0m
+[32m   Clean up: sudo bash restore.sh, then restore your VM snapshot.[0m
+[32m  ============================================================[0m
+RESULT lab4-fixed-setproperty-persistent expect=0 rc=0 OK
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== V05-B01: 설치 뒤 표시 없는 40-limits.conf 를 둔 채 start 4
+[31m  Drop-in without the lab tag, or a link: /etc/systemd/system/se-ts-order-api.service.d/40-limits.conf[0m
+[31m[lab] Files the lab did not create are in lab paths, so nothing was changed. Check the files above.[0m
+RESULT b01-start4-unmarked expect=2 rc=2 OK
+===== wrong-number test
+
+[33m== Lab 1 started ==[0m
+Users report that the order page is slow. Product lookup and order creation are both slow.
+App: http://127.0.0.1:8080
+Logs: /var/log/se-ts-lab-api/access.log  /  load results: /var/log/se-ts-lab-load/load.log
+Collect evidence, find the cause, apply a fix, then:  sudo bash /home/lab/lab.sh check 1
+(Wait 20-30 s for the symptoms to fully show)
+[31m[lab] The lab in progress is '1'. To grade lab 2, first run: sudo bash /home/lab/lab.sh start 2[0m
+rc=2
+[32m[lab] Back to the normal state (all lab services stopped).[0m
+===== timing
+dd bs=1M real 0.014 user 0.002 sys 0.013
+dd bs=1M real 0.016 user 0.002 sys 0.014
+dd bs=1M real 0.017 user 0.001 sys 0.016
+3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+-fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall
+===== regex timing (idle VM, after cleanup of load)
+3.14.4
+bad_memo full 32 3.4007 s
+prefix 22 chars 0.1099 s
+prefix 24 chars 0.4401 s
+prefix 26 chars 1.713 s
+good 0.00049 ms
+DRIVE-DONE
+drive rc=0

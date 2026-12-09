@@ -1,0 +1,13 @@
+strace: Process 46092 attached with 3 threads
+strace: Process 46092 detached
+strace: Process 46094 detached
+strace: Process 46093 detached
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 38.27    1.408884       88055        16         2 futex
+ 36.79    1.354479      338619         4           clock_nanosleep
+ 12.42    0.457321           8     55124           write
+ 11.05    0.406988           7     55124           read
+  1.47    0.054162       54162         1           restart_syscall
+------ ----------- ----------- --------- --------- ----------------
+100.00    3.681834          33    110269         2 total

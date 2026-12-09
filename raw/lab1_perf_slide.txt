@@ -1,0 +1,8 @@
+$ sudo perf record -F 99 -g -p <worker PID> -- sleep 10
+$ sudo perf report --stdio --no-children --sort dso,sym
+     6.67%  libc.so.6         [.] 0x00000000001b0ac4
+     3.81%  python3.14        [.] 0x000000000023ada0
+     3.81%  python3.14        [.] 0x000000000023af50
+     2.86%  libc.so.6         [.] 0x00000000001b0ad4
+     2.86%  python3.14        [.] 0x000000000023abcd
+     2.86%  python3.14        [.] 0x000000000023ac33
