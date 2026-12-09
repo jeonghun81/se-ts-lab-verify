@@ -1,0 +1,16 @@
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[31m  [FAIL] The order API has no memory limit (memory.max=max). Without a limit, other services are at risk too[0m
+[32m  [PASS] 7 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 282MiB / memory.max max[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 99070 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000849s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000813s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331137s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.

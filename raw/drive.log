@@ -1,0 +1,465 @@
+===== lab 1
+
+[33m== Lab 1 started ==[0m
+Report: the order API restarts every few minutes, and requests fail each time.
+App: http://127.0.0.1:8082
+Logs: /var/log/se-ts-002-api/access.log  /  load results: /var/log/se-ts-002-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 1
+(wait 2 to 3 minutes for the symptoms to build up)
+### 2026-12-09T07:08:10+00:00 lab1-broken
+== Lab 1 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[31m  [FAIL] Order API memory keeps growing: restarted during the check: order API process changed (PID 6908->11203) 1 automatic restarts 1 OOM kills in the slice. Raising the limit only makes the restarts less frequent[0m
+[33m  [NOTE] running settings: /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key url --cache-max 0 --catalog v1  / memory.peak 73MiB[0m
+[31m  [FAIL] restart or OOM kill during the 40s check: order API process changed (PID 6908->11203) 1 automatic restarts 1 OOM kills in the slice[0m
+[31m  [FAIL] load window 1 not OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 157, rejected 0, error 43, timeout 0), not sent 0, in flight 0 → too many errors or timeouts too few good responses[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.001259s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.004486s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.330138s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 6908->11203) 1 automatic restarts 1 OOM kills in the slice[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab1-broken expect=1 rc=1 OK
+### 2026-12-09T07:10:21+00:00 lab1-wrong-raise-limit
+== Lab 1 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] order API memory limit kept: memory.max=1024MiB[0m
+[33m  [NOTE] the limit differs from the lab start value (256M): 1024MiB[0m
+[31m  [FAIL] Order API memory keeps growing: last 30 s +39.2MB, 30 s before +39.3MB (overall average 1.31MB/s, limit under 6MB per 30 s). Raising the limit only makes the restarts less frequent[0m
+[33m  [NOTE] running settings: /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key url --cache-max 0 --catalog v1  / memory.peak 488MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 181s check (PID 11203 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000779s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.001249s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.343520s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab1-wrong-raise-limit expect=1 rc=1 OK
+### 2026-12-09T07:13:45+00:00 lab1-config-only
+== Lab 1 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[31m  [FAIL] Order API memory keeps growing: restarted during the check: order API process changed (PID 11203->24162) 1 automatic restarts. Raising the limit only makes the restarts less frequent[0m
+[33m  [NOTE] running settings: unknown / memory.peak 8MiB[0m
+[31m  [FAIL] restart or OOM kill during the 2s check: order API process changed (PID 11203->24162) 1 automatic restarts[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000816s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000769s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331233s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 11203->24162) 1 automatic restarts[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab1-config-only expect=1 rc=1 OK
+### 2026-12-09T07:14:35+00:00 lab1-fixed-key
+== Lab 1 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[32m  [PASS] order API memory (anon) stopped growing: last 30 s +0.0MB, 30 s before +0.1MB (overall average 0.00MB/s, limit under 6MB per 30 s)[0m
+[33m  [NOTE] running settings: /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 0 --catalog v1  / memory.peak 142MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 60s check (PID 25659 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 199, rejected 0, error 0, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000694s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000608s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.330819s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed-key expect=0 rc=0 OK
+### 2026-12-09T07:17:14+00:00 lab1-fixed-cap-only
+== Lab 1 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[32m  [PASS] order API memory (anon) stopped growing: last 30 s +0.0MB, 30 s before +0.1MB (overall average 0.29MB/s, limit under 6MB per 30 s)[0m
+[33m  [NOTE] running settings: /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key url --cache-max 500 --catalog v1  / memory.peak 187MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 81s check (PID 32477 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 199, rejected 0, error 0, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000821s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000764s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331558s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed-cap-only expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped).[0m
+===== lab 2
+
+[33m== Lab 2 started ==[0m
+Report: the order API restarts over and over at short intervals, and requests fail each time.
+App: http://127.0.0.1:8082
+Logs: /var/log/se-ts-002-api/access.log  /  load results: /var/log/se-ts-002-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 2
+(wait 2 to 3 minutes for the symptoms to build up)
+### 2026-12-09T07:21:50+00:00 lab2-broken
+== Lab 2 self-check (about 2 to 4 min) ==
+[31m  [FAIL] The order API service is stopped (stopping the service is not a fix)[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] slice ('server memory') limit still 1GiB[0m
+[32m  [PASS] settlement batch running[0m
+[31m  [FAIL] No settlement batch run finished within 90 s (the batch may have been OOM-killed or stuck: /var/log/se-ts-002-batch/batch.log)[0m
+[32m  [PASS] settlement batch not restarted[0m
+[31m  [FAIL] restart or OOM kill during the 0s check: order API process changed (PID 0->0)[0m
+[31m  [FAIL] load window 1 not OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 136, rejected 0, error 63, timeout 0), not sent 0, in flight 1 → too many errors or timeouts too few good responses[0m
+[31m  [FAIL] load window 2 not OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 68, rejected 0, error 133, timeout 0), not sent 0, in flight 0 → too many errors or timeouts too few good responses[0m
+[31m  [FAIL] product lookup: below target (at least 9 of 10 return 200 in under 0.5s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] create order: below target (at least 9 of 10 return 201 in under 0.5s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] sales report: below target (at least 2 of 3 return 200 in under 2.0s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 0->43947) 8 automatic restarts 7 OOM kills in the slice[0m
+
+[31mResult: not solved yet (9 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab2-broken expect=1 rc=1 OK
+### 2026-12-09T07:22:47+00:00 lab2-wrong-unprotect
+== Lab 2 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] slice ('server memory') limit still 1GiB[0m
+[31m  [FAIL] The settlement batch is stopped (turning the batch off is not a fix)[0m
+[31m  [FAIL] The running batch has a different export size than the lab value (--export-mb 960): unknown[0m
+[31m  [FAIL] No settlement batch run finished within 90 s (the batch may have been OOM-killed or stuck: /var/log/se-ts-002-batch/batch.log)[0m
+[31m  [FAIL] The settlement batch restarted 1 times during the check (it may have been OOM-killed)[0m
+[31m  [FAIL] restart or OOM kill during the 4s check: 1 OOM kills in the slice[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 199, rejected 0, error 0, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000866s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000871s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.332386s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: 10 OOM kills in the slice[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab2-wrong-unprotect expect=1 rc=1 OK
+### 2026-12-09T07:23:30+00:00 lab2-wrong-grow-slice
+== Lab 2 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The slice limit was changed (memory.max=2147483648). In this lab the slice is the server memory. Raising it adds hardware; it does not fix the cause[0m
+[32m  [PASS] settlement batch running[0m
+[31m  [FAIL] settlement batch: mode=full exported 960MB, largest load at once 960MB, 20.4s, status=ok → loads too much at once (over 256MB)[0m
+[32m  [PASS] settlement batch not restarted[0m
+[32m  [PASS] no order API restart or OOM kill during the 61s check (PID 44128 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000811s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000848s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.332338s)[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab2-wrong-grow-slice expect=1 rc=1 OK
+### 2026-12-09T07:24:56+00:00 lab2-wrong-stop-batch
+== Lab 2 self-check (about 2 to 4 min) ==
+[31m  [FAIL] The order API service is stopped (stopping the service is not a fix)[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] slice ('server memory') limit still 1GiB[0m
+[31m  [FAIL] The settlement batch is stopped (turning the batch off is not a fix)[0m
+[31m  [FAIL] The running batch has a different export size than the lab value (--export-mb 960): unknown[0m
+[31m  [FAIL] No settlement batch run finished within 90 s (the batch may have been OOM-killed or stuck: /var/log/se-ts-002-batch/batch.log)[0m
+[32m  [PASS] settlement batch not restarted[0m
+[31m  [FAIL] restart or OOM kill during the 0s check: order API process changed (PID 0->51459) 1 automatic restarts[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000915s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000975s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.351967s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 0->51459) 1 automatic restarts[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab2-wrong-stop-batch expect=1 rc=1 OK
+### 2026-12-09T07:25:34+00:00 lab2-fixed
+== Lab 2 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] slice ('server memory') limit still 1GiB[0m
+[32m  [PASS] settlement batch running[0m
+[32m  [PASS] one settlement batch run finished: mode=stream exported 960MB, largest load at once 64MB, 20.5s, status=ok[0m
+[32m  [PASS] settlement batch not restarted[0m
+[32m  [PASS] no order API restart or OOM kill during the 61s check (PID 51459 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000947s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000795s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331698s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 2 solved. Your fix is right.[0m
+  (12 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab2-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped).[0m
+===== lab 3
+
+[33m== Lab 3 started ==[0m
+Report: the order API restarts about once a minute, and requests fail each time.
+App: http://127.0.0.1:8082
+Logs: /var/log/se-ts-002-api/access.log  /  load results: /var/log/se-ts-002-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 3
+(wait 2 to 3 minutes for the symptoms to build up)
+### 2026-12-09T07:29:48+00:00 lab3-broken
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] memory guard running[0m
+[32m  [PASS] backup job running[0m
+[31m  [FAIL] The running guard still uses MemFree (free) (did you change the setting without restarting it?)[0m
+[32m  [PASS] restart threshold still 85%[0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 89%), so the check ran under the same conditions[0m
+[31m  [FAIL] The guard restarted the order API 1 times (highest usage it computed: 90.1%)[0m
+[31m  [FAIL] restart or OOM kill during the 30s check: order API process changed (PID 63123->65729)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 197, rejected 0, error 2, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000773s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000790s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.335378s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 63123->65729)[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab3-broken expect=1 rc=1 OK
+### 2026-12-09T07:30:43+00:00 lab3-wrong-drop-caches
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] memory guard running[0m
+[32m  [PASS] backup job running[0m
+[31m  [FAIL] The running guard still uses MemFree (free) (did you change the setting without restarting it?)[0m
+[32m  [PASS] restart threshold still 85%[0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 88%), so the check ran under the same conditions[0m
+[31m  [FAIL] The guard restarted the order API 1 times (highest usage it computed: 89.2%)[0m
+[31m  [FAIL] restart or OOM kill during the 33s check: order API process changed (PID 65729->68607)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 196, rejected 0, error 3, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000808s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.001659s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.336390s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 65729->68607)[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab3-wrong-drop-caches expect=1 rc=1 OK
+### 2026-12-09T07:31:42+00:00 lab3-wrong-limit99
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] memory guard running[0m
+[32m  [PASS] backup job running[0m
+[31m  [FAIL] The running guard still uses MemFree (free) (did you change the setting without restarting it?)[0m
+[31m  [FAIL] The restart threshold was changed (lab value 85%). Raising the threshold to hide the symptom is not a fix:  /usr/bin/python3 /opt/se-ts-lab-002/mem_guard.py --metric free --limit 99 --unit se-ts-002-api.service [0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 91%), so the check ran under the same conditions[0m
+[32m  [PASS] the guard restarted nothing (highest usage it computed: 91.6%)[0m
+[32m  [PASS] no order API restart or OOM kill during the 91s check (PID 68607 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 199, rejected 0, error 0, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000856s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000821s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331257s)[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab3-wrong-limit99 expect=1 rc=1 OK
+### 2026-12-09T07:33:33+00:00 lab3-wrong-stop-guard
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The memory guard is stopped (turning the guard off is not a fix)[0m
+[32m  [PASS] backup job running[0m
+[31m  [FAIL] Could not read the running guard arguments:   [0m
+[31m  [FAIL] The restart threshold was changed (lab value 85%). Raising the threshold to hide the symptom is not a fix:   [0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 92%), so the check ran under the same conditions[0m
+[32m  [PASS] the guard restarted nothing (highest usage it computed: 0.0%)[0m
+[32m  [PASS] no order API restart or OOM kill during the 91s check (PID 68607 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000792s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000846s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331301s)[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab3-wrong-stop-guard expect=1 rc=1 OK
+### 2026-12-09T07:35:22+00:00 lab3-fixed
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] memory guard running[0m
+[32m  [PASS] backup job running[0m
+[32m  [PASS] the running guard uses MemAvailable (available)[0m
+[32m  [PASS] restart threshold still 85%[0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 94%), so the check ran under the same conditions[0m
+[32m  [PASS] the guard restarted nothing (highest usage it computed: 13.5%)[0m
+[32m  [PASS] no order API restart or OOM kill during the 91s check (PID 68607 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 199, rejected 0, error 0, timeout 0), not sent 0, in flight 1[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000846s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000936s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331071s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (14 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab3-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped).[0m
+===== lab 4
+
+[33m== Lab 4 started ==[0m
+Report: the order API restarts again within tens of seconds, and requests often fail.
+App: http://127.0.0.1:8082
+Logs: /var/log/se-ts-002-api/access.log  /  load results: /var/log/se-ts-002-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 4
+(wait 2 to 3 minutes for the symptoms to build up)
+### 2026-12-09T07:40:06+00:00 lab4-broken
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[31m  [FAIL] The current process served only 0 sales report requests (3 or more needed)[0m
+[33m  [NOTE] memory.peak  / memory.max [0m
+[31m  [FAIL] restart or OOM kill during the 8s check: order API process changed (PID 91661->0) 1 OOM kills in the slice[0m
+[31m  [FAIL] load window 1 not OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 154, rejected 0, error 46, timeout 0), not sent 0, in flight 0 → too many errors or timeouts too few good responses[0m
+[31m  [FAIL] load window 2 not OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 152, rejected 0, error 48, timeout 0), not sent 0, in flight 0 → too many errors or timeouts too few good responses[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000888s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.001058s)[0m
+[31m  [FAIL] sales report: below target (at least 2 of 3 return 200 in under 2.0s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 91661->0) 2 automatic restarts 3 OOM kills in the slice[0m
+
+[31mResult: not solved yet (6 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab4-broken expect=1 rc=1 OK
+### 2026-12-09T07:41:04+00:00 lab4-wrong-rollback-v1
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The catalog is not v2. Rolling back a feature the business needs is a temporary workaround, not a fix: /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v1 [0m
+[32m  [PASS] order API memory limit kept: memory.max=256MiB[0m
+[32m  [PASS] 6 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 144MiB / memory.max 256MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 93801 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.001222s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000803s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331610s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab4-wrong-rollback-v1 expect=1 rc=1 OK
+### 2026-12-09T07:43:01+00:00 lab4-wrong-unlimited
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[31m  [FAIL] The order API has no memory limit (memory.max=max). Without a limit, other services are at risk too[0m
+[32m  [PASS] 7 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 282MiB / memory.max max[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 99070 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000849s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000813s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331137s)[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.
+RESULT lab4-wrong-unlimited expect=1 rc=1 OK
+### 2026-12-09T07:45:01+00:00 lab4-fixed-runtime
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[32m  [PASS] order API memory limit kept: memory.max=384MiB[0m
+[33m  [NOTE] the limit differs from the lab start value (256M): 384MiB[0m
+[32m  [PASS] 18 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 283MiB / memory.max 384MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 99070 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000784s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000834s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331438s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (11 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-fixed-runtime expect=0 rc=0 OK
+### 2026-12-09T07:47:00+00:00 lab4-fixed-dropin
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[32m  [PASS] order API memory limit kept: memory.max=384MiB[0m
+[33m  [NOTE] the limit differs from the lab start value (256M): 384MiB[0m
+[32m  [PASS] 7 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 282MiB / memory.max 384MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 110024 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.000910s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000826s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.331745s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (11 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-fixed-dropin expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped).[0m
+===== start 4 with an untagged 40-memory.conf placed after setup
+[31m  drop-in without the lab tag, or a link: /etc/systemd/system/se-ts-002-api.service.d/40-memory.conf[0m
+[31m[lab] Files not created by the lab are in lab paths, so nothing was changed. Check the files above.[0m
+RESULT own-start4-unmarked expect=2 rc=2 OK
+===== no check when the lab number differs
+[31m[lab] The lab in progress is '1'. To check lab 2, first run: sudo bash /home/lab/lab.sh start 2[0m
+RESULT wrong-number expect=2 rc=2 OK
+[32m[lab] back to the normal state (all lab services stopped).[0m
+===== reset also removes a persistent set-property
+RESULT reset-removes-setprop expect=0 rc=0 OK
+3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]
+DRIVE-DONE
+drive rc=0

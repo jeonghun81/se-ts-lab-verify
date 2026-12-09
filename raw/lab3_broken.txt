@@ -1,0 +1,102 @@
+## 2026-12-09T07:29:46+00:00 lab3 broken
+$ systemctl status se-ts-002-api --no-pager -n 0
+● se-ts-002-api.service - SE-TS-002 lab order API (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-002-api.service; static)
+    Drop-In: /etc/systemd/system/se-ts-002-api.service.d
+             └─40-memory.conf
+     Active: active (running) since Wed 2026-12-09 07:29:16 UTC; 29s ago
+ Invocation: b859c59e1aec46b69dc26f9a5a65342f
+   Main PID: 63123 (python3)
+      Tasks: 1 (limit: 3501)
+     Memory: 81.7M (max: 256M, swap max: 0B, available: 174.2M, peak: 146M)
+        CPU: 576ms
+     CGroup: /se_ts_002.slice/se-ts-002-api.service
+             └─63123 /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v1
+$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
+MainPID=63123
+Result=success
+NRestarts=0
+MemoryCurrent=85700608
+MemoryPeak=153174016
+MemoryMax=268435456
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.max memory.current memory.peak
+268435456
+85700608
+153174016
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.stat
+anon 80494592
+file 4308992
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.max memory.current
+1073741824
+86003712
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/memory.stat
+anon 80494592
+file 4423680
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.events
+low 0
+high 0
+max 3342
+oom 95
+oom_kill 90
+oom_group_kill 0
+sock_throttled 123
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3909         520         443           4        3173        3389
+Swap:              0           0           0
+$ ps -eo pid,user,rss,comm,args --sort=-rss | head -6
+    PID USER       RSS COMMAND         COMMAND
+  63123 se-ts-0+ 89804 python3         /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v1
+   1336 root     32816 unattended-upgr /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   1231 root     29856 networkd-dispat /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+  57438 se-ts-0+ 27728 python3         /usr/bin/python3 /opt/se-ts-lab-002/load_lab.py --url http://127.0.0.1:8082 --rps 20 --report-every 300
+      1 root     17240 systemd         /usr/lib/systemd/systemd --switched-root --system --deserialize=52
+$ for p in <top 5 PIDs>; do echo "$p $(cat /proc/$p/oom_score) $(cat /proc/$p/oom_score_adj)"; done
+63123 oom_score=681 oom_score_adj=0
+1336 oom_score=672 oom_score_adj=0
+1231 oom_score=671 oom_score_adj=0
+57438 oom_score=670 oom_score_adj=0
+1 oom_score=0 oom_score_adj=0
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0      0 453916   4144 3245784    0    0   309   352 1291    2  1  1 98  0  0  0
+ 0  0      0 453384   4156 3245796    0    0     0    64 1146  765  0  0 99  0  0  0
+ 0  0      0 458572   4156 3245796    0    0     0     0 1013  764  0  0 99  0  0  0
+$ cat /proc/pressure/memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=310379
+full avg10=0.00 avg60=0.00 avg300=0.00 total=304868
+
+## kernel
+
+## unit
+2026-12-09T07:27:16+00:00 lab-ubuntu systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T07:27:16+00:00 lab-ubuntu systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:27:16+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 466ms CPU time over 20.123s wall clock time, 141.6M memory peak.
+2026-12-09T07:27:16+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:28:16+00:00 lab-ubuntu systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T07:28:16+00:00 lab-ubuntu systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:28:16+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 1.187s CPU time over 1min 21ms wall clock time, 146.4M memory peak.
+2026-12-09T07:28:16+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:29:16+00:00 lab-ubuntu systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T07:29:16+00:00 lab-ubuntu systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:29:16+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 1.135s CPU time over 1min 20ms wall clock time, 142M memory peak.
+2026-12-09T07:29:16+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+## access.log start records
+# start pid=57437 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=58266 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=60694 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=63123 catalog=v1(60MB) cache_key=product cache_max=500
+## load.log
+epoch=1796801356 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=0 avg_s=0.003
+epoch=1796801366 window_s=10.0 target_rps=20 offered=200 sent=200 ok=196 rejected=0 exp400=0 error=3 timeout=0 skipped=0 inflight=1 avg_s=0.001
+epoch=1796801376 window_s=10.0 target_rps=20 offered=200 sent=200 ok=201 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=0 avg_s=0.003
+epoch=1796801386 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 rejected=0 exp400=0 error=0 timeout=0 skipped=0 inflight=0 avg_s=0.003

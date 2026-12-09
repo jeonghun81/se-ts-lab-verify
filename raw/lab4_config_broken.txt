@@ -1,0 +1,19 @@
+$ systemctl cat se-ts-002-api (drop-in)
+# /etc/systemd/system/se-ts-002-api.service.d/40-memory.conf
+# SE-TS-002 lab: order API memory limit (set from the usage measured at rollout)
+[Service]
+MemoryMax=256M
+$ api.env
+CACHE_KEY=product
+CACHE_MAX=500
+CATALOG=v2
+$ grep start access.log
+# start pid=91103 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=91661 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=92379 catalog=v2(200MB) cache_key=product cache_max=500
+# start pid=93026 catalog=v2(200MB) cache_key=product cache_max=500
+$ last request before each restart
+07:39:44 GET /api/v1/products 200 0.0002 49
+07:39:59 GET /api/v1/products 200 0.0002 48
+07:40:14 GET /api/v1/products 200 0.0001 49
+07:40:29 GET /api/v1/products 200 0.0001 48

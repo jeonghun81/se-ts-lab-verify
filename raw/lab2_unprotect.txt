@@ -1,0 +1,14 @@
+Dec 09 07:23:09 lab-ubuntu kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:23:09 lab-ubuntu kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-batch.service,task=python3,pid=46325,uid=61328
+Dec 09 07:23:09 lab-ubuntu kernel: Memory cgroup out of memory: Killed process 46325 (python3) total-vm:985472kB, anon-rss:967360kB, file-rss:8588kB, shmem-rss:0kB, UID:61328 pgtables:1968kB oom_score_adj:0
+Dec 09 07:23:12 lab-ubuntu kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:23:12 lab-ubuntu kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-batch.service,task=python3,pid=46499,uid=61328
+Dec 09 07:23:12 lab-ubuntu kernel: Memory cgroup out of memory: Killed process 46499 (python3) total-vm:985472kB, anon-rss:967360kB, file-rss:8632kB, shmem-rss:0kB, UID:61328 pgtables:1964kB oom_score_adj:0
+2026-12-09T07:23:11+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: Scheduled restart job, restart counter is at 21.
+2026-12-09T07:23:11+00:00 lab-ubuntu systemd[1]: Started se-ts-002-batch.service - SE-TS-002 lab settlement export batch (training only).
+2026-12-09T07:23:12+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: The kernel OOM killer killed some processes in this unit.
+2026-12-09T07:23:12+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T07:23:12+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: Failed with result 'oom-kill'.
+2026-12-09T07:23:12+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: Consumed 482ms CPU time over 2.514s wall clock time, 946.9M memory peak.
+2026-12-09T07:23:14+00:00 lab-ubuntu systemd[1]: se-ts-002-batch.service: Scheduled restart job, restart counter is at 22.
+2026-12-09T07:23:14+00:00 lab-ubuntu systemd[1]: Started se-ts-002-batch.service - SE-TS-002 lab settlement export batch (training only).
