@@ -1,0 +1,109 @@
+2026-12-09T01:47:54+00:00 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=-1000
+2026-12-09T01:47:54+00:00 lab-rocky kernel: CPU: 2 UID: 61328 PID: 42698 Comm: python3 Kdump: loaded Not tainted 6.12.0-264.16.1.el10_3.x86_64 #1 PREEMPT(voluntary) 
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.17.0-debian-1.17.0-1ubuntu1 04/01/2014
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Call Trace:
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  <TASK>
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  dump_stack_lvl+0x4e/0x70
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  dump_header+0x43/0x1aa
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  oom_kill_process.cold+0x8/0x8e
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  out_of_memory+0xf2/0x280
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  mem_cgroup_out_of_memory+0xbd/0x100
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  try_charge_memcg+0x460/0x730
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  charge_memcg+0x2f/0x80
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  __mem_cgroup_charge+0x2c/0x80
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  alloc_anon_folio+0x1d5/0x3c0
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  ? ___pte_offset_map+0x1b/0xc0
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  do_anonymous_page+0x1da/0x650
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  __handle_mm_fault+0x283/0x630
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  handle_mm_fault+0x10d/0x360
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  do_user_addr_fault+0x288/0x860
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  exc_page_fault+0x69/0x140
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  asm_exc_page_fault+0x26/0x30
+2026-12-09T01:47:54+00:00 lab-rocky kernel: RIP: 0033:0x7f7a5fbabd00
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Code: 48 81 fa 00 01 00 00 76 cc 48 8d 8c 17 00 fe ff ff 62 e1 fe 48 7f 40 02 62 e1 fe 48 7f 40 03 48 39 f9 76 2e 48 83 e7 c0 66 90 <62> e1 fd 48 7f 47 04 62 e1 fd 48 7f 47 05 62 e1 fd 48 7f 47 06 62
+2026-12-09T01:47:54+00:00 lab-rocky kernel: RSP: 002b:00007ffcb61e3c18 EFLAGS: 00010283
+2026-12-09T01:47:54+00:00 lab-rocky kernel: RAX: 00007f7a23bb7030 RBX: 00007f7a23bb7010 RCX: 00007f7a23cb6e30
+2026-12-09T01:47:54+00:00 lab-rocky kernel: RDX: 0000000000100000 RSI: 0000000000000001 RDI: 00007f7a23bcff00
+2026-12-09T01:47:54+00:00 lab-rocky kernel: RBP: 0000000000100000 R08: 00000000ffffffff R09: 0000000000000000
+2026-12-09T01:47:54+00:00 lab-rocky kernel: R10: 0000000000000022 R11: 0000000000000246 R12: 00007f7a5f9b2620
+2026-12-09T01:47:54+00:00 lab-rocky kernel: R13: 00007f7a5f9b2620 R14: 00007f7a5f213f50 R15: 0000558284f4b902
+2026-12-09T01:47:54+00:00 lab-rocky kernel:  </TASK>
+2026-12-09T01:47:54+00:00 lab-rocky kernel: memory: usage 1048576kB, limit 1048576kB, failcnt 102
+2026-12-09T01:47:54+00:00 lab-rocky kernel: swap: usage 0kB, limit 0kB, failcnt 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Memory cgroup stats for /se_ts_002.slice:
+2026-12-09T01:47:54+00:00 lab-rocky kernel: anon 1071177728
+2026-12-09T01:47:54+00:00 lab-rocky kernel: file 12288
+2026-12-09T01:47:54+00:00 lab-rocky kernel: kernel 2527232
+2026-12-09T01:47:54+00:00 lab-rocky kernel: kernel_stack 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pagetables 2256896
+2026-12-09T01:47:54+00:00 lab-rocky kernel: sec_pagetables 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: percpu 22944
+2026-12-09T01:47:54+00:00 lab-rocky kernel: sock 4096
+2026-12-09T01:47:54+00:00 lab-rocky kernel: vmalloc 24576
+2026-12-09T01:47:54+00:00 lab-rocky kernel: shmem 8192
+2026-12-09T01:47:54+00:00 lab-rocky kernel: zswap 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: zswapped 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: file_mapped 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: file_dirty 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: file_writeback 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: swapcached 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: anon_thp 60817408
+2026-12-09T01:47:54+00:00 lab-rocky kernel: file_thp 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: shmem_thp 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: inactive_anon 997064704
+2026-12-09T01:47:54+00:00 lab-rocky kernel: active_anon 74121216
+2026-12-09T01:47:54+00:00 lab-rocky kernel: inactive_file 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: active_file 4096
+2026-12-09T01:47:54+00:00 lab-rocky kernel: unevictable 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: slab_reclaimable 38512
+2026-12-09T01:47:54+00:00 lab-rocky kernel: slab_unreclaimable 174592
+2026-12-09T01:47:54+00:00 lab-rocky kernel: slab 213104
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_refault_anon 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_refault_file 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_activate_anon 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_activate_file 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_restore_anon 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_restore_file 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: workingset_nodereclaim 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgdemote_kswapd 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgdemote_direct 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgdemote_khugepaged 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgdemote_proactive 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgpromote_success 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgscan 757
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgsteal 105
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pswpin 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pswpout 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgscan_kswapd 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgscan_direct 757
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgscan_khugepaged 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgscan_proactive 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgsteal_kswapd 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgsteal_direct 105
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgsteal_khugepaged 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgsteal_proactive 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgfault 481273
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgmajfault 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgrefill 252
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgactivate 5
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pgdeactivate 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pglazyfree 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: pglazyfreed 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: swpin_zero 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: swpout_zero 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: zswpin 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: zswpout 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: zswpwb 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: thp_fault_alloc 2394
+2026-12-09T01:47:54+00:00 lab-rocky kernel: thp_collapse_alloc 165
+2026-12-09T01:47:54+00:00 lab-rocky kernel: thp_swpout 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: thp_swpout_fallback 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: numa_pages_migrated 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: numa_pte_updates 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: numa_hint_faults 0
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Tasks state (memory values in pages):
+2026-12-09T01:47:54+00:00 lab-rocky kernel: [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+2026-12-09T01:47:54+00:00 lab-rocky kernel: [  42696] 64558 42696    41041    20715    18060     2655         0   225280        0             0 python3
+2026-12-09T01:47:54+00:00 lab-rocky kernel: [  42698] 61328 42698   246329   245148   243424     1724         0  2019328        0         -1000 python3
+2026-12-09T01:47:54+00:00 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-api.service,task=python3,pid=42696,uid=64558
+2026-12-09T01:47:54+00:00 lab-rocky kernel: Memory cgroup out of memory: Killed process 42696 (python3) total-vm:164164kB, anon-rss:72240kB, file-rss:10620kB, shmem-rss:0kB, UID:64558 pgtables:220kB oom_score_adj:0

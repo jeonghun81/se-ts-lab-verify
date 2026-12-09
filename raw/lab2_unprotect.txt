@@ -1,0 +1,14 @@
+Dec 09 01:52:05 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 01:52:05 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-batch.service,task=python3,pid=50973,uid=61328
+Dec 09 01:52:05 lab-rocky kernel: Memory cgroup out of memory: Killed process 50973 (python3) total-vm:980176kB, anon-rss:969088kB, file-rss:6924kB, shmem-rss:0kB, UID:61328 pgtables:1960kB oom_score_adj:0
+Dec 09 01:52:08 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 01:52:08 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-batch.service,task=python3,pid=51167,uid=61328
+Dec 09 01:52:08 lab-rocky kernel: Memory cgroup out of memory: Killed process 51167 (python3) total-vm:980176kB, anon-rss:969088kB, file-rss:6932kB, shmem-rss:0kB, UID:61328 pgtables:1964kB oom_score_adj:0
+2026-12-09T01:52:06+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Failed with result 'oom-kill'.
+2026-12-09T01:52:06+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Consumed 554ms CPU time, 948.6M memory peak.
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Scheduled restart job, restart counter is at 20.
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: Started se-ts-002-batch.service - SE-TS-002 lab settlement export batch (training only).
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: A process of this unit has been killed by the OOM killer.
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Failed with result 'oom-kill'.
+2026-12-09T01:52:08+00:00 lab-rocky systemd[1]: se-ts-002-batch.service: Consumed 530ms CPU time, 948.6M memory peak.
