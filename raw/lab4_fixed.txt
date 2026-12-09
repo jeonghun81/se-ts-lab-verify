@@ -1,0 +1,73 @@
+## 2026-12-09T07:50:16+00:00 lab4 fixed
+$ systemctl status se-ts-002-api --no-pager -n 0
+● se-ts-002-api.service - SE-TS-002 lab order API (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-002-api.service; static)
+    Drop-In: /etc/systemd/system/se-ts-002-api.service.d
+             └─40-memory.conf
+     Active: active (running) since Wed 2026-12-09 07:48:16 UTC; 2min 0s ago
+ Invocation: 3a2d5d25683b4d91a773a3c2c92c2d6d
+   Main PID: 117996 (python3)
+      Tasks: 1 (limit: 22860)
+     Memory: 218.2M (max: 384M, swap max: 0B, available: 165.7M, peak: 282.9M)
+        CPU: 2.708s
+     CGroup: /se_ts_002.slice/se-ts-002-api.service
+             └─117996 /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v2
+$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
+MainPID=117996
+Result=success
+NRestarts=0
+MemoryCurrent=228864000
+MemoryPeak=296665088
+MemoryMax=402653184
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.max memory.current memory.peak
+402653184
+228864000
+296665088
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.stat
+anon 225640448
+file 2076672
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.max memory.current
+1073741824
+234442752
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/memory.stat
+anon 225640448
+file 7249920
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.events
+low 0
+high 0
+max 4009
+oom 18778
+oom_kill 99
+oom_group_kill 0
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3651         614         373           4        2876        3036
+Swap:              0           0           0
+$ ps -eo pid,user,rss,comm,args --sort=-rss | head -6
+    PID USER       RSS COMMAND         COMMAND
+ 117996 se-ts-0+ 231088 python3        /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v2
+      1 root     36004 systemd         /usr/lib/systemd/systemd --switched-root --system --deserialize=51
+    743 root     23772 systemd-journal /usr/lib/systemd/systemd-journald
+  93437 se-ts-0+ 23208 python3         /usr/bin/python3 /opt/se-ts-lab-002/load_lab.py --url http://127.0.0.1:8082 --rps 20 --report-every 300
+    970 root     18784 NetworkManager  /usr/sbin/NetworkManager --no-daemon
+$ for p in <top 5 PIDs>; do echo "$p $(cat /proc/$p/oom_score) $(cat /proc/$p/oom_score_adj)"; done
+117996 oom_score=707 oom_score_adj=0
+1 oom_score=0 oom_score_adj=0
+743 oom_score=504 oom_score_adj=-250
+93437 oom_score=670 oom_score_adj=0
+970 oom_score=670 oom_score_adj=0
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0      0 382440   2888 2942960    0    0   168   122 1211    2  1  1 97  0  0  0
+ 0  0      0 382464   2888 2942964    0    0     0     0 1067  780  1  1 99  0  0  0
+ 0  0      0 382464   2888 2942968    0    0     0     0  876  749  1  1 98  0  0  0
+$ cat /proc/pressure/memory
+cat: /proc/pressure/memory: No such file or directory

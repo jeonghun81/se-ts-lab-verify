@@ -1,0 +1,43 @@
+NAME="Rocky Linux"
+VERSION="10.3 (Red Quartz)"
+RELEASE_TYPE="stable"
+ID="rocky"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="10.3"
+PLATFORM_ID="platform:el10"
+PRETTY_NAME="Rocky Linux 10.3 (Red Quartz)"
+ANSI_COLOR="0;32"
+LOGO="fedora-logo-icon"
+CPE_NAME="cpe:/o:rocky:rocky:10::baseos"
+HOME_URL="https://rockylinux.org/"
+VENDOR_NAME="RESF"
+VENDOR_URL="https://resf.org/"
+BUG_REPORT_URL="https://bugs.rockylinux.org/"
+SUPPORT_END="2035-05-31"
+ROCKY_SUPPORT_PRODUCT="Rocky-Linux-10"
+ROCKY_SUPPORT_PRODUCT_VERSION="10.3"
+REDHAT_SUPPORT_PRODUCT="Rocky Linux"
+REDHAT_SUPPORT_PRODUCT_VERSION="10.3"
+6.12.0-264.16.1.el10_3.x86_64
+Python 3.12.16
+systemd 257 (257-33.el10.rocky.0.1-g814fec9)
+nproc=4
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+               total        used        free      shared  buff/cache   available
+Mem:            3651         501        3120           4         248        3150
+Swap:              0           0           0
+Enforcing
+--- cgroup
+cgroup2fs
+cpuset cpu io memory hugetlb pids rdma misc dmem
+--- psi
+cat: /proc/pressure/memory: No such file or directory
+--- oomd
+inactive
+--- procps
+free from procps-ng 4.0.4
+ps from procps-ng 4.0.4
+--- fs
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda4      xfs    19G  1.3G   18G   7% /
+/dev/vda4      xfs    19G  1.3G   18G   7% /

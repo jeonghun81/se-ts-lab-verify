@@ -1,0 +1,19 @@
+== Lab 3 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] memory guard running[0m
+[32m  [PASS] backup job running[0m
+[31m  [FAIL] The running guard still uses MemFree (free) (did you change the setting without restarting it?)[0m
+[32m  [PASS] restart threshold still 85%[0m
+[32m  [PASS] the page cache filled up again during the check (MemFree-based usage up to 89%), so the check ran under the same conditions[0m
+[31m  [FAIL] The guard restarted the order API 1 times (highest usage it computed: 91.3%)[0m
+[31m  [FAIL] restart or OOM kill during the 39s check: order API process changed (PID 71163->73790)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 198, rejected 0, error 3, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.002172s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.000943s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.337970s)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 71163->73790)[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.

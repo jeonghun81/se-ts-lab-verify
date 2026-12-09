@@ -1,0 +1,17 @@
+== Lab 2 self-check (about 2 to 4 min) ==
+[31m  [FAIL] The order API service is stopped (stopping the service is not a fix)[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] slice ('server memory') limit still 1GiB[0m
+[32m  [PASS] settlement batch running[0m
+[31m  [FAIL] No settlement batch run finished within 90 s (the batch may have been OOM-killed or stuck: /var/log/se-ts-002-batch/batch.log)[0m
+[32m  [PASS] settlement batch not restarted[0m
+[31m  [FAIL] restart or OOM kill during the 0s check: order API process changed (PID 0->0)[0m
+[31m  [FAIL] load window 1 not OK: target 20/s x 10s = 200, due 200, sent 200, done 199 (ok 123, rejected 0, error 76, timeout 0), not sent 0, in flight 1 → too many errors or timeouts too few good responses[0m
+[31m  [FAIL] load window 2 not OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 80, rejected 0, error 121, timeout 0), not sent 0, in flight 0 → too many errors or timeouts too few good responses[0m
+[31m  [FAIL] product lookup: below target (at least 9 of 10 return 200 in under 0.5s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] create order: below target (at least 9 of 10 return 201 in under 0.5s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] sales report: below target (at least 2 of 3 return 200 in under 2.0s): 0 good, slowest 5s (5s = timeout)[0m
+[31m  [FAIL] restart or OOM kill in the last step of the check: order API process changed (PID 0->0) 7 automatic restarts 7 OOM kills in the slice[0m
+
+[31mResult: not solved yet (9 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again in 1 to 2 minutes.

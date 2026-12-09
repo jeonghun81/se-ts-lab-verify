@@ -1,0 +1,24 @@
+== Lab 4 self-check (about 2 to 4 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] the running API uses catalog v2[0m
+[32m  [PASS] order API memory limit kept: memory.max=384MiB[0m
+[33m  [NOTE] the limit differs from the lab start value (256M): 384MiB[0m
+[32m  [PASS] 7 sales report requests served (by the current process)[0m
+[33m  [NOTE] memory.peak 283MiB / memory.max 384MiB[0m
+[32m  [PASS] no order API restart or OOM kill during the 75s check (PID 117996 kept)[0m
+[32m  [PASS] load window 1 OK: target 20/s x 10s = 200, due 200, sent 200, done 201 (ok 201, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] load window 2 OK: target 20/s x 10s = 200, due 200, sent 200, done 200 (ok 200, rejected 0, error 0, timeout 0), not sent 0, in flight 0[0m
+[32m  [PASS] product lookup: 10 of 10 returned 200 in under 0.5s (slowest 0.001442s)[0m
+[32m  [PASS] create order: 10 of 10 returned 201 in under 0.5s (slowest 0.001297s)[0m
+[32m  [PASS] sales report: 3 of 3 returned 200 in under 2.0s (slowest 0.342484s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (11 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
