@@ -1,0 +1,5 @@
+run_id=48248791225 attempt=1 commit=04ad234ef0f3719dee7be3a260c20ca49279c089 os=rocky run=1 vcpu=4
+4
+Model name:                              AMD EPYC 7763 64-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:              15           4           8           0           2          10

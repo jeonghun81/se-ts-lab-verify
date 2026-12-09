@@ -1,0 +1,97 @@
+## 2026-12-09T07:21:49+00:00 lab2 broken
+$ systemctl status se-ts-002-api --no-pager -n 0
+● se-ts-002-api.service - SE-TS-002 lab order API (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-002-api.service; static)
+    Drop-In: /etc/systemd/system/se-ts-002-api.service.d
+             └─40-memory.conf
+     Active: activating (auto-restart) (Result: oom-kill) since Wed 2026-12-09 07:21:49 UTC; 557ms ago
+ Invocation: b9ec3df476e041408111b3706dc3d270
+    Process: 46522 ExecStart=/usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key ${CACHE_KEY} --cache-max ${CACHE_MAX} --catalog ${CATALOG} (code=killed, signal=KILL)
+   Main PID: 46522 (code=killed, signal=KILL)
+   Mem peak: 57.5M
+        CPU: 137ms
+$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
+MainPID=0
+Result=oom-kill
+NRestarts=52
+MemoryCurrent=[not set]
+MemoryPeak=60334080
+MemoryMax=268435456
+(no order API cgroup: restarting)
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.max memory.current
+1073741824
+1014255616
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/memory.stat
+anon 1012051968
+file 4096
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.events
+low 0
+high 0
+max 1910
+oom 14408
+oom_kill 56
+oom_group_kill 0
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3653        1397        2049           4         431        2255
+Swap:              0           0           0
+$ ps -eo pid,user,rss,comm,args --sort=-rss | head -6
+    PID USER       RSS COMMAND         COMMAND
+  41872 se-ts-0+ 995252 python3        /usr/bin/python3 /opt/se-ts-lab-002/export_batch.py --mode full --export-mb 960 --chunk-mb 64
+      1 root     35984 systemd         /usr/lib/systemd/systemd --switched-root --system --deserialize=51
+  41867 se-ts-0+ 23384 python3         /usr/bin/python3 /opt/se-ts-lab-002/load_lab.py --url http://127.0.0.1:8082 --rps 20 --report-every 300
+    944 root     18820 NetworkManager  /usr/sbin/NetworkManager --no-daemon
+    719 root     17612 systemd-journal /usr/lib/systemd/systemd-journald
+$ for p in <top 5 PIDs>; do echo "$p $(cat /proc/$p/oom_score) $(cat /proc/$p/oom_score_adj)"; done
+41872 oom_score=0 oom_score_adj=-1000
+1 oom_score=0 oom_score_adj=0
+41867 oom_score=670 oom_score_adj=0
+944 oom_score=670 oom_score_adj=0
+719 oom_score=503 oom_score_adj=-250
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0      0 2097304   7368 434176    0    0   377   252 1166    2  2  2 97  0  0  0
+ 0  0      0 2091340   7368 434176    0    0     0     0  516  419  0  0 100  0  0  0
+ 0  0      0 2093640   7368 434184    0    0     0     0 1025 1377  1  4 95  0  0  0
+$ cat /proc/pressure/memory
+cat: /proc/pressure/memory: No such file or directory
+
+## kernel
+Dec 09 07:21:44 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:21:44 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-api.service,task=python3,pid=46424,uid=64558
+Dec 09 07:21:44 lab-rocky kernel: Memory cgroup out of memory: Killed process 46424 (python3) total-vm:88164kB, anon-rss:57640kB, file-rss:10404kB, shmem-rss:0kB, UID:64558 pgtables:192kB oom_score_adj:0
+Dec 09 07:21:46 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:21:47 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-api.service,task=python3,pid=46473,uid=64558
+Dec 09 07:21:47 lab-rocky kernel: Memory cgroup out of memory: Killed process 46473 (python3) total-vm:88164kB, anon-rss:57712kB, file-rss:10452kB, shmem-rss:0kB, UID:64558 pgtables:184kB oom_score_adj:0
+Dec 09 07:21:49 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:21:49 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-api.service,task=python3,pid=46522,uid=64558
+Dec 09 07:21:49 lab-rocky kernel: Memory cgroup out of memory: Killed process 46522 (python3) total-vm:88164kB, anon-rss:57740kB, file-rss:10384kB, shmem-rss:0kB, UID:64558 pgtables:192kB oom_score_adj:0
+Dec 09 07:21:51 lab-rocky kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+Dec 09 07:21:51 lab-rocky kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/se_ts_002.slice,task_memcg=/se_ts_002.slice/se-ts-002-api.service,task=python3,pid=46608,uid=64558
+Dec 09 07:21:51 lab-rocky kernel: Memory cgroup out of memory: Killed process 46608 (python3) total-vm:88164kB, anon-rss:57668kB, file-rss:10376kB, shmem-rss:0kB, UID:64558 pgtables:196kB oom_score_adj:0
+
+## unit
+2026-12-09T07:21:47+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T07:21:47+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Failed with result 'oom-kill'.
+2026-12-09T07:21:49+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Scheduled restart job, restart counter is at 52.
+2026-12-09T07:21:49+00:00 lab-rocky systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:21:49+00:00 lab-rocky systemd[1]: se-ts-002-api.service: A process of this unit has been killed by the OOM killer.
+2026-12-09T07:21:49+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T07:21:49+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Failed with result 'oom-kill'.
+2026-12-09T07:21:51+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Scheduled restart job, restart counter is at 53.
+2026-12-09T07:21:51+00:00 lab-rocky systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:21:51+00:00 lab-rocky systemd[1]: se-ts-002-api.service: A process of this unit has been killed by the OOM killer.
+2026-12-09T07:21:51+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T07:21:51+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Failed with result 'oom-kill'.
+## access.log start records
+# start pid=42337 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=43192 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=44056 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=44907 catalog=v1(60MB) cache_key=product cache_max=500
+# start pid=45766 catalog=v1(60MB) cache_key=product cache_max=500
+## load.log
+epoch=1796800879 window_s=10.0 target_rps=20 offered=200 sent=200 ok=0 rejected=0 exp400=0 error=200 timeout=0 skipped=0 inflight=0 avg_s=0.000
+epoch=1796800889 window_s=10.0 target_rps=20 offered=200 sent=200 ok=134 rejected=0 exp400=0 error=65 timeout=0 skipped=0 inflight=1 avg_s=0.001
+epoch=1796800899 window_s=10.0 target_rps=20 offered=200 sent=200 ok=72 rejected=0 exp400=0 error=129 timeout=0 skipped=0 inflight=0 avg_s=0.003
+epoch=1796800909 window_s=10.0 target_rps=20 offered=200 sent=200 ok=0 rejected=0 exp400=0 error=200 timeout=0 skipped=0 inflight=0 avg_s=0.001
