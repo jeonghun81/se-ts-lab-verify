@@ -1,0 +1,5 @@
+run_id=48233316795 attempt=1 commit=ddabea372e4b7913991efad9118972da422876e9 os=rocky run=1 vcpu=4
+4
+Model name:                              AMD EPYC 9V74 80-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:              15           2          10           0           2          13

@@ -1,0 +1,5 @@
+[lab] Installing packages (Rocky Linux 10.3 (Red Quartz))
+[32m[lab] Install complete.[0m
+[lab] Time for one report request (median): 0.0286 s (reference 0.045 s or less)
+[lab] Packages newly installed or changed by this install: 0 (list: /var/lib/se-ts-lab/pkgs.changed)
+[lab] cleanup does not remove packages. To get the VM fully back, restore your snapshot.

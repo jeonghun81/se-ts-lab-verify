@@ -1,0 +1,23 @@
+== Lab 4 self-check (about 40 s to 3 min) ==
+[32m  [PASS] Order API service running[0m
+[32m  [PASS] Load generator running[0m
+[32m  [PASS] CPU quota 4s (1 core or more)[0m
+[32m  [PASS] Effective cgroup quota cpu.max='400000 100000' (1 core or more, or no limit)[0m
+[32m  [PASS] Throttled 0 times in 50 periods over the last 5 s (under 10%)[0m
+[32m  [PASS] Load window 1 OK: target 45/s x 10s = 450, should send 450, sent 450, done 515 (ok 505, rejected 0 [intended 400: 0], error 0, timeout 10), not sent 0, pending 2[0m
+[32m  [PASS] Load window 2 OK: target 45/s x 10s = 450, should send 450, sent 450, done 449 (ok 449, rejected 0 [intended 400: 0], error 0, timeout 0), not sent 0, pending 3[0m
+[32m  [PASS] Report API: 10 of 10 returned 200 in under 1.0 s (slowest 0.068498s)[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (8 checks passed) Grade your explanation of the cause with the answer key. Before the next lab: sudo bash /home/lab/lab.sh reset
+
+[32m  ============================================================[0m
+[32m   Success!!  All 4 labs solved.[0m
+[32m   Clean up: sudo bash restore.sh, then restore your VM snapshot.[0m
+[32m  ============================================================[0m

@@ -1,0 +1,6 @@
+3.12.16
+bad_memo full 32 3.4722 s
+prefix 22 chars 0.1049 s
+prefix 24 chars 0.4364 s
+prefix 26 chars 1.7255 s
+good 0.00045 ms
