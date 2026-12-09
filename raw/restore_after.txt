@@ -1,0 +1,2 @@
+[31m[lab] No install record from this lab. Nothing to remove.[0m
+restore rc=2

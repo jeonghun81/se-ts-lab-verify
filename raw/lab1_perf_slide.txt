@@ -1,0 +1,7 @@
+$ sudo perf record -F 99 -g -p <worker PID> -- sleep 10
+$ sudo perf report --stdio --no-children --sort dso,sym
+    64.17%  libpython3.12.so.1.0  [.] sre_ucs1_match
+    22.67%  libpython3.12.so.1.0  [.] sre_ucs1_count
+    12.55%  libc.so.6             [.] __memmove_avx_unaligned_erms
+     0.40%  libpython3.12.so.1.0  [.] memcpy@plt
+     0.20%  libpython3.12.so.1.0  [.] _PyEval_EvalFrameDefault

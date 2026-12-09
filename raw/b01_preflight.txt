@@ -1,0 +1,21 @@
+## conflict=dropin setup rc=2
+[31m  Drop-in config already exists: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT b01-preflight-dropin OK (중단, 변경 없음)
+## conflict=dangling setup rc=2
+[31m  Path is a symlink: /opt/se-ts-lab[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT b01-preflight-dangling OK (중단, 변경 없음)
+## conflict=statedir setup rc=2
+[31m  Log or state path already exists: /var/lib/private/se-ts-lab-batch[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT b01-preflight-statedir OK (중단, 변경 없음)
+## conflict=unmarked40 setup rc=2
+[31m  Drop-in config already exists: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT b01-preflight-unmarked40 OK (중단, 변경 없음)
+## conflict=link40 setup rc=2
+[31m  Drop-in config already exists: /etc/systemd/system/se-ts-order-api.service.d[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT b01-preflight-link40 OK (중단, 변경 없음)
+rc=0
