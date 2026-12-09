@@ -1,8 +1,9 @@
 #!/bin/bash
 # Gate: every RESULT line must be OK, the count must match, and the Success!! banner must appear.
-D=${1:-out/raw}; EXPECT=${EXPECT:-31}
-# results.txt repeats the drive.log RESULT lines, so read drive.log and the b01 files only
-r=$(grep -hE "^RESULT" "$D"/drive.log "$D"/b01_*.txt 2>/dev/null)
+D=${1:-out/raw}; EXPECT=${EXPECT:-35}
+# results.txt repeats the drive.log RESULT lines, so read drive.log, the b01 files and restore_test.txt only
+# 31 = drive + b01, 4 = restore_test (EN-M05)
+r=$(grep -hE "^RESULT" "$D"/drive.log "$D"/b01_*.txt "$D"/restore_test.txt 2>/dev/null)
 n=$(grep -c . <<<"$r"); ng=$(grep -c " NG" <<<"$r")
 echo "RESULT lines: $n (expect $EXPECT), NG: $ng"
 grep " NG" <<<"$r"

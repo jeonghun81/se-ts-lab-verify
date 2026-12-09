@@ -30,15 +30,15 @@ qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp "$VCPU" -m 4096 \
 S="ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -i key -p 2222 lab@127.0.0.1"
 for i in $(seq 90); do $S 'test -f /run/seed-done' 2>/dev/null && break; sleep 5; done
 scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i key -P 2222 \
-  "$R/lab/lab.sh" "$R/lab/restore.sh" "$R/ci/drive.sh" "$R/ci/b01.sh" "$R/ci/rx_vm.py" lab@127.0.0.1:~/
-$S 'mkdir -p raw; cd raw; sha256sum ~/lab.sh ~/restore.sh ~/drive.sh ~/b01.sh ~/rx_vm.py > scripts.sha256
+  "$R/lab/lab.sh" "$R/lab/restore.sh" "$R/ci/drive.sh" "$R/ci/b01.sh" "$R/ci/rx_vm.py" "$R/ci/restore_test.sh" lab@127.0.0.1:~/
+$S 'mkdir -p raw; cd raw; sha256sum ~/lab.sh ~/restore.sh ~/drive.sh ~/b01.sh ~/rx_vm.py ~/restore_test.sh > scripts.sha256
     { cat /etc/os-release; uname -r; python3 -V; systemctl --version | head -1; echo "nproc=$(nproc)"; lscpu | grep "Model name"; free -m; getenforce 2>/dev/null || true;
       echo "--- perf_event_paranoid"; cat /proc/sys/kernel/perf_event_paranoid; } > versions.txt 2>&1'
 $S 'cd raw; sudo bash ~/b01.sh preflight > b01_preflight.txt 2>&1; echo "rc=$?" >> b01_preflight.txt'
 $S 'cd raw; sudo bash ~/lab.sh setup > setup.txt 2>&1; echo "setup rc=$?" >> setup.txt'
 $S 'cd raw; sudo bash ~/drive.sh > drive.log 2>&1; echo "drive rc=$?" >> drive.log'
 $S 'cd raw; sudo bash ~/b01.sh cleanup > b01_cleanup.txt 2>&1; echo "rc=$?" >> b01_cleanup.txt
-    sudo bash ~/restore.sh -y > restore_after.txt 2>&1; echo "restore rc=$?" >> restore_after.txt
+    sudo bash ~/restore_test.sh > restore_test.txt 2>&1; echo "rc=$?" >> restore_test.txt
     sudo ausearch -m avc -ts today > selinux_avc.txt 2>&1 || true
     sudo chmod -R a+r .'
 $S 'tar czf - raw' | tar xzf - -C ../out
