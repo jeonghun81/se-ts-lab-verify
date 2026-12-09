@@ -1,0 +1,7 @@
+1:# 주문 API 실행 설정 (바꾼 뒤: systemctl restart se-ts-002-api)
+2:# CACHE_KEY: product(상품 번호로 캐시) | url(요청 주소 전체로 캐시)
+3:# CACHE_MAX: 캐시 항목 상한 (0 = 상한 없음). 항목 하나는 약 100KB (500개 ≈ 50MB)
+4:# CATALOG  : 상품 카탈로그 버전 (시작할 때 메모리에 올림)
+5:CACHE_KEY=url
+6:CACHE_MAX=0
+7:CATALOG=v1

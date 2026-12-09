@@ -1,0 +1,76 @@
+## 2026-12-09T02:18:53+00:00 lab4 fixed
+$ systemctl status se-ts-002-api --no-pager -n 0
+● se-ts-002-api.service - SE-TS-002 lab order API (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-002-api.service; static)
+    Drop-In: /etc/systemd/system/se-ts-002-api.service.d
+             └─40-memory.conf
+     Active: active (running) since Wed 2026-12-09 02:16:53 UTC; 1min 59s ago
+ Invocation: cc27fb891df1450ba94d2097202a766c
+   Main PID: 113901 (python3)
+      Tasks: 1 (limit: 3499)
+     Memory: 217.9M (max: 384M, swap max: 0B, available: 166M, peak: 282.4M)
+        CPU: 2.029s
+     CGroup: /se_ts_002.slice/se-ts-002-api.service
+             └─113901 /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v2
+$ systemctl show se-ts-002-api -p NRestarts -p MainPID -p Result -p MemoryMax -p MemoryCurrent -p MemoryPeak
+MainPID=113901
+Result=success
+NRestarts=0
+MemoryCurrent=228511744
+MemoryPeak=296202240
+MemoryMax=402653184
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.max memory.current memory.peak
+402653184
+228511744
+296202240
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.stat
+anon 227311616
+file 106496
+$ cat /sys/fs/cgroup/se_ts_002.slice/se-ts-002-api.service/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.max memory.current
+1073741824
+236273664
+$ grep -E '^(anon|file) ' /sys/fs/cgroup/se_ts_002.slice/memory.stat
+anon 227311616
+file 7110656
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.events
+low 0
+high 0
+max 4082
+oom 119
+oom_kill 105
+oom_group_kill 0
+sock_throttled 42
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3909         643         224           4        3266        3266
+Swap:              0           0           0
+$ ps -eo pid,user,rss,comm,args --sort=-rss | head -6
+    PID USER       RSS COMMAND         COMMAND
+ 113901 se-ts-0+ 233324 python3        /usr/bin/python3 /opt/se-ts-lab-002/order_api_lab.py --host 127.0.0.1 --port 8082 --cache-key product --cache-max 500 --catalog v2
+   1349 root     32800 unattended-upgr /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   1230 root     30100 networkd-dispat /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+  89289 se-ts-0+ 27648 python3         /usr/bin/python3 /opt/se-ts-lab-002/load_lab.py --url http://127.0.0.1:8082 --rps 20 --report-every 300
+    663 root     21432 systemd-journal /usr/lib/systemd/systemd-journald
+$ for p in <상위 5개 PID>; do echo "$p $(cat /proc/$p/oom_score) $(cat /proc/$p/oom_score_adj)"; done
+113901 oom_score=705 oom_score_adj=0
+1349 oom_score=672 oom_score_adj=0
+1230 oom_score=671 oom_score_adj=0
+89289 oom_score=670 oom_score_adj=0
+663 oom_score=504 oom_score_adj=-250
+$ vmstat 1 3
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0      0 229380   6332 3338516    0    0   185   206 1333    2  1  1 98  0  0  0
+ 0  0      0 229020   6340 3338528    0    0     0    44 1383  803  0  1 99  0  0  0
+ 0  0      0 228428   6340 3338528    0    0     0     0 1304  790  1  0 99  0  0  0
+$ cat /proc/pressure/memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=441545
+full avg10=0.00 avg60=0.00 avg300=0.00 total=436518

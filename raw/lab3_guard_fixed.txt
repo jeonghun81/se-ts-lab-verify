@@ -1,0 +1,7 @@
+epoch=1796782030 metric=available used_pct=13.0 limit=85 action=none
+epoch=1796782035 metric=available used_pct=13.4 limit=85 action=none
+epoch=1796782040 metric=available used_pct=13.1 limit=85 action=none
+epoch=1796782045 metric=available used_pct=15.5 limit=85 action=none
+               total        used        free      shared  buff/cache   available
+Mem:            3909         602         163           4        3367        3307
+Swap:              0           0           0

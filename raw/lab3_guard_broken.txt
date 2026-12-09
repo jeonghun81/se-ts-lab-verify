@@ -1,0 +1,45 @@
+$ tail guard.log
+epoch=1796781619 metric=free used_pct=88.0 limit=85 action=none
+epoch=1796781624 metric=free used_pct=87.5 limit=85 action=none
+epoch=1796781629 metric=free used_pct=89.3 limit=85 action=none
+epoch=1796781634 metric=free used_pct=88.1 limit=85 action=restart
+epoch=1796781639 metric=free used_pct=87.7 limit=85 action=none
+epoch=1796781644 metric=free used_pct=90.0 limit=85 action=none
+epoch=1796781649 metric=free used_pct=88.5 limit=85 action=none
+epoch=1796781654 metric=free used_pct=88.1 limit=85 action=none
+$ tail backup.log
+epoch=1796781603 read_mb=3909 run_seconds=0.38 status=ok
+epoch=1796781623 read_mb=3909 run_seconds=0.38 status=ok
+epoch=1796781643 read_mb=3909 run_seconds=0.40 status=ok
+$ grep -E "^(MemTotal|MemFree|MemAvailable|Buffers|Cached|Shmem|Active\(file\)|Inactive\(file\)):" /proc/meminfo
+MemTotal:        4003816 kB
+MemFree:          444988 kB
+MemAvailable:    3447524 kB
+Buffers:            3296 kB
+Cached:          3208644 kB
+Active(file):      28996 kB
+Inactive(file):  3170424 kB
+Shmem:              5096 kB
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3909         543         434           4        3159        3366
+Swap:              0           0           0
+$ guard.env
+GUARD_METRIC=free
+GUARD_LIMIT_PCT=85
+$ journalctl -u se-ts-002-api (재시작 기록)
+2026-12-09T01:58:34+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 1.013s CPU time over 1min 18ms wall clock time, 145.9M memory peak.
+2026-12-09T01:58:34+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T01:59:34+00:00 lab-ubuntu systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T01:59:34+00:00 lab-ubuntu systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T01:59:34+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 982ms CPU time over 1min 19ms wall clock time, 142.6M memory peak.
+2026-12-09T01:59:34+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T02:00:34+00:00 lab-ubuntu systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T02:00:34+00:00 lab-ubuntu systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T02:00:34+00:00 lab-ubuntu systemd[1]: se-ts-002-api.service: Consumed 983ms CPU time over 1min 18ms wall clock time, 145.6M memory peak.
+2026-12-09T02:00:34+00:00 lab-ubuntu systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+$ du -h --apparent-size / du -h archive.img
+3.9G	/var/lib/private/se-ts-002-backup/archive.img
+0	/var/lib/private/se-ts-002-backup/archive.img
+$ kernel OOM
+(위에 줄이 없으면 커널 OOM 기록 없음)

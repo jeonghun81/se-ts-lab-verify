@@ -1,0 +1,5 @@
+[lab] 패키지 설치 (Ubuntu 26.04.1 LTS)
+[32m[lab] 설치 완료 (SE-TS-002 lab v0.1).[0m
+[lab] 이번 설치로 새로 설치되거나 버전이 바뀐 패키지 0개 (목록: /var/lib/se-ts-lab-002/pkgs.changed)
+[lab] cleanup은 패키지를 지우지 않습니다. VM을 완전히 되돌리려면 스냅샷을 복원하세요.
+setup rc=0
