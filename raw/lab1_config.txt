@@ -1,0 +1,7 @@
+1:# order API settings (after a change: systemctl restart se-ts-002-api)
+2:# CACHE_KEY: product (cache by product ID) | url (cache by the full request URL)
+3:# CACHE_MAX: max cache entries (0 = no limit). One entry is about 100KB (500 entries = about 50MB)
+4:# CATALOG  : product catalog version (loaded into memory at startup)
+5:CACHE_KEY=url
+6:CACHE_MAX=0
+7:CATALOG=v1

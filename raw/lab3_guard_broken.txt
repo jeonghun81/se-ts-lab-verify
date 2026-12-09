@@ -1,0 +1,45 @@
+$ tail guard.log
+epoch=1796801495 metric=free used_pct=88.1 limit=85 action=none
+epoch=1796801500 metric=free used_pct=88.0 limit=85 action=none
+epoch=1796801505 metric=free used_pct=90.0 limit=85 action=restart
+epoch=1796801510 metric=free used_pct=88.5 limit=85 action=none
+epoch=1796801515 metric=free used_pct=88.7 limit=85 action=none
+epoch=1796801520 metric=free used_pct=90.0 limit=85 action=none
+epoch=1796801525 metric=free used_pct=88.5 limit=85 action=none
+epoch=1796801530 metric=free used_pct=88.8 limit=85 action=none
+$ tail backup.log
+epoch=1796801479 read_mb=3653 run_seconds=0.35 status=ok
+epoch=1796801499 read_mb=3653 run_seconds=0.36 status=ok
+epoch=1796801520 read_mb=3653 run_seconds=0.35 status=ok
+$ grep -E "^(MemTotal|MemFree|MemAvailable|Buffers|Cached|Shmem|Active\(file\)|Inactive\(file\)):" /proc/meminfo
+MemTotal:        3741084 kB
+MemFree:          408628 kB
+MemAvailable:    3221784 kB
+Buffers:            3976 kB
+Cached:          3005840 kB
+Active(file):      35980 kB
+Inactive(file):  2969276 kB
+Shmem:              4644 kB
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3653         507         399           4        2971        3146
+Swap:              0           0           0
+$ guard.env
+GUARD_METRIC=free
+GUARD_LIMIT_PCT=85
+$ journalctl -u se-ts-002-api (restart records)
+2026-12-09T07:29:45+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Consumed 1.147s CPU time, 147.5M memory peak.
+2026-12-09T07:29:45+00:00 lab-rocky systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:30:45+00:00 lab-rocky systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T07:30:45+00:00 lab-rocky systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:30:45+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Consumed 1.213s CPU time, 140.6M memory peak.
+2026-12-09T07:30:45+00:00 lab-rocky systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:31:45+00:00 lab-rocky systemd[1]: Stopping se-ts-002-api.service - SE-TS-002 lab order API (training only)...
+2026-12-09T07:31:45+00:00 lab-rocky systemd[1]: Stopped se-ts-002-api.service - SE-TS-002 lab order API (training only).
+2026-12-09T07:31:45+00:00 lab-rocky systemd[1]: se-ts-002-api.service: Consumed 1.120s CPU time, 145.5M memory peak.
+2026-12-09T07:31:45+00:00 lab-rocky systemd[1]: Started se-ts-002-api.service - SE-TS-002 lab order API (training only).
+$ du -h --apparent-size / du -h archive.img
+3.6G	/var/lib/private/se-ts-002-backup/archive.img
+0	/var/lib/private/se-ts-002-backup/archive.img
+$ kernel OOM
+(no lines above means no kernel OOM records)
