@@ -1,0 +1,12 @@
+total 4
+-rw-r--r--. 1 root root 151 Dec  9 02:14 50-MemoryMax.conf
+# This is a drop-in unit file extension, created via "systemctl set-property"
+# or an equivalent operation. Do not edit.
+[Service]
+MemoryMax=402653184
+## drop-in only
+total 0
+drwxr-xr-x. 2 root root 40 Dec  9 02:16 .
+drwxr-xr-x. 3 root root 60 Dec  9 02:12 ..
+MemoryMax=402653184
+402653184

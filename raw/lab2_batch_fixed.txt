@@ -1,0 +1,6 @@
+epoch=1796781376 event=start run=2 mode=stream export_mb=960 chunk_mb=64
+epoch=1796781396 event=end run=2 mode=stream export_mb=960 chunk_mb=64 peak_mb=64 maxrss_mb=76 run_seconds=20.1 status=ok
+epoch=1796781406 event=start run=3 mode=stream export_mb=960 chunk_mb=64
+epoch=1796781426 event=end run=3 mode=stream export_mb=960 chunk_mb=64 peak_mb=64 maxrss_mb=76 run_seconds=20.1 status=ok
+$ cat /sys/fs/cgroup/se_ts_002.slice/memory.current
+86626304
