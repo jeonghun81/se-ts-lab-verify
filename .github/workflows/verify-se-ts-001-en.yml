@@ -1,0 +1,67 @@
+name: verify-se-ts-001-en
+on:
+  workflow_dispatch:
+    inputs:
+      vcpu:
+        description: "VM vCPU (acceptance: 4)"
+        default: "4"
+      rocky_runs:
+        description: "Rocky runs (1-3)"
+        default: "3"
+      ubuntu:
+        description: "Ubuntu reference run (yes/no)"
+        default: "yes"
+permissions:
+  contents: write
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (SE-TS-001 English lab.sh en-0.1)
+        run: |
+          cd se-ts-001-en
+          sha256sum lab/lab.sh lab/restore.sh lab/tests/test_lab.sh ci/*
+          bash -n lab/lab.sh && shellcheck -S warning lab/lab.sh && echo LINT-OK
+          bash lab/tests/test_lab.sh | tee unit.txt
+          grep -qx "Result: PASS 71 / FAIL 0" unit.txt
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          m='['; for i in $(seq 1 ${{ inputs.rocky_runs }}); do m+="{\"os\":\"rocky\",\"run\":$i},"; done
+          [[ "${{ inputs.ubuntu }}" == yes ]] && m+='{"os":"ubuntu","run":1},'
+          echo "matrix={\"include\":${m%,}]}" >> "$GITHUB_OUTPUT"
+  vm:
+    needs: [unit, plan]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm; nproc; free -g; lscpu | grep 'Model name'
+      - name: Install QEMU
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils
+      - name: Run lab in VM
+        run: VCPU=${{ inputs.vcpu }} bash se-ts-001-en/ci/vm.sh ${{ matrix.os }}
+      - name: Gate
+        run: bash se-ts-001-en/ci/gate.sh out/raw
+      - name: Save raw results to branch
+        if: always()
+        run: |
+          set -x
+          B=results-se-ts-001-en-${{ matrix.os }}-r${{ matrix.run }}
+          mkdir -p /tmp/res && cp -r out/raw /tmp/res/ || mkdir -p /tmp/res/raw
+          { echo "run_id=${{ github.run_id }} attempt=${{ github.run_attempt }} commit=${{ github.sha }} os=${{ matrix.os }} run=${{ matrix.run }} vcpu=${{ inputs.vcpu }}"; nproc; lscpu | grep 'Model name'; free -g | head -2; } > /tmp/res/raw/ci_meta.txt || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan "$B"; git rm -rqf . ; rm -rf work out
+          cp -r /tmp/res/raw . && git add raw && git commit -qm "SE-TS-001 en raw ${{ matrix.os }} r${{ matrix.run }} ${{ github.run_id }}" && git push -f origin "$B"
