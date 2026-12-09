@@ -1,0 +1,4 @@
+/api/v1/products -               818    0.003    0.016
+/api/v1/orders own               404    0.000    0.003
+/api/v1/orders partner-b         121    8.186    8.849
+/api/v1/orders lab-check           1    0.000    0.000

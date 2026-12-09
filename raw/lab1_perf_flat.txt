@@ -1,0 +1,6 @@
+    62.29%  libpython3.12.so.1.0  [.] sre_ucs1_match
+    26.49%  libpython3.12.so.1.0  [.] sre_ucs1_count
+    10.21%  libc.so.6             [.] __memmove_avx_unaligned_erms
+     0.81%  libpython3.12.so.1.0  [.] memcpy@plt
+     0.10%  [kernel.kallsyms]     [k] handle_softirqs
+     0.10%  libpython3.12.so.1.0  [.] PyErr_CheckSignals
