@@ -1,0 +1,10 @@
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The running order API uses --audit-mode sync (expected batch). If you changed api.env, restart se-ts-003-api[0m
+[31m  [FAIL] Data volume tier is 'premium'. A faster volume only hides the extra fsync calls (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] audit log is still written (599 KiB during the check)[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.126s p95 0.167s p99 0.171s max 0.172s, 0 over 1 s, 2 still waiting[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.

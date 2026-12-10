@@ -1,0 +1,23 @@
+== 05:17:22 pid 38 kworker/3:0-events
+[<0>] worker_thread+0xa4/0x360
+[<0>] kthread+0xf7/0x130
+[<0>] ret_from_fork+0x195/0x2a0
+[<0>] ret_from_fork_asm+0x1a/0x30
+== 05:17:23 pid 11 kworker/0:1+events
+[<0>] worker_thread+0xa4/0x360
+[<0>] kthread+0xf7/0x130
+[<0>] ret_from_fork+0x195/0x2a0
+[<0>] ret_from_fork_asm+0x1a/0x30
+== 05:17:24 pid 187 kworker/1:2+events
+[<0>] drm_atomic_helper_wait_for_vblanks.part.0+0x1dd/0x260
+[<0>] drm_atomic_helper_commit_tail+0xa9/0xd0
+[<0>] commit_tail+0x116/0x1b0
+[<0>] drm_atomic_helper_commit+0x153/0x190
+[<0>] drm_atomic_commit+0xad/0xf0
+[<0>] drm_atomic_helper_dirtyfb+0x1d6/0x2c0
+[<0>] drm_fbdev_shmem_helper_fb_dirty+0x4d/0xf0
+[<0>] drm_fb_helper_fb_dirty+0x1f4/0x450
+[<0>] drm_fb_helper_damage_work+0x2c/0x40
+[<0>] process_one_work+0x1ac/0x3d0
+[<0>] worker_thread+0x1b8/0x360
+[<0>] kthread+0xf7/0x130

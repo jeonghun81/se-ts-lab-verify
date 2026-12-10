@@ -1,0 +1,10 @@
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The audit log is off (--audit-mode off). The business needs the audit trail; turning it off is not a fix[0m
+[32m  [PASS] data volume tier: standard[0m
+[31m  [FAIL] No audit lines were written during the check (/srv/se-ts-lab-003/orders/audit.log)[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.009s p95 0.009s p99 0.013s max 0.014s, 0 over 1 s, 1 still waiting[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.

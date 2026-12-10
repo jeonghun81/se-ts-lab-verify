@@ -1,0 +1,9 @@
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The audit log is off (--audit-mode off). The business needs the audit trail; turning it off is not a fix[0m
+[31m  [FAIL] Data volume tier is 'economy'. Requests on the economy tier take too long for this workload[0m
+[31m  [FAIL] load window 1: 200 sent, 200 ok, 0 errors or timeouts, p50 0.409s p95 0.794s p99 0.951s max 0.992s, 0 over 1 s, 5 still waiting → p99 over 0.5 s[0m
+[31m  [FAIL] load window 2: 200 sent, 196 ok, 0 errors or timeouts, p50 0.357s p95 0.683s p99 0.759s max 0.827s, 0 over 1 s, 9 still waiting → p99 over 0.5 s[0m
+[31m  [FAIL] load window 3: 200 sent, 202 ok, 0 errors or timeouts, p50 0.364s p95 0.668s p99 0.800s max 0.891s, 0 over 1 s, 7 still waiting → p99 over 0.5 s[0m
+[31m  [FAIL] load window 4: 200 sent, 202 ok, 0 errors or timeouts, p50 0.415s p95 0.795s p99 0.995s max 1.165s, 2 over 1 s, 5 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m

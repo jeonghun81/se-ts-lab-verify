@@ -1,0 +1,184 @@
+## 2026-12-10T05:30:43+00:00 lab4 broken
+$ uptime
+ 05:30:43 up 21 min,  1 user,  load average: 6.17, 3.39, 2.25
+$ ps -eLo pid,tid,stat,wchan:32,comm | awk '$3 ~ /D/'
+    PID     TID STAT WCHAN                            COMMAND
+  30519   30519 D    drm_atomic_helper_wait_for_vblan kworker/3:2+events
+  45173   49084 Dsl  folio_wait_bit_common            Thread-1948 (pr
+  45173   49092 Dsl  folio_wait_bit_common            Thread-1952 (pr
+  45173   49094 Dsl  xlog_wait                        Thread-1953 (pr
+  45173   49126 Dsl  folio_wait_bit_common            Thread-1969 (pr
+  45173   49172 Dsl  xlog_wait                        Thread-1992 (pr
+  45173   49174 Dsl  folio_wait_bit_common            Thread-1993 (pr
+  45173   49188 Dsl  xlog_wait_on_iclog               Thread-1997 (pr
+    PID     TID STAT WCHAN                            COMMAND
+  30519   30519 D    drm_crtc_wait_one_vblank         kworker/3:2+events
+  45173   49174 Dsl  folio_wait_bit_common            Thread-1993 (pr
+  45173   49201 Dsl  xlog_wait_on_iclog               Thread-1999 (pr
+  45173   49209 Dsl  xlog_wait_on_iclog               Thread-2003 (pr
+  45173   49221 Dsl  folio_wait_bit_common            Thread-2009 (pr
+  45173   49227 Dsl  folio_wait_bit_common            Thread-2012 (pr
+    PID     TID STAT WCHAN                            COMMAND
+  45173   49154 Dsl  folio_wait_bit_common            Thread-1983 (pr
+  45173   49209 Dsl  folio_wait_bit_common            Thread-2003 (pr
+  45173   49237 Dsl  xlog_wait_on_iclog               Thread-2017 (pr
+  45173   49264 Dsl  folio_wait_bit_common            Thread-2029 (pr
+  45173   49274 Dsl  folio_wait_bit_common            Thread-2034 (pr
+  45173   49282 Dsl  xlog_wait                        Thread-2038 (pr
+    PID     TID STAT WCHAN                            COMMAND
+  45173   49199 Dsl  folio_wait_bit_common            Thread-1998 (pr
+  45173   49229 Dsl  folio_wait_bit_common            Thread-2013 (pr
+  45173   49231 Dsl  folio_wait_bit_common            Thread-2014 (pr
+  45173   49237 Dsl  folio_wait_bit_common            Thread-2017 (pr
+  45173   49244 Dsl  folio_wait_bit_common            Thread-2019 (pr
+  45173   49250 Dsl  folio_wait_bit_common            Thread-2022 (pr
+  45173   49262 Dsl  folio_wait_bit_common            Thread-2028 (pr
+  45173   49270 Dsl  folio_wait_bit_common            Thread-2032 (pr
+  45173   49280 Dsl  folio_wait_bit_common            Thread-2037 (pr
+  45173   49293 Dsl  folio_wait_bit_common            Thread-2042 (pr
+  45173   49307 Dsl  folio_wait_bit_common            Thread-2049 (pr
+  45173   49325 Dsl  folio_wait_bit_common            Thread-2058 (pr
+    PID     TID STAT WCHAN                            COMMAND
+  45173   49307 Dsl  xlog_wait_on_iclog               Thread-2049 (pr
+  45173   49313 Dsl  xlog_wait_on_iclog               Thread-2052 (pr
+  45173   49315 Dsl  folio_wait_bit_common            Thread-2053 (pr
+  45173   49317 Dsl  folio_wait_bit_common            Thread-2054 (pr
+  45173   49340 Dsl  folio_wait_bit_common            Thread-2064 (pr
+  45173   49350 Dsl  xlog_wait_on_iclog               Thread-2069 (pr
+  45173   49372 Dsl  folio_wait_bit_common            Thread-2079 (pr
+$ vmstat 1 5
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 4  3      0 1438740  23172 894076  223  221  1543  2174 2423    6  1  1 67 31  0  0
+ 0  4      0 1439520  23172 894108    0    0     0   684 3771 5103  1  2 33 65  0  0
+ 0  4      0 1438660  23172 894128    0    0     0   701 3770 5110  1  2 30 68  0  0
+ 0  5      0 1439276  23172 894148    0    0     0   682 3519 4526  1  2 31 66  0  0
+ 0  3      0 1439876  23172 894172    0    0     0   699 3780 5110  1  2 30 68  0  0
+$ iostat -xz 3 2
+Linux 7.0.0-44-generic (lab-ubuntu) 	12/10/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.90    0.04    1.07   31.36    0.08   66.55
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+loop0            0.01      0.01     0.00   0.00    0.09     1.27    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+sda             62.80   1158.34     0.95   1.48    7.58    18.44   60.73   1845.95    43.10  41.51   13.48    30.40    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.29  64.90
+vda              8.33    384.51     4.74  36.26    0.71    46.14    3.53    792.72     4.51  56.08    3.36   224.26    0.20    589.65     0.00   0.00    0.09  2967.46    0.48   12.15    0.02   0.87
+vdb              0.06      0.22     0.00   0.00    0.57     3.66    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.51    0.00    1.60   66.41    0.08   31.40
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda              0.00      0.00     0.00   0.00    0.00     0.00  246.33    686.83     3.67   1.47    8.23     2.79    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    2.03  99.90
+vda              0.00      0.00     0.00   0.00    0.00     0.00    0.33      1.33     0.00   0.00    0.00     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+$ pidstat -d 5 1
+Linux 7.0.0-44-generic (lab-ubuntu) 	12/10/26 	_x86_64_	(4 CPU)
+
+05:30:43      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+05:30:48        0       550      0.00      8.00      0.00       0  jbd2/vda1-8
+05:30:48        0      2766      0.00      2.40      0.00       0  bash
+05:30:48      999     45173      0.00    567.20      0.00       0  python3
+
+Average:      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+Average:        0       550      0.00      8.00      0.00       0  jbd2/vda1-8
+Average:        0      2766      0.00      2.40      0.00       0  bash
+Average:      999     45173      0.00    567.20      0.00       0  python3
+$ pidstat -r -p 45173 5 1
+Linux 7.0.0-44-generic (lab-ubuntu) 	12/10/26 	_x86_64_	(4 CPU)
+
+05:30:43      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+05:30:48      999     45173     22.80      0.00 2670668  332148   8.30  python3
+Average:      999     45173     22.80      0.00 2670668  332148   8.30  python3
+$ findmnt -T /srv/se-ts-lab-003/orders
+TARGET             SOURCE   FSTYPE OPTIONS
+/srv/se-ts-lab-003 /dev/sda xfs    rw,noatime,inode64,logbufs=8,logbsize=32k,noquota
+$ lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
+NAME     SIZE TYPE MOUNTPOINTS
+sda        1G disk /srv/se-ts-lab-003
+sr0     1024M rom  
+vda       20G disk 
+├─vda1  18.9G part /
+├─vda13 1023M part /boot
+├─vda14    4M part 
+└─vda15  106M part /boot/efi
+vdb      366K disk 
+$ cat /sys/block/sda/queue/scheduler
+none [mq-deadline] 
+$ cat /proc/pressure/io
+some avg10=69.16 avg60=57.75 avg300=36.48 total=467502855
+full avg10=67.79 avg60=56.76 avg300=35.97 total=461250550
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/io.stat
+cat: /sys/fs/cgroup/system.slice/se-ts-003-api.service/io.stat: No such file or directory
+$ cat /sys/fs/cgroup/io.stat
+8:0 rbytes=1504282624 wbytes=2400896000 rios=79650 wios=78291 dbytes=0 dios=0
+11:0 
+253:16 rbytes=288768 wbytes=0 rios=77 wios=0 dbytes=0 dios=0
+253:0 rbytes=499353088 wbytes=1029524480 rios=10569 wios=4486 dbytes=765747200 dios=252
+7:7 
+7:6 
+7:5 
+7:4 
+7:3 
+7:2 
+7:1 
+7:0 rbytes=14336 wbytes=0 rios=11 wios=0 dbytes=0 dios=0
+$ systemctl list-timers se-ts-003-backup.timer
+NEXT LEFT LAST PASSED UNIT ACTIVATES
+
+0 timers listed.
+Pass --all to see loaded but inactive timers, too.
+$ tail -4 backup.log
+$ tail -4 load.log
+epoch=1796880613 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=33 p50_s=2.666 p95_s=3.002 p99_s=3.116 max_s=3.227 slow1s=119
+epoch=1796880623 window_s=10.0 target_rps=20 offered=200 sent=200 ok=198 error=0 timeout=0 skipped=0 inflight=35 p50_s=2.669 p95_s=2.969 p99_s=3.112 max_s=3.122 slow1s=118
+epoch=1796880633 window_s=10.0 target_rps=20 offered=200 sent=200 ok=202 error=0 timeout=0 skipped=0 inflight=33 p50_s=2.681 p95_s=2.947 p99_s=3.098 max_s=3.266 slow1s=122
+epoch=1796880643 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.659 p95_s=2.988 p99_s=3.174 max_s=3.202 slow1s=119
+$ slowest lines in access.log
+05:29:23 POST /api/v1/orders 201 3.3957
+05:30:25 POST /api/v1/orders 201 3.2655
+05:29:21 POST /api/v1/orders 201 3.2341
+05:29:13 POST /api/v1/orders 201 3.2291
+05:30:11 POST /api/v1/orders 201 3.2266
+$ grep "^# start" access.log
+# start pid=45173 data_dir=/srv/se-ts-lab-003/orders audit_mode=sync index_mb=300
+$ journalctl -k | grep -i -E 'i/o error|timing out|abort|reset'
+(end of kernel log matches)
+$ bash lab.sh volume
+== Data volume console (simulated, like a cloud provider's volume page) ==
+  Volume    : se-ts-lab-003-data  (device /dev/sda, mounted on /srv/se-ts-lab-003)
+  Tier      : standard
+  Tiers     : economy  60 ms per request | standard 4 ms | premium 2 ms (one request at a time)
+  Change history:
+    2026-12-10 05:10 volume created, tier standard
+    2026-12-10 05:14 tier standard -> premium (changed with lab.sh volume)
+    2026-12-10 05:14 tier premium -> standard (changed with lab.sh volume)
+    2026-12-10 05:15 tier standard -> economy (cost review: volumes with low average usage moved to economy)
+    2026-12-10 05:19 tier economy -> standard (changed with lab.sh volume)
+    2026-12-10 05:23 tier standard -> premium (changed with lab.sh volume)
+    2026-12-10 05:24 tier premium -> standard (changed with lab.sh volume)
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3909        1843        1407           4         895        2066
+Swap:              0           0           0
+$ swapon --show
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.max memory.high memory.current
+805306368
+max
+333725696
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.swap.current
+0
+$ grep -E '^(Dirty|Writeback):' /proc/meminfo
+Dirty:               248 kB
+Writeback:             0 kB

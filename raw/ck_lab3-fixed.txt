@@ -1,0 +1,19 @@
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[32m  [PASS] order API memory limits: memory.high=512MiB memory.max=768MiB (working set needs about 360MiB)[0m
+[32m  [PASS] order API major page faults: 0.0/s (under 20/s)[0m
+[32m  [PASS] memory.events high did not grow during the check[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.009s p95 0.013s p99 0.017s max 0.018s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (9 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
