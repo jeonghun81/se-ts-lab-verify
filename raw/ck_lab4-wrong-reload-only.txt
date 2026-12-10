@@ -1,0 +1,15 @@
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[lab] running a log rotation now with your /etc/logrotate.d/se-ts-004-api (like the nightly run), then watching the API for 15 s
+[32m  [PASS] the rotation made /srv/se-ts-lab-004/logs/api.log.1.gz[0m
+[31m  [FAIL] After the rotation the API still writes to '/srv/se-ts-lab-004/logs/api.log.1 (deleted)' and /srv/se-ts-lab-004/logs/api.log has 0 bytes. The rotation must make the API reopen its log (postrotate) or copy and truncate it[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.

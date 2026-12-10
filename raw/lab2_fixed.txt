@@ -1,0 +1,76 @@
+## 2026-12-10T07:39:13+00:00 lab2 fixed
+$ df -h /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      245M   65M  164M  29% /srv/se-ts-lab-004
+$ df -i /srv/se-ts-lab-004
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+/dev/loop0       4096   808  3288   20% /srv/se-ts-lab-004
+$ df -hT /
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda4      xfs    19G  1.3G   18G   8% /
+$ du -xh --max-depth=1 /srv/se-ts-lab-004 | sort -h
+1.0K	/srv/se-ts-lab-004/exports
+12K	/srv/se-ts-lab-004/lost+found
+330K	/srv/se-ts-lab-004/sessions
+2.4M	/srv/se-ts-lab-004/logs
+62M	/srv/se-ts-lab-004/uploads
+65M	/srv/se-ts-lab-004
+$ du -sh /srv/se-ts-lab-004
+65M	/srv/se-ts-lab-004
+$ lsof +L1
+COMMAND    PID USER   FD   TYPE DEVICE SIZE/OFF NLINK    NODE NAME
+$ ls -la /srv/se-ts-lab-004/logs
+total 2408
+drwxr-xr-x. 2 se-ts-lab-004 se-ts-lab-004    1024 Dec 10 07:34 .
+drwxr-xr-x. 7 root          root             1024 Dec 10 07:34 ..
+-rw-r--r--. 1 se-ts-lab-004 se-ts-lab-004 2462723 Dec 10 07:39 api.log
+$ ls -l /proc/15983/fd
+total 0
+lr-x------. 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 0 -> /dev/null
+lrwx------. 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 1 -> socket:[32758]
+lrwx------. 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 2 -> socket:[32758]
+l-wx------. 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 3 -> /srv/se-ts-lab-004/logs/api.log
+lrwx------. 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 4 -> socket:[32759]
+$ tail -3 /srv/se-ts-lab-004/logs/api.log
+2026-12-10T07:39:13 127.0.0.1 "POST /api/v1/upload" 201 58 1.1ms
+2026-12-10T07:39:13 127.0.0.1 "POST /api/v1/session" 200 62 0.3ms
+2026-12-10T07:39:13 127.0.0.1 "POST /api/v1/upload" 201 58 1.3ms
+$ tail -4 load.log
+epoch=1796888322 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.003 max_s=0.003
+epoch=1796888332 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.002 max_s=0.002
+epoch=1796888342 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.003 max_s=0.003
+epoch=1796888352 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.004 max_s=0.004
+$ curl -s -X POST --data-binary @/etc/os-release http://127.0.0.1:8084/api/v1/upload
+{"id": "f0e5302c1a8640cfab3fa7a04f8a8c25", "bytes": 589}
+$ sudo -u se-ts-lab-004 dd if=/dev/zero of=/srv/se-ts-lab-004/uploads/inbox/test.bin bs=64k count=1
+1+0 records in
+1+0 records out
+65536 bytes (66 kB, 64 KiB) copied, 0.000118821 s, 552 MB/s
+$ sudo dd if=/dev/zero of=/srv/se-ts-lab-004/root-test.bin bs=64k count=1
+1+0 records in
+1+0 records out
+65536 bytes (66 kB, 64 KiB) copied, 0.000121838 s, 538 MB/s
+$ tune2fs -l /dev/loop0 | grep -E 'Block count|Reserved block count|Free blocks|Block size|Inode count|Free inodes'
+Inode count:              4096
+Block count:              262144
+Reserved block count:     13107
+Free blocks:              250777
+Free inodes:              4085
+Block size:               1024
+$ findmnt -T /srv/se-ts-lab-004
+TARGET             SOURCE     FSTYPE OPTIONS
+/srv/se-ts-lab-004 /dev/loop0 ext4   rw,noatime,seclabel
+$ losetup -l
+NAME       SIZELIMIT OFFSET AUTOCLEAR RO BACK-FILE                              DIO LOG-SEC
+/dev/loop0         0      0         0  0 /var/lib/se-ts-lab-004/data-volume.img   0     512
+$ tail -3 sweeper.log
+epoch=1796888279 dir=/srv/se-ts-lab-004/session ttl_min=20 deleted=0 status=error reason="find: ‘/srv/se-ts-lab-004/session’: No such file or directory"
+epoch=1796888313 dir=/srv/se-ts-lab-004/sessions ttl_min=20 deleted=3308 left=70 status=ok
+epoch=1796888317 dir=/srv/se-ts-lab-004/sessions ttl_min=20 deleted=0 left=72 status=ok
+$ cat /etc/se-ts-lab-004/sweeper.env
+# session sweeper settings (read at every run, no restart needed)
+# SESSION_DIR    : where the API keeps one file per login session
+# SESSION_TTL_MIN: delete sessions nobody used for this many minutes (session lifetime: 20 min)
+# (storage layout change 2026-12-01, ticket OPS-3107: data moved from /var/lib/upload-api to /srv/se-ts-lab-004)
+SESSION_DIR=/srv/se-ts-lab-004/sessions
+SESSION_TTL_MIN=20

@@ -1,0 +1,12 @@
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] Customer documents in /srv/se-ts-lab-004/uploads/archive were deleted or changed. They are the business data; deleting them is not a fix[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 11% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.

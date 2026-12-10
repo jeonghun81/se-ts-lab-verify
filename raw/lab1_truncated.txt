@@ -1,0 +1,6 @@
+$ lsof +L1
+COMMAND    PID          USER   FD   TYPE DEVICE SIZE/OFF NLINK    NODE NAME
+python3   7979 se-ts-lab-004    3w   REG    7,0     2186     0    2685 /srv/se-ts-lab-004/logs/api.log (deleted)
+$ df -h /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      245M   60M  169M  26% /srv/se-ts-lab-004

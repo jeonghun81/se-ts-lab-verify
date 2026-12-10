@@ -1,0 +1,18 @@
+Only these assets created by this lab will be removed (install record: /var/lib/se-ts-lab-004/manifest):
+  - dir /var/lib/se-ts-lab-004
+  - user se-ts-lab-004
+  - dir /opt/se-ts-lab-004
+  - dir /etc/se-ts-lab-004
+  - unit /etc/systemd/system/se-ts-004-api.service
+  - unit /etc/systemd/system/se-ts-004-load.service
+  - unit /etc/systemd/system/se-ts-004-sweeper.service
+  - unit /etc/systemd/system/se-ts-004-sweeper.timer
+  - logname se-ts-004-load
+  - logname se-ts-004-sweeper
+  - file /etc/logrotate.d/se-ts-004-api
+  - volume /var/lib/se-ts-lab-004/data-volume.img
+  - dir /srv/se-ts-lab-004
+Not removed: installed or upgraded packages (list kept as /root/se-ts-lab-004-pkgs.changed.<time>.txt)
+To get the VM fully back to its earlier state, restore the VM snapshot after the cleanup.
+[lab] Package change list saved as /root/se-ts-lab-004-pkgs.changed.20261210-074758.txt.
+[32m[lab] Lab assets removed. Packages were left in place.[0m

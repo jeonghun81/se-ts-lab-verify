@@ -1,0 +1,31 @@
+$ ls -la /srv/se-ts-lab-004/exports
+total 4
+drwxr-xr-x. 3 se-ts-lab-004 se-ts-lab-004 1024 Dec 10 07:39 .
+drwxr-xr-x. 7 root          root          1024 Dec 10 07:39 ..
+-rw-r--r--. 1 se-ts-lab-004 se-ts-lab-004  322 Dec 10 07:39 export.log
+drwxr-xr-x. 2 se-ts-lab-004 se-ts-lab-004 1024 Dec 10 07:39 .staging
+$ ls -la /srv/se-ts-lab-004/exports/.staging
+total 171375
+drwxr-xr-x. 2 se-ts-lab-004 se-ts-lab-004      1024 Dec 10 07:39 .
+drwxr-xr-x. 3 se-ts-lab-004 se-ts-lab-004      1024 Dec 10 07:39 ..
+-rw-r--r--. 1 se-ts-lab-004 se-ts-lab-004 175484928 Dec  9 02:14 orders-2026-12-09.csv.partial
+$ cat /srv/se-ts-lab-004/exports/export.log
+2026-12-08T02:00:01 nightly export start: orders-2026-12-08.csv
+2026-12-08T02:09:12 nightly export done: sent orders-2026-12-08.csv to the partner, staging cleaned
+2026-12-09T02:00:01 nightly export start: orders-2026-12-09.csv
+2026-12-09T02:00:02 writing /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial
+$ du -ah /srv/se-ts-lab-004/exports | sort -h | tail -3
+168M	/srv/se-ts-lab-004/exports
+168M	/srv/se-ts-lab-004/exports/.staging
+168M	/srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial
+$ find /srv/se-ts-lab-004 -xdev -type f -size +50M -exec ls -lh {} +
+-rw-r--r--. 1 se-ts-lab-004 se-ts-lab-004 168M Dec  9 02:14 /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial
+$ df -B1 /srv/se-ts-lab-004
+Filesystem     1B-blocks      Used Available Use% Mounted on
+/dev/loop0     256809984 239194112         0 100% /srv/se-ts-lab-004
+$ stat -f /srv/se-ts-lab-004
+  File: "/srv/se-ts-lab-004"
+    ID: 7b00e2340c2e243b Namelen: 255     Type: ext2/ext3
+Block size: 1024       Fundamental block size: 1024
+Blocks: Total: 250791     Free: 17203      Available: 0
+Inodes: Total: 4096       Free: 3433

@@ -1,0 +1,2 @@
+lab=SE-TS-004 version=en-0.1 os=rhel date=2026-12-10T07:31:55+00:00
+SE-TS-004 lab en-0.1

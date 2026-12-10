@@ -1,0 +1,13 @@
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] The API writes its log to '/srv/se-ts-lab-004/logs/api.log (deleted)', not to /srv/se-ts-lab-004/logs/api.log. Make the API reopen its log file[0m
+[32m  [PASS] 69% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] 17% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
