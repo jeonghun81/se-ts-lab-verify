@@ -1,0 +1,16 @@
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[31m  [FAIL] pricing pool: 10.250.5.12:9105 is missing. All three nodes are needed at peak load; taking a node out only hides the problem[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[31m  [FAIL] pricing-b2: listens on 127.0.0.1 only: other hosts (and the orders API, which calls 10.250.5.12) cannot connect[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 192/192 calls ok, slowest 0.044s[0m
+[31m  [FAIL] no call went to 10.250.5.12:9105 during the check (/var/log/se-ts-005-api/upstream.log)[0m
+[32m  [PASS] 10.250.5.11: 192/192 calls ok, slowest 0.042s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.044s, slowest 0.044s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.

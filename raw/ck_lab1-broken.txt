@@ -1,0 +1,13 @@
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] rule blocks pricing traffic: [ip daddr 10.250.5.13 tcp dport 9105 tcp flags syn drop comment "OPS-3171 maintenance: drain pricing-b3 before patching"][0m
+[31m  [FAIL] 10.250.5.13: only 0 of 115 calls ok during the check[0m
+[32m  [PASS] 10.250.5.12: 115/115 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 115/115 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.004s, slowest 3.004s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
+[31m  [FAIL] load window 2: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.005s, slowest 3.005s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
+[31m  [FAIL] load window 3: 100 sent, 66 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.005s, slowest 3.005s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
