@@ -1,0 +1,52 @@
+== Rocky Linux 10.3 (Red Quartz) 6.12.0-264.16.1.el10_3.x86_64
+Importing GPG key 0x6FEDFC85:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: FC22 6859 C086 0BF0 DDB9 5B08 5B10 6C73 6FED FC85
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+Importing GPG key 0x2EBBA43F:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: E336 84D4 2EBB A43F CB7D 2CC3 C0F4 72FC 3280 EB2F 3A6F 3850 C232 12DB ECF4 49E0
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+nftables v1.1.5 (Commodore Bullmoose #6)
+tc utility, iproute2-7.0.0, libbpf 1.7.0
+ss utility, iproute2-7.0.0
+tcpdump version 4.99.4
+curl 8.12.1 (x86_64-redhat-linux-gnu) libcurl/8.12.1 OpenSSL/3.5.9 zlib/1.3.1.zlib-ng brotli/1.1.0 libidn2/2.3.7 libpsl/0.21.5 libssh/0.12.2/openssl/zlib nghttp2/1.68.0 OpenLDAP/2.6.13
+firewalld: inactive nftables.service: inactive ufw: inactive
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.11/32 scope global lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.12/32 scope global lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.13/32 scope global lo
+       valid_lft forever preferred_lft forever
+== baseline (b2 listens on 127.0.0.1 only -> refused)
+base b11 connect=0.000159 ttfb=0.000939 total=0.001018 code=200 size=3
+ rc=0
+base b12 connect=0.000000 ttfb=0.000000 total=0.000166 code=000 size=0
+ rc=7
+base b13 connect=0.000103 ttfb=0.000910 total=0.000942 code=200 size=3
+ rc=0
+base b11 connect=0.000118 ttfb=0.000878 total=0.000999 code=200 size=200000
+ rc=0
+base b12 connect=0.000000 ttfb=0.000000 total=0.000092 code=000 size=0
+ rc=7
+base b13 connect=0.000104 ttfb=0.000798 total=0.000905 code=200 size=200000
+ rc=0
+== nft drop SYN to b3
+table inet setslab005 { # handle 1
+	chain in { # handle 1
+		type filter hook input priority filter - 10; policy accept;
+		ip daddr 10.250.5.13 tcp dport 9105 tcp flags syn drop comment "OPS-probe" # handle 2
+	}
+}
+drop b11 connect=0.000133 ttfb=0.000711 total=0.000740 code=200 size=3
+ rc=0
+drop b12 connect=0.000000 ttfb=0.000000 total=0.000079 code=000 size=0
+ rc=7
+drop b13 Recv-Q Send-Q Local Address:Port  Peer Address:Port
+0      1        10.250.5.13:57690  10.250.5.13:9105
+connect=0.000000 ttfb=0.000000 total=3.002263 code=000 size=0
+ rc=28
