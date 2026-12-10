@@ -1,0 +1,6 @@
+RESULT safety-preflight-dropin OK (stopped, nothing changed)
+RESULT safety-preflight-dangling OK (stopped, nothing changed)
+RESULT safety-preflight-statedir OK (stopped, nothing changed)
+RESULT safety-preflight-unmarked40 OK (stopped, nothing changed)
+RESULT safety-preflight-link40 OK (stopped, nothing changed)
+RESULT safety-preflight-volmnt OK (stopped, nothing changed)
