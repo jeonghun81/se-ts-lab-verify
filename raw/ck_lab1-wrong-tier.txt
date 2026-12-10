@@ -1,0 +1,12 @@
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] Data volume tier is 'premium'. This lab's volume tier was standard from the start; a faster tier only hides a neighbor job (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 5.4s, status=ok[0m
+[31m  [FAIL] Only 1 load windows were logged during the check (2 needed, /var/log/se-ts-003-load/load.log)[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.

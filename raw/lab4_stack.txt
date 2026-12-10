@@ -1,0 +1,13 @@
+== 05:30:47 pid 27872 kworker/0:0+events
+[<0>] drm_atomic_helper_wait_for_vblanks.part.0+0x1c9/0x210
+[<0>] drm_atomic_helper_commit_tail+0xa8/0xc0
+[<0>] commit_tail+0xd1/0x130
+[<0>] drm_atomic_helper_commit+0x11a/0x140
+[<0>] drm_atomic_commit+0xb1/0xe0
+[<0>] drm_atomic_helper_dirtyfb+0x1c6/0x2a0
+[<0>] drm_fbdev_shmem_helper_fb_dirty+0x4c/0xb0
+[<0>] drm_fb_helper_fb_dirty+0x9b/0x190
+[<0>] process_one_work+0x177/0x330
+[<0>] worker_thread+0x256/0x3a0
+[<0>] kthread+0xfc/0x240
+[<0>] ret_from_fork+0xf0/0x110

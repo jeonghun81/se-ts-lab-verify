@@ -1,0 +1,12 @@
+epoch=1796880543 window_s=10.0 target_rps=20 offered=201 sent=201 ok=166 error=1 timeout=0 skipped=0 inflight=34 p50_s=0.663 p95_s=2.864 p99_s=2.994 max_s=3.148 slow1s=82
+epoch=1796880553 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=35 p50_s=2.652 p95_s=2.969 p99_s=3.142 max_s=3.477 slow1s=119
+epoch=1796880563 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=35 p50_s=2.698 p95_s=3.046 p99_s=3.152 max_s=3.261 slow1s=120
+epoch=1796880573 window_s=10.0 target_rps=20 offered=200 sent=200 ok=203 error=0 timeout=0 skipped=0 inflight=32 p50_s=2.686 p95_s=3.033 p99_s=3.172 max_s=3.248 slow1s=123
+epoch=1796880583 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=33 p50_s=2.670 p95_s=2.947 p99_s=3.078 max_s=3.295 slow1s=119
+epoch=1796880593 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.669 p95_s=2.989 p99_s=3.183 max_s=3.265 slow1s=119
+epoch=1796880603 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.652 p95_s=2.965 p99_s=3.101 max_s=3.181 slow1s=120
+epoch=1796880613 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.639 p95_s=2.935 p99_s=3.128 max_s=3.241 slow1s=120
+epoch=1796880623 window_s=10.0 target_rps=20 offered=200 sent=200 ok=204 error=0 timeout=0 skipped=0 inflight=30 p50_s=2.631 p95_s=2.963 p99_s=3.105 max_s=3.231 slow1s=124
+epoch=1796880633 window_s=10.0 target_rps=20 offered=200 sent=200 ok=196 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.619 p95_s=2.965 p99_s=3.184 max_s=3.323 slow1s=116
+epoch=1796880643 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=34 p50_s=2.625 p95_s=2.948 p99_s=3.134 max_s=3.226 slow1s=120
+epoch=1796880653 window_s=10.0 target_rps=20 offered=200 sent=200 ok=185 error=0 timeout=0 skipped=0 inflight=49 p50_s=2.674 p95_s=3.717 p99_s=3.995 max_s=4.037 slow1s=105

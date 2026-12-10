@@ -1,0 +1,10 @@
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The running order API uses --audit-mode sync (expected batch). If you changed api.env, restart se-ts-003-api[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] audit log is still written (578 KiB during the check)[0m
+[31m  [FAIL] load window 1: 200 sent, 169 ok, 0 errors or timeouts, p50 0.328s p95 2.860s p99 3.015s max 3.084s, 80 over 1 s, 33 still waiting → sent requests did not finish in the window p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 200 sent, 197 ok, 0 errors or timeouts, p50 2.641s p95 3.003s p99 3.187s max 3.249s, 117 over 1 s, 36 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 200 sent, 202 ok, 0 errors or timeouts, p50 2.645s p95 2.928s p99 3.138s max 3.301s, 122 over 1 s, 34 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 200 sent, 200 ok, 0 errors or timeouts, p50 2.620s p95 2.941s p99 3.079s max 3.122s, 120 over 1 s, 34 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m

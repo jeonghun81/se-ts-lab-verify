@@ -1,0 +1,13 @@
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[31m  [FAIL] order API memory limits: memory.high=max memory.max=max (working set needs about 360MiB) → no memory limit (memory.max=max): the safety net is gone[0m
+[31m  [FAIL] order API still takes 215.1 major page faults per second (pages read back from swap)[0m
+[32m  [PASS] memory.events high did not grow during the check[0m
+[31m  [FAIL] load window 1: 120 sent, 0 ok, 124 errors or timeouts, p50 22.054s p95 31.199s p99 39.500s max 39.595s, 124 over 1 s, 296 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 139 sent, 3 ok, 132 errors or timeouts, p50 22.056s p95 39.476s p99 39.666s max 39.729s, 135 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 131 sent, 35 ok, 96 errors or timeouts, p50 21.069s p95 31.197s p99 31.250s max 31.251s, 131 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 156 sent, 62 ok, 94 errors or timeouts, p50 21.040s p95 31.190s p99 39.596s max 39.627s, 156 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m

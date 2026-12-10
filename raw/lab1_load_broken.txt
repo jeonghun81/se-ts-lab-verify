@@ -1,0 +1,17 @@
+epoch=1796879436 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=1 timeout=0 skipped=0 inflight=0 p50_s=0.010 p95_s=0.010 p99_s=0.016 max_s=0.027 slow1s=0
+epoch=1796879446 window_s=10.0 target_rps=20 offered=201 sent=201 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.014 max_s=0.014 slow1s=0
+epoch=1796879456 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.014 max_s=0.022 slow1s=0
+epoch=1796879466 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=2 p50_s=0.029 p95_s=0.715 p99_s=0.785 max_s=0.892 slow1s=0
+epoch=1796879476 window_s=10.0 target_rps=20 offered=200 sent=200 ok=201 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.066 p99_s=0.166 max_s=0.170 slow1s=0
+epoch=1796879486 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.018 max_s=0.018 slow1s=0
+epoch=1796879496 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.011 max_s=0.018 slow1s=0
+epoch=1796879506 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.014 max_s=0.016 slow1s=0
+epoch=1796879516 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.015 max_s=0.018 slow1s=0
+epoch=1796879526 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.012 max_s=0.018 slow1s=0
+epoch=1796879536 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.013 max_s=0.018 slow1s=0
+epoch=1796879546 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.018 max_s=0.018 slow1s=0
+epoch=1796879556 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.010 max_s=0.010 slow1s=0
+epoch=1796879566 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.023 p95_s=0.626 p99_s=0.718 max_s=0.866 slow1s=0
+epoch=1796879576 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.068 p99_s=0.168 max_s=0.218 slow1s=0
+epoch=1796879586 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.010 max_s=0.010 slow1s=0
+epoch=1796879596 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.010 p99_s=0.018 max_s=0.018 slow1s=0

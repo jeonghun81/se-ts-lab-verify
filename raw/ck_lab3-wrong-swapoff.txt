@@ -1,0 +1,13 @@
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[31m  [FAIL] The lab swap file was turned off. Without swap, a too-low memory.high throttles the app instead; the cause stays (turn it back on: sudo bash /home/lab/lab.sh start 3)[0m
+[31m  [FAIL] order API memory limits: memory.high=256MiB memory.max=768MiB (working set needs about 360MiB) → memory.high is below the measured working set[0m
+[32m  [PASS] order API major page faults: 0.0/s (under 20/s)[0m
+[31m  [FAIL] memory.events high grew by 616 during the check (the service is still pushed down to memory.high)[0m
+[31m  [FAIL] load window 1: 129 sent, 0 ok, 129 errors or timeouts, p50 20.018s p95 20.020s p99 20.021s max 20.021s, 129 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 152 sent, 0 ok, 152 errors or timeouts, p50 20.018s p95 24.157s p99 30.213s max 31.208s, 152 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 120 sent, 0 ok, 120 errors or timeouts, p50 20.019s p95 30.186s p99 31.239s max 31.240s, 120 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 159 sent, 0 ok, 159 errors or timeouts, p50 20.020s p95 24.148s p99 31.227s max 31.248s, 159 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m

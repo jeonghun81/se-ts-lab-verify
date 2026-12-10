@@ -1,0 +1,14 @@
+[lab] installing packages (Rocky Linux 10.3 (Red Quartz))
+Importing GPG key 0x6FEDFC85:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: FC22 6859 C086 0BF0 DDB9 5B08 5B10 6C73 6FED FC85
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+Importing GPG key 0x2EBBA43F:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: E336 84D4 2EBB A43F CB7D 2CC3 C0F4 72FC 3280 EB2F 3A6F 3850 C232 12DB ECF4 49E0
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+[lab] writing the product catalog to the data volume (24 x 6MB)
+[32m[lab] setup done (SE-TS-003 lab en-0.1).[0m
+[lab] 14 packages were installed or changed by this setup (list: /var/lib/se-ts-lab-003/pkgs.changed)
+[lab] cleanup does not remove packages. To get the VM fully back, restore the snapshot.
+setup rc=0

@@ -1,0 +1,143 @@
+## 2026-12-10T05:23:04+00:00 lab3 broken
+$ uptime
+ 05:23:04 up 13 min,  1 user,  load average: 1.25, 2.34, 1.53
+$ ps -eLo pid,tid,stat,wchan:32,comm | awk '$3 ~ /D/'
+    PID     TID STAT WCHAN                            COMMAND
+  35762   38552 Dsl  rq_qos_wait                      python3
+    PID     TID STAT WCHAN                            COMMAND
+  35762   38600 Dsl  rq_qos_wait                      python3
+  35762   38602 Dsl  rq_qos_wait                      python3
+    PID     TID STAT WCHAN                            COMMAND
+  35762   35762 Dsl  rq_qos_wait                      python3
+  35762   38620 Dsl  rq_qos_wait                      python3
+    PID     TID STAT WCHAN                            COMMAND
+  35762   38644 Dsl  xlog_wait_on_iclog               python3
+  35762   38646 Dsl  folio_wait_bit_common            python3
+    PID     TID STAT WCHAN                            COMMAND
+  35762   38654 Dsl  folio_wait_bit_common            python3
+$ vmstat 1 5
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 2  1 172660 1040396   7368 1113232   95  213  2072  2919 1773    4  2  2 62 33  0  0
+ 0  2 172748 1034452   7368 1117796  444  544   448   555 2961 4438  1  4 67 29  0  0
+ 0  2 172860 1033192   7368 1117836  340  652   344   663 2560 4067  1  3 61 35  0  0
+ 0  1 172900 1032480   7368 1117836  612  356   616   378 2871 4476  1  3 64 32  0  0
+ 0  1 173032 1032228   7368 1117844  268  740   276   761 2624 3975  1  3 71 26  0  0
+$ iostat -xz 3 2
+Linux 6.12.0-264.16.1.el10_3.x86_64 (lab-rocky) 	12/10/2026 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.07    0.02    2.06   33.37    0.13   62.34
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda             35.95   1587.18     0.33   0.92   14.20    44.15   42.93   2699.96    50.31  53.96   21.93    62.89    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.45  61.08
+vda             10.88    485.12     0.02   0.17    0.69    44.57    6.29    301.82     2.71  30.09    3.33    48.02    0.00      0.00     0.00   0.00    0.00     0.00    0.95    2.03    0.03   0.82
+vdb              0.09      0.34     0.00   0.00    0.27     3.75    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           0.59    0.00    3.52   31.99    0.00   63.90
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda            115.33    469.33     2.00   1.70    4.75     4.07  127.67    533.33     7.33   5.43    7.68     4.18    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.53  98.60
+
+
+$ pidstat -d 5 1
+Linux 6.12.0-264.16.1.el10_3.x86_64 (lab-rocky) 	12/10/2026 	_x86_64_	(4 CPU)
+
+05:23:04 AM   UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+05:23:09 AM     0      7001      0.00      2.40      0.00       0  bash
+05:23:09 AM     0     33932      0.00      0.00      0.00     615  kworker/2:0-events
+05:23:09 AM   993     35762    427.15     15.17      0.00      90  python3
+05:23:09 AM 63425     35763      0.00      0.80      0.00       0  python3
+
+Average:      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+Average:        0      7001      0.00      2.40      0.00       0  bash
+Average:        0     33932      0.00      0.00      0.00     615  kworker/2:0-events
+Average:      993     35762    427.15     15.17      0.00      90  python3
+Average:    63425     35763      0.00      0.80      0.00       0  python3
+$ pidstat -r -p 35762 5 1
+Linux 6.12.0-264.16.1.el10_3.x86_64 (lab-rocky) 	12/10/2026 	_x86_64_	(4 CPU)
+
+05:23:04 AM   UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+05:23:09 AM   993     35762     25.40    103.40 7085440  246996   6.60  python3
+Average:      993     35762     25.40    103.40 7085440  246996   6.60  python3
+$ findmnt -T /srv/se-ts-lab-003/orders
+TARGET             SOURCE   FSTYPE OPTIONS
+/srv/se-ts-lab-003 /dev/sda xfs    rw,noatime,seclabel,attr2,inode64,logbufs=8,logbsize=32k,noquota
+$ lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
+NAME    SIZE TYPE MOUNTPOINTS
+sda       1G disk /srv/se-ts-lab-003
+sr0    1024M rom  
+vda      20G disk 
+├─vda1    2M part 
+├─vda2  200M part /boot/efi
+├─vda3 1000M part /boot
+└─vda4 18.8G part /
+vdb     366K disk 
+$ cat /sys/block/sda/queue/scheduler
+none [mq-deadline] kyber bfq 
+$ cat /proc/pressure/io
+cat: /proc/pressure/io: No such file or directory
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/io.stat
+cat: /sys/fs/cgroup/system.slice/se-ts-003-api.service/io.stat: No such file or directory
+$ cat /sys/fs/cgroup/io.stat
+8:0 rbytes=1293321728 wbytes=2199722496 rios=29097 wios=34891 dbytes=0 dios=0
+11:0 
+252:16 rbytes=280576 wbytes=0 rios=73 wios=0 dbytes=0 dios=0
+252:0 rbytes=394619904 wbytes=245550080 rios=8647 wios=4997 dbytes=0 dios=0
+$ systemctl list-timers se-ts-003-backup.timer
+NEXT LEFT LAST PASSED UNIT ACTIVATES
+
+0 timers listed.
+Pass --all to see loaded but inactive timers, too.
+$ tail -4 backup.log
+$ tail -4 load.log
+epoch=1796880154 window_s=10.0 target_rps=20 offered=200 sent=140 ok=39 error=0 timeout=101 skipped=60 inflight=300 p50_s=20.017 p95_s=20.021 p99_s=20.021 max_s=20.021 slow1s=140
+epoch=1796880164 window_s=10.0 target_rps=20 offered=200 sent=156 ok=0 error=0 timeout=156 skipped=44 inflight=300 p50_s=20.018 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=156
+epoch=1796880174 window_s=10.0 target_rps=20 offered=200 sent=119 ok=0 error=0 timeout=119 skipped=81 inflight=300 p50_s=20.020 p95_s=24.120 p99_s=25.133 max_s=25.140 slow1s=119
+epoch=1796880184 window_s=10.0 target_rps=20 offered=200 sent=148 ok=0 error=0 timeout=153 skipped=52 inflight=295 p50_s=21.067 p95_s=27.182 p99_s=27.207 max_s=27.222 slow1s=153
+$ slowest lines in access.log
+05:23:03 POST /api/v1/orders 201 79.6689
+05:23:04 POST /api/v1/orders 201 79.2212
+05:23:00 POST /api/v1/orders 201 75.7042
+05:22:58 POST /api/v1/orders 201 73.9875
+05:23:05 POST /api/v1/orders 201 73.7717
+$ grep "^# start" access.log
+# start pid=35762 data_dir=/srv/se-ts-lab-003/orders audit_mode=batch index_mb=300
+$ journalctl -k | grep -i -E 'i/o error|timing out|abort|reset'
+(end of kernel log matches)
+$ bash lab.sh volume
+== Data volume console (simulated, like a cloud provider's volume page) ==
+  Volume    : se-ts-lab-003-data  (device /dev/sda, mounted on /srv/se-ts-lab-003)
+  Tier      : standard
+  Tiers     : economy  60 ms per request | standard 4 ms | premium 2 ms (one request at a time)
+  Change history:
+    2026-12-10 05:10 volume created, tier standard
+    2026-12-10 05:14 tier standard -> premium (changed with lab.sh volume)
+    2026-12-10 05:14 tier premium -> standard (changed with lab.sh volume)
+    2026-12-10 05:15 tier standard -> economy (cost review: volumes with low average usage moved to economy)
+    2026-12-10 05:19 tier economy -> standard (changed with lab.sh volume)
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3653        1775        1008           4        1098        1877
+Swap:            511         169         342
+$ swapon --show
+NAME                        TYPE SIZE   USED PRIO
+/srv/se-ts-lab-003/swapfile file 512M 169.2M   -2
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.max memory.high memory.current
+805306368
+268435456
+268115968
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.events
+low 0
+high 297
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+$ cat /sys/fs/cgroup/system.slice/se-ts-003-api.service/memory.swap.current
+177385472
+$ grep -E '^(Dirty|Writeback):' /proc/meminfo
+Dirty:                32 kB
+Writeback:             8 kB
