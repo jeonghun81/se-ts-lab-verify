@@ -1,0 +1,29 @@
+b1 nr_periods 771
+b1 nr_throttled 439
+b1 throttled_usec 31913812
+b2 nr_periods 0
+b2 nr_throttled 0
+b2 throttled_usec 0
+b3 nr_periods 0
+b3 nr_throttled 0
+b3 throttled_usec 0
+$ systemctl status se-ts-005-pricing@b1 | head -12
+● se-ts-005-pricing@b1.service - SE-TS-005 lab pricing node b1 (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-005-pricing@.service; static)
+    Drop-In: /etc/systemd/system/se-ts-005-pricing@b1.service.d
+             └─50-cpu-limit.conf
+     Active: active (running) since Thu 2026-12-10 09:31:30 UTC; 1min 17s ago
+ Invocation: 01f71694a1ec4fcda39456c7f6e6562a
+   Main PID: 24438 (python3)
+      Tasks: 3 (limit: 22873)
+     Memory: 11.5M (peak: 13.4M)
+        CPU: 6.611s
+     CGroup: /system.slice/system-se\x2dts\x2d005\x2dpricing.slice/se-ts-005-pricing@b1.service
+             └─24438 /usr/bin/python3 /opt/se-ts-lab-005/pricing_lab.py --listen 10.250.5.11 --port 9105 --node b1 --work-ms 20
+$ ls /etc/systemd/system/se-ts-005-pricing@b1.service.d
+total 4
+-rw-r--r--. 1 root root 101 Dec 10 09:31 50-cpu-limit.conf
+# SE-TS-005 lab
+# OPS-3180 (2026-12-09): cap the nightly batch job at 12% CPU
+[Service]
+CPUQuota=12%

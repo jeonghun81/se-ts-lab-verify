@@ -1,0 +1,393 @@
+===== baseline (normal state, 60 s)
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== lab 1
+
+[33m== Lab 1 started ==[0m
+Report: about one in three order requests hangs for 3 seconds and then fails with 502. Calls to other internal services are fine. Yesterday the pricing team patched node pricing-b3 (ticket OPS-3171) and says it is back.
+Orders API: http://127.0.0.1:8085   Pricing nodes: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105 
+Upstream log (one line per pricing call): /var/log/se-ts-005-api/upstream.log
+Load results: /var/log/se-ts-005-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 1
+### 2026-12-10T09:24:49+00:00 lab1-broken
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] rule blocks pricing traffic: [ip daddr 10.250.5.13 tcp dport 9105 tcp flags syn drop comment "OPS-3171 maintenance: drain pricing-b3 before patching"][0m
+[31m  [FAIL] 10.250.5.13: only 0 of 115 calls ok during the check[0m
+[32m  [PASS] 10.250.5.12: 115/115 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 115/115 calls ok, slowest 0.041s[0m
+[31m  [FAIL] load window 1: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.004s, slowest 3.004s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
+[31m  [FAIL] load window 2: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.004s, slowest 3.004s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
+[31m  [FAIL] load window 3: 100 sent, 66 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 3.005s, slowest 3.005s -> calls to pricing failed (502) p99 over 0.5 s requests over 1.0 s[0m
+RESULT lab1-broken expect=1 rc=1 OK
+### 2026-12-10T09:25:26+00:00 lab1-wrong-pool
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[31m  [FAIL] pricing pool: 10.250.5.13:9105 is missing. All three nodes are needed at peak load; taking a node out only hides the problem[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] rule blocks pricing traffic: [ip daddr 10.250.5.13 tcp dport 9105 tcp flags syn drop comment "OPS-3171 maintenance: drain pricing-b3 before patching"][0m
+[31m  [FAIL] 10.250.5.13: only 0 of 2 calls ok during the check[0m
+[32m  [PASS] 10.250.5.12: 184/184 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 184/184 calls ok, slowest 0.042s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab1-wrong-pool expect=1 rc=1 OK
+### 2026-12-10T09:26:05+00:00 lab1-wrong-timeout
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[31m  [FAIL] The orders API timeouts were changed (expected connect 3 s / read 5 s, file now 0.3/5). Changing timeouts moves the symptom, it does not fix the cause[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] rule blocks pricing traffic: [ip daddr 10.250.5.13 tcp dport 9105 tcp flags syn drop comment "OPS-3171 maintenance: drain pricing-b3 before patching"][0m
+[31m  [FAIL] 10.250.5.13: only 0 of 130 calls ok during the check[0m
+[32m  [PASS] 10.250.5.12: 130/130 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 131/131 calls ok, slowest 0.041s[0m
+[31m  [FAIL] load window 1: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.302s, slowest 0.302s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 2: 100 sent, 67 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.302s, slowest 0.302s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 3: 100 sent, 66 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.301s, slowest 0.301s -> calls to pricing failed (502)[0m
+RESULT lab1-wrong-timeout expect=1 rc=1 OK
+### 2026-12-10T09:26:47+00:00 lab1-wrong-table
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[31m  [FAIL] The lab's normal pricing rule 'no SSH on the service addresses' is gone (table inet se_ts_lab_005). Remove only the rule that causes the problem[0m
+RESULT lab1-wrong-table expect=1 rc=1 OK
+deleting rule handle 3
+### 2026-12-10T09:26:50+00:00 lab1-fixed
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] no rule blocks pricing traffic[0m
+[32m  [PASS] 10.250.5.13: 109/109 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 109/109 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 108/108 calls ok, slowest 0.041s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== lab 2
+
+[33m== Lab 2 started ==[0m
+Report: some order requests fail at once with 502; the others are fast. The pricing team says all three nodes are up and their health checks on each node are green.
+Orders API: http://127.0.0.1:8085   Pricing nodes: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105 
+Upstream log (one line per pricing call): /var/log/se-ts-005-api/upstream.log
+Load results: /var/log/se-ts-005-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 2
+### 2026-12-10T09:28:09+00:00 lab2-broken
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[31m  [FAIL] pricing-b2: listens on 127.0.0.1 only: other hosts (and the orders API, which calls 10.250.5.12) cannot connect[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 128/128 calls ok, slowest 0.042s[0m
+[31m  [FAIL] 10.250.5.12: only 0 of 128 calls ok during the check[0m
+[32m  [PASS] 10.250.5.11: 128/128 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 2: 100 sent, 67 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 3: 100 sent, 66 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+RESULT lab2-broken expect=1 rc=1 OK
+### 2026-12-10T09:28:50+00:00 lab2-wrong-pool
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[31m  [FAIL] pricing pool: 10.250.5.12:9105 is missing. All three nodes are needed at peak load; taking a node out only hides the problem[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[31m  [FAIL] pricing-b2: listens on 127.0.0.1 only: other hosts (and the orders API, which calls 10.250.5.12) cannot connect[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 184/184 calls ok, slowest 0.042s[0m
+[31m  [FAIL] no call went to 10.250.5.12:9105 during the check (/var/log/se-ts-005-api/upstream.log)[0m
+[32m  [PASS] 10.250.5.11: 183/183 calls ok, slowest 0.043s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.046s, slowest 0.046s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab2-wrong-pool expect=1 rc=1 OK
+### 2026-12-10T09:29:29+00:00 lab2-wrong-restart
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[31m  [FAIL] pricing-b2: listens on 127.0.0.1 only: other hosts (and the orders API, which calls 10.250.5.12) cannot connect[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 130/130 calls ok, slowest 0.041s[0m
+[31m  [FAIL] 10.250.5.12: only 0 of 130 calls ok during the check[0m
+[32m  [PASS] 10.250.5.11: 130/130 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 67 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 2: 100 sent, 66 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 3: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+RESULT lab2-wrong-restart expect=1 rc=1 OK
+### 2026-12-10T09:30:08+00:00 lab2-wrong-no-restart
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[31m  [FAIL] pricing-b2 is not listening on 10.250.5.12:9105 (did you restart it after the change?)[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 128/128 calls ok, slowest 0.042s[0m
+[31m  [FAIL] 10.250.5.12: only 0 of 128 calls ok during the check[0m
+[32m  [PASS] 10.250.5.11: 128/128 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 66 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 2: 100 sent, 67 ok, 33 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+[31m  [FAIL] load window 3: 100 sent, 67 ok, 34 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s -> calls to pricing failed (502)[0m
+RESULT lab2-wrong-no-restart expect=1 rc=1 OK
+### 2026-12-10T09:30:49+00:00 lab2-fixed
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1 listens on 10.250.5.11 and is reachable on 10.250.5.11:9105[0m
+[32m  [PASS] pricing-b2 listens on 10.250.5.12 and is reachable on 10.250.5.12:9105[0m
+[32m  [PASS] pricing-b3 listens on 10.250.5.13 and is reachable on 10.250.5.13:9105[0m
+[32m  [PASS] 10.250.5.13: 129/129 calls ok, slowest 0.041s[0m
+[32m  [PASS] 10.250.5.12: 129/129 calls ok, slowest 0.041s[0m
+[32m  [PASS] 10.250.5.11: 130/130 calls ok, slowest 0.041s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 2 solved. Your fix is right.[0m
+  (12 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab2-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== lab 3
+
+[33m== Lab 3 started ==[0m
+Report: some order requests take several times longer than usual (up to about half a second instead of about 20 ms); the others are fast. Nothing was deployed today. Last night the platform team changed CPU limits for a batch job (ticket OPS-3180).
+Orders API: http://127.0.0.1:8085   Pricing nodes: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105 
+Upstream log (one line per pricing call): /var/log/se-ts-005-api/upstream.log
+Load results: /var/log/se-ts-005-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 3
+### 2026-12-10T09:32:47+00:00 lab3-broken
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] pricing-b1: CPU quota is still set (CPUQuotaPerSecUSec=120ms)[0m
+[32m  [PASS] pricing-b2: no CPU quota[0m
+[32m  [PASS] pricing-b3: no CPU quota[0m
+[31m  [FAIL] The OPS-3180 drop-in is still there: /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf[0m
+[32m  [PASS] 10.250.5.13: 115/115 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 115/115 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 116/116 calls ok, slowest 0.589s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.284s, slowest 0.284s[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-broken expect=1 rc=1 OK
+### 2026-12-10T09:33:26+00:00 lab3-wrong-restart-api
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] pricing-b1: CPU quota is still set (CPUQuotaPerSecUSec=120ms)[0m
+[32m  [PASS] pricing-b2: no CPU quota[0m
+[32m  [PASS] pricing-b3: no CPU quota[0m
+[31m  [FAIL] The OPS-3180 drop-in is still there: /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf[0m
+[32m  [PASS] 10.250.5.13: 117/117 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 116/116 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 116/116 calls ok, slowest 0.283s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.284s, slowest 0.284s[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-wrong-restart-api expect=1 rc=1 OK
+### 2026-12-10T09:34:05+00:00 lab3-wrong-workms
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[31m  [FAIL] pricing-b1 WORK_MS was changed (expected 20). That is the app's real work, not a setting to tune away[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] pricing-b1: CPU quota is still set (CPUQuotaPerSecUSec=120ms)[0m
+[32m  [PASS] pricing-b2: no CPU quota[0m
+[32m  [PASS] pricing-b3: no CPU quota[0m
+[31m  [FAIL] The OPS-3180 drop-in is still there: /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf[0m
+[32m  [PASS] 10.250.5.13: 120/120 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 121/121 calls ok, slowest 0.041s[0m
+[32m  [PASS] 10.250.5.11: 121/121 calls ok, slowest 0.005s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-wrong-workms expect=1 rc=1 OK
+### 2026-12-10T09:34:45+00:00 lab3-wrong-pool
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[31m  [FAIL] pricing pool: 10.250.5.11:9105 is missing. All three nodes are needed at peak load; taking a node out only hides the problem[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] pricing-b1: CPU quota is still set (CPUQuotaPerSecUSec=120ms)[0m
+[32m  [PASS] pricing-b2: no CPU quota[0m
+[32m  [PASS] pricing-b3: no CPU quota[0m
+[31m  [FAIL] The OPS-3180 drop-in is still there: /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf[0m
+[32m  [PASS] 10.250.5.13: 183/183 calls ok, slowest 0.043s[0m
+[32m  [PASS] 10.250.5.12: 183/183 calls ok, slowest 0.042s[0m
+[31m  [FAIL] no call went to 10.250.5.11:9105 during the check (/var/log/se-ts-005-api/upstream.log)[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[31mResult: not solved yet (4 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-wrong-pool expect=1 rc=1 OK
+### 2026-12-10T09:35:24+00:00 lab3-fixed
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] pricing-b1: no CPU quota[0m
+[32m  [PASS] pricing-b2: no CPU quota[0m
+[32m  [PASS] pricing-b3: no CPU quota[0m
+[32m  [PASS] 10.250.5.13: 121/121 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 121/121 calls ok, slowest 0.041s[0m
+[32m  [PASS] 10.250.5.11: 120/120 calls ok, slowest 0.041s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (12 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab3-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== lab 4
+
+[33m== Lab 4 started ==[0m
+Report: price lists (/api/v1/catalog) often take about a second; single quotes are mostly fine and nothing fails. A network bandwidth test ran on this host last week (ticket OPS-3188).
+Orders API: http://127.0.0.1:8085   Pricing nodes: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105 
+Upstream log (one line per pricing call): /var/log/se-ts-005-api/upstream.log
+Load results: /var/log/se-ts-005-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 4
+### 2026-12-10T09:36:54+00:00 lab4-broken
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] traffic shaping is still on lo: [qdisc htb 1: root refcnt 2 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000][0m
+[32m  [PASS] 10.250.5.13: 114/114 calls ok, slowest 1.724s[0m
+[32m  [PASS] 10.250.5.12: 109/109 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 109/109 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.924s, slowest 1.167s -> p99 over 0.5 s requests over 1.0 s[0m
+[31m  [FAIL] load window 2: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.923s, slowest 0.924s -> p99 over 0.5 s[0m
+[31m  [FAIL] load window 3: 100 sent, 98 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.924s, slowest 0.924s -> p99 over 0.5 s[0m
+RESULT lab4-broken expect=1 rc=1 OK
+### 2026-12-10T09:37:31+00:00 lab4-wrong-restart-b3
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] traffic shaping is still on lo: [qdisc htb 1: root refcnt 2 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000][0m
+[32m  [PASS] 10.250.5.13: 120/120 calls ok, slowest 0.923s[0m
+[32m  [PASS] 10.250.5.12: 117/117 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 116/116 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.923s, slowest 0.924s -> p99 over 0.5 s[0m
+[31m  [FAIL] load window 2: 100 sent, 98 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.923s, slowest 0.923s -> p99 over 0.5 s[0m
+[31m  [FAIL] load window 3: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.923s, slowest 0.923s -> p99 over 0.5 s[0m
+RESULT lab4-wrong-restart-b3 expect=1 rc=1 OK
+### 2026-12-10T09:38:09+00:00 lab4-wrong-pool
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[31m  [FAIL] pricing pool: 10.250.5.13:9105 is missing. All three nodes are needed at peak load; taking a node out only hides the problem[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] traffic shaping is still on lo: [qdisc htb 1: root refcnt 2 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000][0m
+[31m  [FAIL] no call went to 10.250.5.13:9105 during the check (/var/log/se-ts-005-api/upstream.log)[0m
+[32m  [PASS] 10.250.5.12: 182/182 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 182/182 calls ok, slowest 0.042s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab4-wrong-pool expect=1 rc=1 OK
+### 2026-12-10T09:38:48+00:00 lab4-fixed
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[32m  [PASS] no traffic shaping on lo[0m
+[32m  [PASS] 10.250.5.13: 129/129 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.12: 129/129 calls ok, slowest 0.041s[0m
+[32m  [PASS] 10.250.5.11: 129/129 calls ok, slowest 0.042s[0m
+[32m  [PASS] all 3 load windows were clean (no 502/504, p99 0.5 s or less, none over 1.0 s): last 100 sent, 100 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.043s, slowest 0.043s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== start 3 with an untagged drop-in placed after setup
+[31m  drop-in without the lab tag, or a link: /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf[0m
+[31m[lab] Files not created by the lab are in lab paths, so nothing was changed. Check the files above.[0m
+RESULT own-start3-unmarked expect=2 rc=2 OK
+===== no check when the lab number differs
+[31m[lab] The lab in progress is '1'. To check lab 2, first run: sudo bash /home/lab/lab.sh start 2[0m
+RESULT wrong-number expect=2 rc=2 OK
+[32m[lab] back to the normal state (all lab services stopped, normal settings and rules).[0m
+===== reset takes every lab change back
+RESULT reset-lab1-rule expect=0 rc=0 OK
+RESULT reset-lab2-listen expect=0 rc=0 OK
+RESULT reset-lab3-dropin expect=0 rc=0 OK
+RESULT reset-lab4-tc expect=0 rc=0 OK
+DRIVE-DONE
+drive rc=0

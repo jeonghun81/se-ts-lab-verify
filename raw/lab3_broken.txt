@@ -1,0 +1,157 @@
+## 2026-12-10T09:32:40+00:00 lab3 broken
+$ tail -3 load.log
+epoch=1796895130 window_s=10.0 target_rps=10 offered=100 sent=100 ok=99 bad_gateway=0 gateway_timeout=0 error=0 timeout=0 skipped=0 inflight=2 p99_s=0.284 max_s=0.284
+epoch=1796895140 window_s=10.0 target_rps=10 offered=100 sent=100 ok=101 bad_gateway=0 gateway_timeout=0 error=0 timeout=0 skipped=0 inflight=1 p99_s=0.284 max_s=0.284
+epoch=1796895150 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 bad_gateway=0 gateway_timeout=0 error=0 timeout=0 skipped=0 inflight=1 p99_s=0.285 max_s=0.285
+$ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '...' http://127.0.0.1:8085/api/v1/quote; done
+dns=0.000019 connect=0.000151 ttfb=0.022075 total=0.022123 code=200 size=48
+dns=0.000021 connect=0.000117 ttfb=0.471893 total=0.471960 code=200 size=48
+dns=0.000017 connect=0.000122 ttfb=0.021775 total=0.021824 code=200 size=48
+dns=0.000017 connect=0.000105 ttfb=0.021817 total=0.021875 code=200 size=48
+dns=0.000014 connect=0.000114 ttfb=0.021951 total=0.022002 code=200 size=48
+dns=0.000016 connect=0.000122 ttfb=0.312385 total=0.312434 code=200 size=48
+$ tail -6 upstream.log
+2026-12-10T09:32:41 node=10.250.5.13:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.021 total_s=0.021 bytes=48 error=-
+2026-12-10T09:32:41 node=10.250.5.12:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.021 total_s=0.021 bytes=48 error=-
+2026-12-10T09:32:41 node=10.250.5.13:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.021 total_s=0.021 bytes=48 error=-
+2026-12-10T09:32:41 node=10.250.5.12:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.021 total_s=0.021 bytes=48 error=-
+2026-12-10T09:32:41 node=10.250.5.13:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.021 total_s=0.021 bytes=48 error=-
+2026-12-10T09:32:41 node=10.250.5.11:9105 path=/price status=200 connect_s=0.000 ttfb_s=0.311 total_s=0.312 bytes=48 error=-
+$ per node, last 30 s of upstream.log
+10.250.5.11:9105 calls=102 ok=102 avg_ttfb_s=0.138 max_ttfb_s=0.373 max_total_s=0.471
+10.250.5.12:9105 calls=103 ok=103 avg_ttfb_s=0.025 max_ttfb_s=0.041 max_total_s=0.041
+10.250.5.13:9105 calls=104 ok=104 avg_ttfb_s=0.025 max_ttfb_s=0.042 max_total_s=0.042
+$ per node and path, last 30 s
+10.250.5.11:9105 /catalog calls=20 avg_total_s=0.287 max_total_s=0.379
+10.250.5.11:9105 /price calls=82 avg_total_s=0.104 max_total_s=0.471
+10.250.5.12:9105 /catalog calls=21 avg_total_s=0.041 max_total_s=0.041
+10.250.5.12:9105 /price calls=82 avg_total_s=0.021 max_total_s=0.021
+10.250.5.13:9105 /catalog calls=20 avg_total_s=0.041 max_total_s=0.042
+10.250.5.13:9105 /price calls=84 avg_total_s=0.021 max_total_s=0.022
+$ curl -w ... http://10.250.5.11:9105/health  ->  dns=0.000017 connect=0.000126 ttfb=0.173967 total=0.174033 code=200 size=3
+ rc=0
+$ curl -w ... http://10.250.5.11:9105/price  ->  dns=0.000020 connect=0.000143 ttfb=0.193838 total=0.199016 code=200 size=48
+ rc=0
+$ curl -w ... http://10.250.5.11:9105/catalog  ->  dns=0.000017 connect=0.000119 ttfb=0.893175 total=0.893334 code=200 size=223010
+ rc=0
+$ curl -w ... http://10.250.5.12:9105/health  ->  dns=0.000021 connect=0.000137 ttfb=0.000647 total=0.000712 code=200 size=3
+ rc=0
+$ curl -w ... http://10.250.5.12:9105/price  ->  dns=0.000013 connect=0.000101 ttfb=0.020979 total=0.021049 code=200 size=48
+ rc=0
+$ curl -w ... http://10.250.5.12:9105/catalog  ->  dns=0.000015 connect=0.000131 ttfb=0.041137 total=0.041348 code=200 size=223010
+ rc=0
+$ curl -w ... http://10.250.5.13:9105/health  ->  dns=0.000015 connect=0.000126 ttfb=0.000694 total=0.000775 code=200 size=3
+ rc=0
+$ curl -w ... http://10.250.5.13:9105/price  ->  dns=0.000016 connect=0.000103 ttfb=0.020888 total=0.020941 code=200 size=48
+ rc=0
+$ curl -w ... http://10.250.5.13:9105/catalog  ->  dns=0.000023 connect=0.000122 ttfb=0.041179 total=0.041363 code=200 size=223010
+ rc=0
+$ catalog x3 10.250.5.11 -> dns=0.000018 connect=0.000104 ttfb=0.924898 total=0.930745 code=200 size=223010
+$ catalog x3 10.250.5.11 -> dns=0.000014 connect=0.000110 ttfb=0.795233 total=0.892880 code=200 size=223010
+$ catalog x3 10.250.5.11 -> dns=0.000020 connect=0.000125 ttfb=1.388925 total=1.484528 code=200 size=223010
+$ catalog x3 10.250.5.12 -> dns=0.000051 connect=0.000176 ttfb=0.051695 total=0.056984 code=200 size=223010
+$ catalog x3 10.250.5.12 -> dns=0.000021 connect=0.000131 ttfb=0.041078 total=0.041202 code=200 size=223010
+$ catalog x3 10.250.5.12 -> dns=0.000020 connect=0.000190 ttfb=0.041608 total=0.041699 code=200 size=223010
+$ catalog x3 10.250.5.13 -> dns=0.000015 connect=0.000176 ttfb=0.041267 total=0.041426 code=200 size=223010
+$ catalog x3 10.250.5.13 -> dns=0.000025 connect=0.000143 ttfb=0.041168 total=0.041325 code=200 size=223010
+$ catalog x3 10.250.5.13 -> dns=0.000020 connect=0.000138 ttfb=0.041207 total=0.041351 code=200 size=223010
+$ ss -tan state syn-sent
+Recv-Q Send-Q Local Address:Port Peer Address:Port
+$ ss -ltn sport = :9105
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      128      10.250.5.12:9105      0.0.0.0:*
+LISTEN 0      128      10.250.5.13:9105      0.0.0.0:*
+LISTEN 0      128      10.250.5.11:9105      0.0.0.0:*
+$ ss -tn dst 10.250.5.0/24 | head
+State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB      0      0        10.250.5.11:9105   10.250.5.11:35878
+ESTAB      0      0        10.250.5.11:35878  10.250.5.11:9105
+FIN-WAIT-1 0      1        10.250.5.11:35862  10.250.5.11:9105
+CLOSE-WAIT 1      0        10.250.5.11:9105   10.250.5.11:35862
+$ nft -a list table inet se_ts_lab_005
+table inet se_ts_lab_005 { # handle 10
+	comment "SE-TS-005 lab: pricing network rules"
+	chain input { # handle 1
+		type filter hook input priority filter - 10; policy accept;
+		ip daddr 10.250.5.0/24 tcp dport 22 drop comment "pricing nodes: no SSH on the service addresses" # handle 2
+	}
+}
+$ tc -s qdisc show dev lo
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+$ tc class show dev lo
+$ tc filter show dev lo
+$ ip -4 addr show dev lo
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.13/32 scope global lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.12/32 scope global lo
+       valid_lft forever preferred_lft forever
+    inet 10.250.5.11/32 scope global lo
+       valid_lft forever preferred_lft forever
+$ systemctl show se-ts-005-pricing@b1 -p CPUQuotaPerSecUSec -p CPUUsageNSec -p MainPID
+MainPID=24438
+CPUUsageNSec=6550552000
+CPUQuotaPerSecUSec=120ms
+$ systemctl show se-ts-005-pricing@b2 -p CPUQuotaPerSecUSec -p CPUUsageNSec -p MainPID
+MainPID=24440
+CPUUsageNSec=6576990000
+CPUQuotaPerSecUSec=infinity
+$ systemctl show se-ts-005-pricing@b3 -p CPUQuotaPerSecUSec -p CPUUsageNSec -p MainPID
+MainPID=24442
+CPUUsageNSec=6508555000
+CPUQuotaPerSecUSec=infinity
+$ systemctl cat se-ts-005-pricing@b1
+
+# /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf
+# SE-TS-005 lab
+# OPS-3180 (2026-12-09): cap the nightly batch job at 12% CPU
+[Service]
+CPUQuota=12%
+$ cat /etc/se-ts-lab-005/pricing-b2.env
+# pricing node b2 (after a change: systemctl restart se-ts-005-pricing@b2)
+# LISTEN_ADDR: address this node listens on; the orders API calls 10.250.5.12:9105 (see /etc/se-ts-lab-005/pricing_pool)
+# WORK_MS    : CPU time per price lookup in ms (the app's real work; do not change)
+LISTEN_ADDR=10.250.5.12
+WORK_MS=20
+$ cat /etc/se-ts-lab-005/pricing_pool
+# pricing nodes the orders API calls in turn (read again when this file changes)
+# all three are needed at peak load (capacity plan, ticket OPS-3002)
+10.250.5.11:9105
+10.250.5.12:9105
+10.250.5.13:9105
+$ top -b -n 1 | head -12
+top - 09:32:46 up 11 min,  1 user,  load average: 0.64, 0.42, 0.23
+Tasks: 155 total,   1 running, 154 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  2.3 us,  9.3 sy,  0.0 ni, 88.4 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   3653.4 total,   2962.5 free,    484.1 used,    431.3 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   3169.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  24438 se-ts-l+  20   0  462996  21664  10380 S  20.0   0.6   0:06.57 python3
+  24452 se-ts-0+  20   0  471048  24328  11708 S  10.0   0.7   0:00.70 python3
+  26839 root      20   0   10644   5564   3424 R  10.0   0.1   0:00.01 top
+      1 root      20   0   43644  36020  11036 S   0.0   1.0   0:05.38 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.00 kthreadd
+$ timeout 6 tcpdump -nni lo -c 8 host 10.250.5.11 and port 9105
+dropped privs to tcpdump
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+09:32:47.139238 IP 10.250.5.11.9105 > 10.250.5.11.35878: Flags [P.], seq 617445138:617445307, ack 1368603813, win 512, options [nop,nop,TS val 776900855 ecr 2471021387], length 169
+09:32:47.139265 IP 10.250.5.11.35878 > 10.250.5.11.9105: Flags [.], ack 169, win 511, options [nop,nop,TS val 2471021970 ecr 776900855], length 0
+09:32:47.144459 IP 10.250.5.11.9105 > 10.250.5.11.35878: Flags [.], seq 169:32937, ack 1, win 512, options [nop,nop,TS val 776900861 ecr 2471021970], length 32768
+09:32:47.144478 IP 10.250.5.11.35878 > 10.250.5.11.9105: Flags [.], ack 32937, win 737, options [nop,nop,TS val 2471021976 ecr 776900861], length 0
+09:32:47.144546 IP 10.250.5.11.9105 > 10.250.5.11.35878: Flags [.], seq 32937:80105, ack 1, win 512, options [nop,nop,TS val 776900861 ecr 2471021976], length 47168
+09:32:47.144564 IP 10.250.5.11.9105 > 10.250.5.11.35878: Flags [P.], seq 80105:127273, ack 1, win 512, options [nop,nop,TS val 776900861 ecr 2471021976], length 47168
+09:32:47.144570 IP 10.250.5.11.35878 > 10.250.5.11.9105: Flags [.], ack 80105, win 633, options [nop,nop,TS val 2471021976 ecr 776900861], length 0
+09:32:47.144571 IP 10.250.5.11.35878 > 10.250.5.11.9105: Flags [.], ack 127273, win 265, options [nop,nop,TS val 2471021976 ecr 776900861], length 0
+8 packets captured
+30 packets received by filter
+0 packets dropped by kernel
+$ nc -vz -w 3 10.250.5.11 9105
+Ncat: Version 7.92 ( https://nmap.org/ncat )
+Ncat: Connected to 10.250.5.11:9105.
+Ncat: 0 bytes sent, 0 bytes received in 0.01 seconds.
