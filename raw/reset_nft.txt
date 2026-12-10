@@ -1,0 +1,7 @@
+table inet se_ts_lab_005 {
+	comment "SE-TS-005 lab: pricing network rules"
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		ip daddr 10.250.5.0/24 tcp dport 22 drop comment "pricing nodes: no SSH on the service addresses"
+	}
+}

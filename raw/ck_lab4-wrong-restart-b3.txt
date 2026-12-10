@@ -1,0 +1,13 @@
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[32m  [PASS] the lab's normal pricing rule (no SSH on the service addresses) is still there[0m
+[31m  [FAIL] traffic shaping is still on lo: [qdisc htb 1: root refcnt 2 r2q 10 default 0x10 direct_packets_stat 0 direct_qlen 1000][0m
+[32m  [PASS] 10.250.5.13: 116/116 calls ok, slowest 0.923s[0m
+[32m  [PASS] 10.250.5.12: 116/116 calls ok, slowest 0.042s[0m
+[32m  [PASS] 10.250.5.11: 116/116 calls ok, slowest 0.042s[0m
+[31m  [FAIL] load window 1: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.924s, slowest 0.924s -> p99 over 0.5 s[0m
+[31m  [FAIL] load window 2: 100 sent, 98 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.924s, slowest 0.924s -> p99 over 0.5 s[0m
+[31m  [FAIL] load window 3: 100 sent, 101 ok, 0 bad gateway (502), 0 gateway timeout (504), 0 other errors or timeouts, p99 0.924s, slowest 0.924s -> p99 over 0.5 s[0m
