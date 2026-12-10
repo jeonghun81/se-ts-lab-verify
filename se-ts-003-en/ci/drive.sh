@@ -14,12 +14,16 @@ dev(){ findmnt -rno SOURCE "$V" | sed 's#/dev/##'; }
 io(){ # one bundle of I/O evidence
   local d p c; d=$(dev); p=$(systemctl show -p MainPID --value $API); c=$(cg $API)
   echo "## $(date -Is) $1"
+  # the samplers run at the same time so a short backup run is still in the window
+  vmstat 1 5 > io_vm.tmp 2>&1 & iostat -xz 3 2 > io_ios.tmp 2>&1 & pidstat -d 5 1 > io_pd.tmp 2>&1 & pidstat -r -p "$p" 5 1 > io_pr.tmp 2>&1 &
   echo '$ uptime'; uptime
-  echo '$ vmstat 1 5'; vmstat 1 5
-  echo "\$ iostat -xz 5 2"; iostat -xz 5 2
-  echo '$ pidstat -d 5 1'; pidstat -d 5 1
-  echo "\$ pidstat -r -p $p 5 1"; pidstat -r -p "$p" 5 1
   echo "\$ ps -eo pid,stat,wchan:32,comm | awk '\$2 ~ /D/'"; for i in 1 2 3 4 5; do ps -eo pid,stat,wchan:32,comm | awk 'NR==1 || $2 ~ /D/'; sleep 1; done
+  wait
+  echo '$ vmstat 1 5'; cat io_vm.tmp
+  echo "\$ iostat -xz 3 2"; cat io_ios.tmp
+  echo '$ pidstat -d 5 1'; cat io_pd.tmp
+  echo "\$ pidstat -r -p $p 5 1"; cat io_pr.tmp
+  rm -f io_vm.tmp io_ios.tmp io_pd.tmp io_pr.tmp
   echo "\$ findmnt -T $V/orders"; findmnt -T $V/orders
   echo '$ lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS'; lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
   echo "\$ cat /sys/block/$d/queue/scheduler"; cat "/sys/block/$d/queue/scheduler"
@@ -51,7 +55,7 @@ sysctl -q kernel.task_delayacct=1 2>/dev/null || true
 for n in 1 2 3 4; do
   echo "===== lab $n"; T=$(date '+%Y-%m-%d %H:%M:%S'); bash $L start $n
   case $n in
-   1) wait_backup_running; sleep 5; io "lab1 during a backup run" > lab1_broken.txt 2>&1; stack > lab1_stack.txt 2>&1
+   1) wait_backup_running; sleep 1; io "lab1 during a backup run" > lab1_broken.txt 2>&1; stack > lab1_stack.txt 2>&1
       while systemctl is-active -q $BK.service; do sleep 2; done; sleep 30; io "lab1 between backup runs" > lab1_between.txt 2>&1
       sleep "${SYMPTOM_WAIT:-60}"; tail -20 /var/log/se-ts-003-load/load.log > lab1_load_broken.txt; cat /var/log/se-ts-003-backup/backup.log > lab1_backuplog.txt
       ck "lab1-broken" 1 1
