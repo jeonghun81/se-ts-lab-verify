@@ -1,0 +1,127 @@
+Rocky Linux 10.3 (Red Quartz) 6.12.0-264.16.1.el10_3.x86_64 nproc=4
+
+=== install
+dnf rc=0
+nfs-utils-2.8.3-9.el10.x86_64
+
+=== server
+svc rc=0
+/srv/p6/export	127.0.0.1(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
+/srv/p6/old   	127.0.0.1(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,root_squash,no_all_squash)
+/srv/p6/old   	10.250.6.20/32(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,root_squash,no_all_squash)
+Enforcing
+
+=== mount
+m1 rc=0
+m2 rc=0
+127.0.0.1:/srv/p6/export on /mnt/p6 type nfs4 (rw,relatime,vers=4.2,rsize=524288,wsize=524288,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=50,retrans=2,sec=sys,clientaddr=127.0.0.1,local_lock=none,addr=127.0.0.1)
+10.250.6.20:/srv/p6/old on /mnt/p6old type nfs4 (rw,relatime,vers=4.2,rsize=524288,wsize=524288,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=50,retrans=2,sec=sys,clientaddr=127.0.0.1,local_lock=none,addr=127.0.0.1)
+hello
+old
+0.95 0.21 0.07 1/216 5019
+
+=== lab1: nft drop to 2049 from 127.0.0.1
+t+70s
+0.32 0.17 0.06 1/197 5256
+D count: 0
+top - 12:04:28 up 1 min,  1 user,  load average: 0.32, 0.17, 0.06
+Tasks: 185 total,   1 running, 184 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni,100.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   3653.4 total,   3073.0 free,    434.2 used,    366.1 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   3219.2 avail Mem 
+[Thu Dec 10 12:03:04 2026] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[Thu Dec 10 12:03:07 2026] SELinux:  policy capability genfs_seclabel_symlinks=1
+[Thu Dec 10 12:03:23 2026] NFSD: Using nfsdcld client tracking operations.
+[Thu Dec 10 12:03:23 2026] NFSD: no clients to reclaim, skipping NFSv4 grace period (net f0000000)
+[Thu Dec 10 12:03:23 2026] NFS: Registering the id_resolver key type
+--- stack of one D task
+cat: /proc//stack: No such file or directory
+Client rpc stats:
+calls      retrans    authrefrsh
+124        0          124     
+
+Client nfs v4:
+null             read             write            commit           open             
+2         1%     2         1%     10        8%     0         0%     4         3%     
+open_conf        open_noat        open_dgrd        close            setattr          
+0         0%     23       18%     0         0%     13       10%     1         0%     
+fsinfo           renew            setclntid        confirm          lock             
+8         6%     0         0%     0         0%     0         0%     0         0%     
+lockt            locku            access           getattr          lookup           
+device 127.0.0.1:/srv/p6/export mounted on /mnt/p6 with fstype nfs4 statvers=1.1
+	opts:	rw,vers=4.2,rsize=524288,wsize=524288,namlen=255,acregmin=3,acregmax=60,acdirmin=30,acdirmax=60,hard,fatal_neterrors=none,proto=tcp,timeo=50,retrans=2,sec=sys,clientaddr=127.0.0.1,local_lock=none
+	age:	65
+	impl_id:	name='Linux 6.12.0-264.16.1.el10_3.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Nov 12 14:37:47 UTC 2026 x86_64',domain='kernel.org',date='0,0'
+
+=== lab1 fix: delete rule; time to recover
+t+70s
+D after fix: 0
+0.32 0.17 0.06 1/197 5288
+a.txt
+new.txt
+w.txt
+
+=== lab3: retired server address removed
+t+130s
+0.12 0.14 0.06 1/197 5315
+D count: 0
+--- df -l and df -x nfs4 (should not hang)
+df -x rc=0
+df -l rc=0
+--- findmnt (should not hang)
+TARGET     SOURCE                   FSTYPE OPTIONS
+/mnt/p6    127.0.0.1:/srv/p6/export nfs4   rw,relatime,vers=4.2,rsize=524288,wsize=524288,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=50,retrans=2,sec=sys,clientaddr=127.0.0.1,local_lock=none,addr=127.0.0.1
+/mnt/p6old 10.250.6.20:/srv/p6/old  nfs4   rw,relatime,vers=4.2,rsize=524288,wsize=524288,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=50,retrans=2,sec=sys,clientaddr=127.0.0.1,local_lock=none,addr=127.0.0.1
+rc=0
+--- kill -9 a D df
+after kill: 0
+--- umount -l
+umount -l rc=0
+0
+D after umount -l + kill: 0
+0.11 0.13 0.06 1/197 5350
+df after rc=0
+
+=== lab2: fsfreeze on loop ext4
+m rc=0
+freeze rc=0
+read while frozen rc=1
+t+169s
+3.28 0.90 0.32 1/216 5386
+D    5375 percpu_rwsem_wait                sh -c echo y >> /srv/p6/data/f2
+D    5376 percpu_rwsem_wait                sh -c echo y >> /srv/p6/data/f3
+D    5377 percpu_rwsem_wait                sh -c echo y >> /srv/p6/data/f1
+D    5379 percpu_rwsem_wait                sh -c echo y >> /srv/p6/data/f7
+D count: 8
+210 72 7:0 / /srv/p6/data rw,relatime shared:206 - ext4 /dev/loop0 rw,seclabel
+--- how to see frozen?
+[<0>] percpu_rwsem_wait+0x10d/0x140
+[<0>] mnt_want_write+0x8f/0xc0
+[<0>] open_last_lookups+0x1d0/0x4e0
+[<0>] path_openat+0x92/0x2d0
+[<0>] do_filp_open+0xd7/0x190
+[<0>] do_sys_openat2+0xac/0xe0
+unfreeze rc=0
+D after: 0
+
+=== lab4: service in a slice with CPUQuota
+t+242s
+1.62 0.91 0.37 1/216 5483
+top - 12:07:20 up 4 min,  1 user,  load average: 1.62, 0.91, 0.37
+Tasks: 188 total,   1 running, 187 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  4.5 us,  2.3 sy,  0.0 ni, 90.9 id,  0.0 wa,  2.3 hi,  0.0 si,  0.0 st 
+MiB Mem :   3653.4 total,   3064.1 free,    440.2 used,    369.4 buff/cache     
+    112 I
+     12 R
+     94 S
+20000 100000
+usage_usec 14059310
+user_usec 13526813
+system_usec 532496
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 702
+nr_throttled 702
+
+=== done
+t+242s
