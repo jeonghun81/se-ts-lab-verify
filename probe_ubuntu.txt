@@ -1,0 +1,85 @@
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[lab] cleanup does not remove packages. To get the VM fully back, restore the snapshot.
+################ lab 3 MemoryHigh=240M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877029 ok=0 timeout=0 skipped=0 p95_s=0.000 p99_s=0.001 max_s=0.010 slow1s=0 
+epoch=1796877039 ok=53 timeout=0 skipped=0 p95_s=5.412 p99_s=5.545 max_s=5.545 slow1s=53 
+epoch=1796877049 ok=39 timeout=22 skipped=26 p95_s=20.020 p99_s=20.020 max_s=20.020 slow1s=61 
+epoch=1796877059 ok=44 timeout=120 skipped=35 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=164 
+epoch=1796877069 ok=37 timeout=104 skipped=60 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=141 
+epoch=1796877079 ok=12 timeout=146 skipped=41 p95_s=20.020 p99_s=20.020 max_s=20.020 slow1s=158 
+epoch=1796877089 ok=0 timeout=124 skipped=76 p95_s=23.109 p99_s=24.150 max_s=25.175 slow1s=124 
+epoch=1796877099 ok=0 timeout=152 skipped=57 p95_s=25.147 p99_s=31.206 max_s=31.249 slow1s=152 
+epoch=1796877109 ok=0 timeout=124 skipped=67 p95_s=27.201 p99_s=39.315 max_s=39.517 slow1s=124 
+sda            148.60    594.40     0.00   0.00    4.54     4.00   95.80    854.60   119.60  55.52    7.39     8.92    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.38  98.78
+ 0  1 262140 982252  22152 1409936  568  885   574   911 3565 3833  0  1 68 31  0  0
+/srv/se-ts-lab-003/swapfile file 512M 256M -1
+majflt/s 155
+high 1135
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=256M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877168 ok=4 timeout=0 skipped=0 p95_s=0.001 p99_s=2.260 max_s=2.304 slow1s=4 
+epoch=1796877178 ok=65 timeout=0 skipped=0 p95_s=4.036 p99_s=4.178 max_s=4.178 slow1s=65 
+epoch=1796877188 ok=47 timeout=33 skipped=9 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=80 
+epoch=1796877198 ok=57 timeout=120 skipped=22 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=177 
+epoch=1796877208 ok=51 timeout=113 skipped=35 p95_s=20.020 p99_s=20.020 max_s=20.020 slow1s=164 
+epoch=1796877218 ok=43 timeout=107 skipped=51 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=150 
+epoch=1796877228 ok=19 timeout=130 skipped=50 p95_s=20.020 p99_s=20.020 max_s=20.021 slow1s=149 
+epoch=1796877238 ok=0 timeout=134 skipped=66 p95_s=20.020 p99_s=21.055 max_s=21.066 slow1s=134 
+epoch=1796877248 ok=0 timeout=134 skipped=66 p95_s=24.144 p99_s=25.176 max_s=25.178 slow1s=134 
+sda            159.40    637.60     0.00   0.00    4.67     4.00   84.60    910.80   146.00  63.31    7.00    10.77    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.34  98.50
+ 1  0 262140 958376  22232 1410364  600  961   657   986 3794 4083  0  1 70 29  0  0
+/srv/se-ts-lab-003/swapfile file 512M 256M -1
+majflt/s 151
+high 1101
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=280M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877307 ok=16 timeout=0 skipped=0 p95_s=1.740 p99_s=1.934 max_s=1.952 slow1s=16 
+epoch=1796877317 ok=255 timeout=0 skipped=0 p95_s=4.436 p99_s=5.786 max_s=5.985 slow1s=105 
+epoch=1796877327 ok=199 timeout=0 skipped=0 p95_s=0.083 p99_s=0.170 max_s=0.186 slow1s=0 
+epoch=1796877337 ok=201 timeout=0 skipped=0 p95_s=0.092 p99_s=0.149 max_s=0.196 slow1s=0 
+epoch=1796877347 ok=200 timeout=0 skipped=0 p95_s=0.051 p99_s=0.189 max_s=0.239 slow1s=0 
+epoch=1796877357 ok=200 timeout=0 skipped=0 p95_s=0.099 p99_s=0.211 max_s=0.231 slow1s=0 
+epoch=1796877367 ok=200 timeout=0 skipped=0 p95_s=0.075 p99_s=0.134 max_s=0.183 slow1s=0 
+epoch=1796877377 ok=199 timeout=0 skipped=0 p95_s=0.093 p99_s=0.161 max_s=0.213 slow1s=0 
+epoch=1796877387 ok=201 timeout=0 skipped=0 p95_s=0.083 p99_s=0.100 max_s=0.199 slow1s=0 
+sda            132.00    545.60     4.40   3.23    4.27     4.13   33.20    632.00   130.80  79.76    4.88    19.04    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.73  66.72
+ 0  1 262140 970804  22312 1410432  527  521   531   613 1744 1379  1  0 83 16  0  0
+/srv/se-ts-lab-003/swapfile file 512M 256M -1
+majflt/s 125
+high 657
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=300M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877445 ok=81 timeout=0 skipped=0 p95_s=2.603 p99_s=3.298 max_s=3.368 slow1s=42 
+epoch=1796877455 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.066 max_s=0.071 slow1s=0 
+epoch=1796877465 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.043 max_s=0.055 slow1s=0 
+epoch=1796877475 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.059 max_s=0.064 slow1s=0 
+epoch=1796877485 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.046 max_s=0.080 slow1s=0 
+epoch=1796877495 ok=200 timeout=0 skipped=0 p95_s=0.032 p99_s=0.084 max_s=0.124 slow1s=0 
+epoch=1796877505 ok=200 timeout=0 skipped=0 p95_s=0.034 p99_s=0.063 max_s=0.071 slow1s=0 
+epoch=1796877515 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.089 max_s=0.089 slow1s=0 
+epoch=1796877525 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.046 max_s=0.083 slow1s=0 
+sda             45.20    198.40     4.40   8.87    4.21     4.39   31.00    237.90    33.20  51.71    4.50     7.67    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.33  30.88
+ 2  0 262140 951212  22348 1410504  193  298   194   389 1558 1124  0  1 92  7  0  0
+/srv/se-ts-lab-003/swapfile file 512M 256M -1
+majflt/s 41
+high 521
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+[32m[lab] Lab assets removed. Packages were left in place.[0m
+PROBE6-DONE
