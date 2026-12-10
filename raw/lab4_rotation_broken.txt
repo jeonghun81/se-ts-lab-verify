@@ -1,0 +1,26 @@
+$ cat /etc/logrotate.d/se-ts-004-api
+# SE-TS-004 lab: upload API access log (added by ticket OPS-3150, copied from the report service's file)
+/srv/se-ts-lab-004/logs/api.log {
+    daily
+    rotate 7
+    create 0640 se-ts-lab-004 se-ts-lab-004
+    compress
+    missingok
+    notifempty
+}
+$ logrotate output of the last run
+error: Compressing program wrote following message to stderr when compressing log /srv/se-ts-lab-004/logs/api.log.1:
+gzip: stdin: file size changed while zipping
+$ ls -la --time-style=+%H:%M:%S /srv/se-ts-lab-004/logs
+total 13040
+drwxr-xr-x. 2 se-ts-lab-004 se-ts-lab-004     1024 07:43:18 .
+drwxr-xr-x. 7 root          root              1024 07:43:53 ..
+-rw-r-----. 1 se-ts-lab-004 se-ts-lab-004        0 07:43:17 api.log
+-rw-r--r--. 1 se-ts-lab-004 se-ts-lab-004 13350035 07:43:17 api.log.1.gz
+$ lsof +L1   (20 s later)
+COMMAND     PID          USER   FD   TYPE DEVICE SIZE/OFF NLINK    NODE NAME
+python3   36008 se-ts-lab-004    3w   REG    7,0 63047604     0    2685 /srv/se-ts-lab-004/logs/api.log.1 (deleted)
+$ df -h /srv/se-ts-lab-004; du -sh /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      245M  135M   94M  60% /srv/se-ts-lab-004
+75M	/srv/se-ts-lab-004

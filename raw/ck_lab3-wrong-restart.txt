@@ -1,0 +1,11 @@
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 0% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.001s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.001s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.001s -> writes failed: no space left on device[0m

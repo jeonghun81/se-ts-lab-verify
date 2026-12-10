@@ -1,0 +1,15 @@
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_DIR is '/srv/se-ts-lab-004/session', the sessions are in /srv/se-ts-lab-004/sessions[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[31m  [FAIL] The sweeper run failed (journalctl -u se-ts-004-sweeper)[0m
+[32m  [PASS] all 30 logged-in users still have their session[0m
+[31m  [FAIL] 100% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.001s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.001s -> writes failed: no space left on device[0m
