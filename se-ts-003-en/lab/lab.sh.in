@@ -761,9 +761,10 @@ check1() {
   check_running_basics
   check_tier standard "This lab's volume tier was standard from the start; a faster tier only hides a neighbor job (put it back: sudo bash $0 volume tier standard)"
   check_audit batch
-  if systemctl is-active --quiet "$TIMER" || systemctl is-enabled --quiet "$TIMER" 2>/dev/null; then ok "backup schedule still active"
+  if systemctl is-active --quiet "$TIMER"; then ok "backup schedule still active"
   else ng "The backup schedule ($TIMER) is stopped. Turning the backup off is not a fix"; fi
-  # run one backup now and watch the app while it runs
+  # run one backup now and watch the app while it runs (the schedule is put back the way it was)
+  local was_on=0; systemctl is-active --quiet "$TIMER" && was_on=1
   systemctl stop "$TIMER" >/dev/null 2>&1 || true
   while systemctl is-active --quiet se-ts-003-backup.service; do sleep 2; done
   t0=$(date +%s)
@@ -775,7 +776,7 @@ check1() {
     [[ -n $line ]] && break
     sleep 2
   done
-  systemctl start "$TIMER" >/dev/null 2>&1 || true
+  [[ $was_on -eq 1 ]] && { systemctl start "$TIMER" >/dev/null 2>&1 || true; }
   if [[ -z $line ]]; then ng "The backup run did not finish within 2 minutes (next scheduled run would overlap: $BACKUP_LOG)"; return; fi
   r=$(judge_backup_line "$line" $((CATALOG_FILES * CATALOG_FILE_MB)) 110)
   if [[ $r == OK* ]]; then ok "backup run finished: ${r#OK }"; else ng "backup: ${r#NG }"; fi
