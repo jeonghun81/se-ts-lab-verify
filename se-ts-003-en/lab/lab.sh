@@ -678,7 +678,7 @@ vol_up() {
   if ! findmnt -rno SOURCE "$VOL_MNT" >/dev/null 2>&1; then
     manifest_once dir "$VOL_MNT"
     mkdir -p "$VOL_MNT"
-    if ! blkid "/dev/$d" >/dev/null 2>&1; then mkfs.xfs -q -f -L se-ts-lab-003 "/dev/$d"; fi
+    if ! blkid "/dev/$d" >/dev/null 2>&1; then mkfs.xfs -q -f -L setslab003 "/dev/$d"; fi
     mount -o noatime "/dev/$d" "$VOL_MNT"
   fi
   mkdir -p "$DATA_DIR" "$CATALOG_DIR" "$VOL_MNT/backup"

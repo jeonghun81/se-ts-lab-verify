@@ -17,7 +17,7 @@ for n in 1 2 3 4; do
         t=$(date +%s); systemctl start --no-block $BK; sleep 3; echo "== fix=$fix during backup"; ios
         while systemctl is-active -q $BK; do sleep 1; done; sleep 12; echo "took $(( $(date +%s)-t ))s"; tail -1 /var/log/se-ts-003-backup/backup.log
         awk -v t=$t -F'[= ]' '$1=="epoch" && $2>=t' $LL | awk '{print $1, $6, $8, $9, $12, $13, $14, $15, $16}'
-        rm -f "${D:?}/50-x.conf"; systemctl daemon-reload
+        rm -f "${D:?}/50-x.conf"; rmdir "$D"; systemctl daemon-reload
       done ;;
    2) sleep 60; ios; show 6
       for t in 25000000 30000000; do echo $t > /sys/bus/pseudo/drivers/scsi_debug/ndelay; echo "== ndelay $t"; sleep 40; show 3; done
