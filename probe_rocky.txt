@@ -1,0 +1,83 @@
+Importing GPG key 0x6FEDFC85:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: FC22 6859 C086 0BF0 DDB9 5B08 5B10 6C73 6FED FC85
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+Importing GPG key 0x2EBBA43F:
+ Userid     : "Release Engineering (Rocky Linux 10) <releng@rockylinux.org>"
+ Fingerprint: E336 84D4 2EBB A43F CB7D 2CC3 C0F4 72FC 3280 EB2F 3A6F 3850 C232 12DB ECF4 49E0
+ From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+[lab] cleanup does not remove packages. To get the VM fully back, restore the snapshot.
+################ lab 3 MemoryHigh=240M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877015 ok=6 timeout=0 skipped=0 p95_s=0.001 p99_s=2.249 max_s=2.437 slow1s=6 
+epoch=1796877025 ok=60 timeout=0 skipped=0 p95_s=6.893 p99_s=10.187 max_s=10.187 slow1s=60 
+epoch=1796877035 ok=58 timeout=22 skipped=13 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=80 
+epoch=1796877045 ok=45 timeout=115 skipped=39 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=160 
+epoch=1796877055 ok=42 timeout=113 skipped=45 p95_s=20.021 p99_s=20.021 max_s=20.035 slow1s=155 
+epoch=1796877065 ok=41 timeout=103 skipped=56 p95_s=20.020 p99_s=20.021 max_s=20.032 slow1s=144 
+epoch=1796877075 ok=0 timeout=143 skipped=57 p95_s=20.020 p99_s=22.052 max_s=22.056 slow1s=143 
+epoch=1796877085 ok=0 timeout=128 skipped=72 p95_s=24.120 p99_s=25.146 max_s=27.171 slow1s=128 
+epoch=1796877095 ok=0 timeout=141 skipped=59 p95_s=27.162 p99_s=31.220 max_s=31.226 slow1s=141 
+sda            219.60    878.40     0.00   0.00    4.34     4.00   23.60   1207.30   281.60  92.27    7.06    51.16    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.12  98.08
+ 0  1 208220 1040680   7368 1109696  879 1253   887  1318 2879 4819  1  1 73 25  0  0
+/srv/se-ts-lab-003/swapfile file 512M 203.3M -2
+majflt/s 218
+high 460
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=256M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877153 ok=11 timeout=0 skipped=0 p95_s=2.044 p99_s=2.243 max_s=2.816 slow1s=11 
+epoch=1796877163 ok=77 timeout=0 skipped=0 p95_s=8.621 p99_s=9.945 max_s=9.945 slow1s=77 
+epoch=1796877173 ok=63 timeout=31 skipped=0 p95_s=20.020 p99_s=20.020 max_s=20.020 slow1s=94 
+epoch=1796877183 ok=53 timeout=116 skipped=19 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=169 
+epoch=1796877193 ok=48 timeout=121 skipped=31 p95_s=20.020 p99_s=20.020 max_s=20.027 slow1s=169 
+epoch=1796877203 ok=47 timeout=108 skipped=44 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=155 
+epoch=1796877213 ok=40 timeout=103 skipped=57 p95_s=20.020 p99_s=20.021 max_s=20.021 slow1s=143 
+epoch=1796877223 ok=0 timeout=152 skipped=48 p95_s=20.020 p99_s=20.020 max_s=20.021 slow1s=152 
+epoch=1796877233 ok=0 timeout=125 skipped=79 p95_s=24.113 p99_s=25.155 max_s=27.206 slow1s=125 
+sda            220.20    880.80     0.00   0.00    4.40     4.00   23.00   1239.90   290.00  92.65    7.83    53.91    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.15  98.22
+ 0  1 198692 1015876   7368 1109812  873 1193   878  1232 2722 4555  0  1 73 25  0  0
+/srv/se-ts-lab-003/swapfile file 512M 194M -2
+majflt/s 217
+high 429
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=280M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877292 ok=36 timeout=0 skipped=0 p95_s=1.684 p99_s=2.813 max_s=2.983 slow1s=26 
+epoch=1796877302 ok=248 timeout=0 skipped=0 p95_s=4.049 p99_s=5.193 max_s=5.546 slow1s=49 
+epoch=1796877312 ok=200 timeout=0 skipped=0 p95_s=0.131 p99_s=0.199 max_s=0.249 slow1s=0 
+epoch=1796877322 ok=200 timeout=0 skipped=0 p95_s=0.185 p99_s=0.390 max_s=0.441 slow1s=0 
+epoch=1796877332 ok=200 timeout=0 skipped=0 p95_s=0.187 p99_s=0.398 max_s=0.449 slow1s=0 
+epoch=1796877342 ok=200 timeout=0 skipped=0 p95_s=0.182 p99_s=0.269 max_s=0.285 slow1s=0 
+epoch=1796877352 ok=200 timeout=0 skipped=0 p95_s=1.536 p99_s=2.037 max_s=2.349 slow1s=15 
+epoch=1796877362 ok=199 timeout=0 skipped=0 p95_s=0.347 p99_s=0.646 max_s=0.796 slow1s=0 
+epoch=1796877372 ok=196 timeout=0 skipped=0 p95_s=0.194 p99_s=0.614 max_s=0.682 slow1s=0 
+sda            127.20    508.80     0.00   0.00    4.26     4.00   48.00    681.40   127.60  72.67    5.49    14.20    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.81  70.88
+ 0  1 110556 1056408   7368 1108904  534  549   539   644 1925 2596  0  1 78 20  0  0
+/srv/se-ts-lab-003/swapfile file 512M 108M -2
+majflt/s 120
+high 162
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+################ lab 3 MemoryHigh=300M
+(wait about 2 minutes for the symptoms to show)
+== broken
+epoch=1796877430 ok=17 timeout=0 skipped=0 p95_s=1.751 p99_s=1.936 max_s=2.445 slow1s=17 
+epoch=1796877440 ok=255 timeout=0 skipped=0 p95_s=10.644 p99_s=11.948 max_s=12.431 slow1s=177 
+epoch=1796877450 ok=200 timeout=0 skipped=0 p95_s=0.075 p99_s=0.098 max_s=0.111 slow1s=0 
+epoch=1796877460 ok=200 timeout=0 skipped=0 p95_s=0.067 p99_s=0.097 max_s=0.113 slow1s=0 
+epoch=1796877470 ok=200 timeout=0 skipped=0 p95_s=0.043 p99_s=0.050 max_s=0.066 slow1s=0 
+epoch=1796877480 ok=200 timeout=0 skipped=0 p95_s=0.042 p99_s=0.050 max_s=0.071 slow1s=0 
+epoch=1796877490 ok=200 timeout=0 skipped=0 p95_s=0.038 p99_s=0.046 max_s=0.047 slow1s=0 
+epoch=1796877500 ok=200 timeout=0 skipped=0 p95_s=0.034 p99_s=0.042 max_s=0.046 slow1s=0 
+epoch=1796877510 ok=200 timeout=0 skipped=0 p95_s=0.030 p99_s=0.074 max_s=0.116 slow1s=0 
+sda             42.80    172.80     0.40   0.93    4.09     4.04   27.60    115.20     6.80  19.77    4.22     4.17    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.29  28.38
+ 0  1  63380 1036584   7368 1108792  183  236   186   328 1382 1397  1  1 91  8  0  0
+/srv/se-ts-lab-003/swapfile file 512M 61.9M -2
+majflt/s 46
+high 27
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+[32m[lab] Lab assets removed. Packages were left in place.[0m
+PROBE6-DONE
