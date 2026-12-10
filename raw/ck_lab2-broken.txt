@@ -1,0 +1,9 @@
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] Data volume tier is 'economy'. Requests on the economy tier take too long for this workload[0m
+[31m  [FAIL] load window 1: 200 sent, 203 ok, 0 errors or timeouts, p50 0.432s p95 0.852s p99 0.992s max 1.141s, 2 over 1 s, 6 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 2: 200 sent, 201 ok, 0 errors or timeouts, p50 0.474s p95 0.916s p99 1.102s max 1.204s, 7 over 1 s, 5 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 3: 200 sent, 197 ok, 0 errors or timeouts, p50 0.352s p95 0.788s p99 0.871s max 0.878s, 0 over 1 s, 8 still waiting → p99 over 0.5 s[0m
+[31m  [FAIL] load window 4: 200 sent, 199 ok, 0 errors or timeouts, p50 0.426s p95 0.886s p99 0.965s max 0.967s, 0 over 1 s, 9 still waiting → p99 over 0.5 s[0m

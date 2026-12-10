@@ -1,0 +1,120 @@
+== 05:13:50 pid 13 kworker/u16:1+flush-8:0
+[<0>] folio_wait_bit_common+0x139/0x340
+[<0>] writeback_get_folio+0x170/0x1a0
+[<0>] writeback_iter+0x63/0x160
+[<0>] iomap_writepages+0x7c/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+[<0>] __writeback_single_inode+0x41/0x270
+[<0>] writeback_sb_inodes+0x21b/0x4e0
+[<0>] __writeback_inodes_wb+0x4c/0xf0
+[<0>] wb_writeback+0x1ab/0x330
+[<0>] wb_do_writeback+0x1f2/0x2b0
+[<0>] wb_workfn+0x4b/0x150
+== 05:13:50 pid 8158 sync
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+== 05:13:50 pid 13 kworker/u16:1+flush-8:0
+[<0>] folio_wait_bit_common+0x139/0x340
+[<0>] writeback_get_folio+0x170/0x1a0
+[<0>] writeback_iter+0x63/0x160
+[<0>] iomap_writepages+0x7c/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+[<0>] __writeback_single_inode+0x41/0x270
+[<0>] writeback_sb_inodes+0x21b/0x4e0
+[<0>] __writeback_inodes_wb+0x4c/0xf0
+[<0>] wb_writeback+0x1ab/0x330
+[<0>] wb_do_writeback+0x1f2/0x2b0
+[<0>] wb_workfn+0x4b/0x150
+== 05:13:50 pid 5634 kworker/2:87-events
+[<0>] worker_thread+0x1a6/0x3a0
+[<0>] kthread+0xfc/0x240
+[<0>] ret_from_fork+0xf0/0x110
+[<0>] ret_from_fork_asm+0x1a/0x30
+== 05:13:50 pid 8158 sync
+[<0>] folio_wait_bit_common+0x139/0x340
+[<0>] writeback_get_folio+0x170/0x1a0
+[<0>] writeback_iter+0x63/0x160
+[<0>] iomap_writepages+0x7c/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+[<0>] filemap_fdatawrite_wbc+0x63/0x90
+[<0>] __filemap_fdatawrite_range+0x5f/0x90
+[<0>] file_write_and_wait_range+0x44/0xb0
+[<0>] xfs_file_fsync+0x53/0x1e0 [xfs]
+[<0>] do_fsync+0x3a/0x70
+[<0>] __x64_sys_fdatasync+0x16/0x20
+== 05:13:51 pid 13 kworker/u16:1+flush-8:0
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+== 05:13:51 pid 8158 sync
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+== 05:13:51 pid 13 kworker/u16:1+flush-8:0
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+== 05:13:51 pid 8158 sync
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0
+[<0>] xfs_vm_writepages+0x75/0xa0 [xfs]
+[<0>] do_writepages+0xca/0x170
+== 05:13:52 pid 13 kworker/u16:1+flush-8:0
+[<0>] rq_qos_wait+0xb3/0x150
+[<0>] wbt_wait+0xa5/0x100
+[<0>] __rq_qos_throttle+0x27/0x40
+[<0>] blk_mq_submit_bio+0x582/0x840
+[<0>] submit_bio_noacct_nocheck+0xef/0x1c0
+[<0>] iomap_ioend_writeback_submit+0x4a/0x70
+[<0>] iomap_add_to_ioend+0x11e/0x360
+[<0>] xfs_writeback_range+0x5d/0x110 [xfs]
+[<0>] iomap_writeback_folio+0x227/0x5c0
+[<0>] iomap_writepages+0x5e/0xd0

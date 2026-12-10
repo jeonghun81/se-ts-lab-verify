@@ -1,0 +1,9 @@
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 10.8s, status=ok[0m
+[31m  [FAIL] load window 1: 200 sent, 199 ok, 0 errors or timeouts, p50 0.010s p95 0.607s p99 0.800s max 0.807s, 0 over 1 s, 2 still waiting → p99 over 0.5 s[0m
