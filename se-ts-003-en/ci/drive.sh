@@ -17,7 +17,7 @@ io(){ # one bundle of I/O evidence
   # the samplers run at the same time so a short backup run is still in the window
   vmstat 1 5 > io_vm.tmp 2>&1 & iostat -xz 3 2 > io_ios.tmp 2>&1 & pidstat -d 5 1 > io_pd.tmp 2>&1 & pidstat -r -p "$p" 5 1 > io_pr.tmp 2>&1 &
   echo '$ uptime'; uptime
-  echo "\$ ps -eo pid,stat,wchan:32,comm | awk '\$2 ~ /D/'"; for i in 1 2 3 4 5; do ps -eo pid,stat,wchan:32,comm | awk 'NR==1 || $2 ~ /D/'; sleep 1; done
+  echo "\$ ps -eLo pid,tid,stat,wchan:32,comm | awk '\$3 ~ /D/'"; for i in 1 2 3 4 5; do ps -eLo pid,tid,stat,wchan:32,comm | awk 'NR==1 || $3 ~ /D/'; sleep 1; done
   wait
   echo '$ vmstat 1 5'; cat io_vm.tmp
   echo "\$ iostat -xz 3 2"; cat io_ios.tmp
@@ -104,7 +104,7 @@ for n in 1 2 3 4; do
       ck "lab3-fixed" 3 0
       io "lab3 fixed" > lab3_fixed.txt 2>&1 ;;
    4) sleep "${SYMPTOM_WAIT:-100}"; io "lab4 broken" > lab4_broken.txt 2>&1; stack > lab4_stack.txt 2>&1
-      { p=$(systemctl show -p MainPID --value $API); echo "\$ strace -c -f -e trace=fsync,write -p $p   (10 s)"; timeout -s INT 10 strace -c -f -e trace=fsync,write -p "$p" 2>&1 | head -20
+      { p=$(systemctl show -p MainPID --value $API); echo "\$ strace -c -f -e trace=fsync,write -p $p   (10 s)"; timeout -s INT 10 strace -c -f -e trace=fsync,write -p "$p" 2>&1 | grep -v -e " attached" -e "detached"
         echo '$ grep -n "" api.env'; grep -n '' $E/api.env; echo '$ tail -3 audit.log'; tail -3 $V/orders/audit.log; } > lab4_app_broken.txt 2>&1
       tail -12 /var/log/se-ts-003-load/load.log > lab4_load_broken.txt
       ck "lab4-broken" 4 1
@@ -118,7 +118,7 @@ for n in 1 2 3 4; do
       # right fix: batch the audit log, restart
       systemctl restart $API; sleep 30; ck "lab4-fixed" 4 0
       io "lab4 fixed" > lab4_fixed.txt 2>&1
-      { p=$(systemctl show -p MainPID --value $API); echo "\$ strace -c -f -e trace=fsync,write -p $p   (10 s)"; timeout -s INT 10 strace -c -f -e trace=fsync,write -p "$p" 2>&1 | head -20; } > lab4_app_fixed.txt 2>&1 ;;
+      { p=$(systemctl show -p MainPID --value $API); echo "\$ strace -c -f -e trace=fsync,write -p $p   (10 s)"; timeout -s INT 10 strace -c -f -e trace=fsync,write -p "$p" 2>&1 | grep -v -e " attached" -e "detached"; } > lab4_app_fixed.txt 2>&1 ;;
   esac
   bash $L reset
 done
