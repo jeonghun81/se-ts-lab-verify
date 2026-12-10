@@ -1,0 +1,6 @@
+RESULT safety-preflight-dropin OK (stopped, nothing changed)
+RESULT safety-preflight-dangling OK (stopped, nothing changed)
+RESULT safety-preflight-statedir OK (stopped, nothing changed)
+RESULT safety-preflight-address OK (stopped, nothing changed)
+RESULT safety-preflight-nfttable OK (stopped, nothing changed)
+RESULT safety-preflight-loqdisc OK (stopped, nothing changed)
