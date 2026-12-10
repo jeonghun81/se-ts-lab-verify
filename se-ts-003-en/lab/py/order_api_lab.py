@@ -6,7 +6,7 @@
                                (the order must survive a crash), then writes audit lines
 - --data-dir DIR    : order journal and audit log location (the data volume)
 - --audit-mode MODE : batch (audit lines buffered, one fsync per second, default)
-                      sync  (fsync after every audit line: 10 per order)
+                      sync  (fsync after every audit line: 20 per order)
                       off   (no audit log)
 - --index-mb N      : size of the in-memory product index (working set)
 - access log: $LOGS_DIRECTORY/access.log
@@ -26,7 +26,7 @@ JLOCK = threading.Lock()
 ALOCK = threading.Lock()
 INDEX = bytearray(0)
 TOUCH = 64            # index pages touched per request
-AUDIT_LINES = int(os.environ.get("AUDIT_LINES", "10"))
+AUDIT_LINES = int(os.environ.get("AUDIT_LINES", "20"))
 FD = {}
 
 

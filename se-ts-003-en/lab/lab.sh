@@ -56,7 +56,7 @@ CATALOG_FILES=24                    # 24 x 6 MB of catalog files the backup read
 CATALOG_FILE_MB=6
 SD_SYS=/sys/bus/pseudo/drivers/scsi_debug
 # tier name and per-request latency in ns (the 'performance' of the emulated volume)
-TIER_NS_economy=${TIER_NS_economy:-40000000}
+TIER_NS_economy=${TIER_NS_economy:-60000000}
 TIER_NS_standard=${TIER_NS_standard:-4000000}
 TIER_NS_premium=${TIER_NS_premium:-2000000}
 SWAPFILE=$VOL_MNT/swapfile          # lab 3: ops put the swap file on the data volume
@@ -295,7 +295,7 @@ write_app() {
                                (the order must survive a crash), then writes audit lines
 - --data-dir DIR    : order journal and audit log location (the data volume)
 - --audit-mode MODE : batch (audit lines buffered, one fsync per second, default)
-                      sync  (fsync after every audit line: 10 per order)
+                      sync  (fsync after every audit line: 20 per order)
                       off   (no audit log)
 - --index-mb N      : size of the in-memory product index (working set)
 - access log: $LOGS_DIRECTORY/access.log
@@ -315,7 +315,7 @@ JLOCK = threading.Lock()
 ALOCK = threading.Lock()
 INDEX = bytearray(0)
 TOUCH = 64            # index pages touched per request
-AUDIT_LINES = int(os.environ.get("AUDIT_LINES", "10"))
+AUDIT_LINES = int(os.environ.get("AUDIT_LINES", "20"))
 FD = {}
 
 
@@ -632,7 +632,7 @@ write_baseline_config() {
 # order API settings (after a change: systemctl restart se-ts-003-api)
 # DATA_DIR  : order journal and audit log (on the data volume $VOL_MNT)
 # AUDIT_MODE: batch (audit lines buffered, one fsync per second)
-#             sync  (fsync after every audit line, 10 per order)
+#             sync  (fsync after every audit line, 20 per order)
 #             off   (no audit log; the audit log is required by the business)
 # INDEX_MB  : in-memory product index size (MB)
 DATA_DIR=$DATA_DIR
@@ -936,7 +936,7 @@ start() {
       swap_on
       cat >> "$API_DROPIN" <<EOF
 # $LAB_TAG: memory cost review (soft limit added, ticket OPS-2291)
-MemoryHigh=200M
+MemoryHigh=${LAB3_HIGH:-256M}
 EOF
       systemctl daemon-reload
       systemctl start se-ts-003-api se-ts-003-load
