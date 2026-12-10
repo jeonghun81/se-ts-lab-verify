@@ -9,6 +9,8 @@ printf 'epoch=%s event=start src=%s dest=%s pid=%s\n' "$(date +%s)" "$SRC" "$DES
 mkdir -p "$DEST"
 out="$DEST/catalog-$(date +%Y%m%d-%H%M%S).tar"
 st=ok
+# read the catalog from disk, not from memory: drop its pages from the page cache first (the backup must not pollute the cache)
+for f in "$SRC"/*; do [[ -f $f ]] && dd if="$f" iflag=nocache count=0 status=none 2>/dev/null; done
 tar -cf "$out" -C "$SRC" . 2>>"$LOG" || st=fail
 sync -d "$out" 2>/dev/null || sync
 mb=$(( $(stat -c %s "$out" 2>/dev/null || echo 0) / 1048576 ))

@@ -47,7 +47,7 @@ LAB_TAG="SE-TS-003 lab"
 VOL_MNT=/srv/se-ts-lab-003
 DATA_DIR=$VOL_MNT/orders
 CATALOG_DIR=$VOL_MNT/catalog
-VOL_SIZE_MB=640
+VOL_SIZE_MB=1024
 VOL_MAX_SECTORS_KB=${VOL_MAX_SECTORS_KB:-128}
 VOL_NR_REQUESTS=${VOL_NR_REQUESTS:-256}
 VOL_SCHED=${VOL_SCHED:-mq-deadline}
@@ -59,8 +59,8 @@ SD_SYS=/sys/bus/pseudo/drivers/scsi_debug
 TIER_NS_economy=${TIER_NS_economy:-40000000}
 TIER_NS_standard=${TIER_NS_standard:-4000000}
 TIER_NS_premium=${TIER_NS_premium:-2000000}
-SWAPFILE=$STATE_DIR/swapfile
-SWAP_MB=1024
+SWAPFILE=$VOL_MNT/swapfile          # lab 3: ops put the swap file on the data volume
+SWAP_MB=512
 API_DROPIN_DIR="$UNIT_DIR/se-ts-003-api.service.d"
 BACKUP_DROPIN_DIR="$UNIT_DIR/se-ts-003-backup.service.d"
 API_DROPIN="$API_DROPIN_DIR/40-memory.conf"
@@ -430,12 +430,22 @@ vol_up() {
   fi
   chown -R "$LAB_USER:$LAB_USER" "$DATA_DIR" "$CATALOG_DIR" "$VOL_MNT/backup"
 }
+vol_write_ndelay() {   # scsi_debug refuses a new delay while commands are queued: freeze the filesystem for a moment
+  local i rc=1 frozen=0
+  fsfreeze -f "$VOL_MNT" 2>/dev/null && frozen=1
+  for i in $(seq 100); do
+    if echo "$1" > "$SD_SYS/ndelay" 2>/dev/null; then rc=0; break; fi
+    sleep 0.05
+  done
+  [[ $frozen -eq 1 ]] && { fsfreeze -u "$VOL_MNT" 2>/dev/null || true; }
+  return $rc
+}
 vol_set_tier() {   # vol_set_tier NAME REASON
   local ns old
   ns=$(tier_ns "$1"); [[ -n $ns ]] || die "Unknown tier: $1 (economy, standard, premium)"
   [[ -d $SD_SYS ]] || die "The data volume is not attached. Run: sudo bash $0 start N"
   old=$(tier_of_ns "$(cat "$SD_SYS/ndelay")")
-  echo "$ns" > "$SD_SYS/ndelay"
+  vol_write_ndelay "$ns" || die "The volume was busy and the tier did not change. Try again in a few seconds."
   echo "$(date '+%Y-%m-%d %H:%M') tier ${old:-unknown} -> $1${2:+ ($2)}" >> "$STATE_DIR/volume.history"
 }
 vol_down() {
