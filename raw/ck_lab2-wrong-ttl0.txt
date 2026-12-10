@@ -1,0 +1,15 @@
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_TTL_MIN 0 is shorter than the session lifetime (20 min): logged-in users would be thrown out[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[32m  [PASS] sweeper run: dir=/srv/se-ts-lab-004/sessions ttl_min=0 deleted=0 left=0 status=ok[0m
+[31m  [FAIL] 30 of 30 active sessions were deleted: those users were logged out. Delete only expired sessions[0m
+[32m  [PASS] 18% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 2: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 3: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m

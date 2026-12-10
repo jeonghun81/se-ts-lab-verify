@@ -1,0 +1,364 @@
+===== lab 1
+[lab] preparing: a week of access log that nobody rotated
+
+[33m== Lab 1 started ==[0m
+Report: uploads and logins fail with 'No space left on device'. Yesterday on-call deleted the 170 MB api.log to free space (ticket OPS-3122), but the disk alert is still red.
+App: http://127.0.0.1:8084   Data volume: /srv/se-ts-lab-004   App log: /srv/se-ts-lab-004/logs/api.log
+Load results: /var/log/se-ts-004-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 1
+### 2026-12-10T07:32:40+00:00 lab1-broken
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] Space is still held by deleted files: /srv/se-ts-lab-004/logs/api.log held by pid 7442 (169 MiB);[0m
+[31m  [FAIL] The API writes its log to '/srv/se-ts-lab-004/logs/api.log (deleted)', not to /srv/se-ts-lab-004/logs/api.log. Make the API reopen its log file[0m
+[31m  [FAIL] only 0% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] 16% of the inodes are used (goal 70% or less)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 56 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+RESULT lab1-broken expect=1 rc=1 OK
+truncating /proc/7442/fd/3
+### 2026-12-10T07:33:16+00:00 lab1-wrong-truncate
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] The API writes its log to '/srv/se-ts-lab-004/logs/api.log (deleted)', not to /srv/se-ts-lab-004/logs/api.log. Make the API reopen its log file[0m
+[32m  [PASS] 69% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] 17% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab1-wrong-truncate expect=1 rc=1 OK
+### 2026-12-10T07:33:57+00:00 lab1-fixed
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] 68% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] 19% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (9 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, data volume rebuilt).[0m
+===== lab 2
+[lab] preparing: login sessions from the last two weeks
+
+[33m== Lab 2 started ==[0m
+Report: uploads and new logins fail with 'No space left on device'. The disk dashboard says the volume is less than half full.
+App: http://127.0.0.1:8084   Data volume: /srv/se-ts-lab-004   App log: /srv/se-ts-lab-004/logs/api.log
+Load results: /var/log/se-ts-004-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 2
+### 2026-12-10T07:35:54+00:00 lab2-broken
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_DIR is '/srv/se-ts-lab-004/session', the sessions are in /srv/se-ts-lab-004/sessions[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[31m  [FAIL] The sweeper run failed (journalctl -u se-ts-004-sweeper)[0m
+[32m  [PASS] all 30 logged-in users still have their session[0m
+[31m  [FAIL] 100% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+RESULT lab2-broken expect=1 rc=1 OK
+### 2026-12-10T07:36:35+00:00 lab2-wrong-delete-all
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_DIR is '/srv/se-ts-lab-004/session', the sessions are in /srv/se-ts-lab-004/sessions[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[31m  [FAIL] The sweeper run failed (journalctl -u se-ts-004-sweeper)[0m
+[31m  [FAIL] 30 of 30 active sessions were deleted: those users were logged out. Delete only expired sessions[0m
+[32m  [PASS] 16% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 68% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 2: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.004s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 3: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.004s -> logged-in users lost their session[0m
+RESULT lab2-wrong-delete-all expect=1 rc=1 OK
+### 2026-12-10T07:37:10+00:00 lab2-wrong-ttl0
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_TTL_MIN 0 is shorter than the session lifetime (20 min): logged-in users would be thrown out[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[32m  [PASS] sweeper run: dir=/srv/se-ts-lab-004/sessions ttl_min=0 deleted=0 left=0 status=ok[0m
+[31m  [FAIL] 30 of 30 active sessions were deleted: those users were logged out. Delete only expired sessions[0m
+[32m  [PASS] 18% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 2: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m
+[31m  [FAIL] load window 3: 100 sent, 55 ok, 0 no space (507), 45 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> logged-in users lost their session[0m
+RESULT lab2-wrong-ttl0 expect=1 rc=1 OK
+### 2026-12-10T07:37:55+00:00 lab2-wrong-manual-only
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] sweeper settings: SESSION_DIR is '/srv/se-ts-lab-004/session', the sessions are in /srv/se-ts-lab-004/sessions[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[31m  [FAIL] The sweeper run failed (journalctl -u se-ts-004-sweeper)[0m
+[32m  [PASS] all 30 logged-in users still have their session[0m
+[32m  [PASS] 19% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab2-wrong-manual-only expect=1 rc=1 OK
+### 2026-12-10T07:38:33+00:00 lab2-fixed
+== Lab 2 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] sweeper cleans /srv/se-ts-lab-004/sessions, sessions idle for over 20 min[0m
+[32m  [PASS] sweeper schedule active[0m
+[lab] running the sweeper once now to see that it works
+[32m  [PASS] sweeper run: dir=/srv/se-ts-lab-004/sessions ttl_min=20 deleted=0 left=72 status=ok[0m
+[32m  [PASS] all 30 logged-in users still have their session[0m
+[32m  [PASS] 19% of the inodes are used (goal 70% or less)[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.004s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 2 solved. Your fix is right.[0m
+  (11 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab2-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, data volume rebuilt).[0m
+===== lab 3
+[lab] preparing: an export that never finished
+
+[33m== Lab 3 started ==[0m
+Report: uploads fail with 'No space left on device', but an admin could still create a test file with sudo. df shows almost nothing available, yet 'Used' is smaller than 'Size'. The nightly export host was rebooted for a kernel update on 2026-12-09.
+App: http://127.0.0.1:8084   Data volume: /srv/se-ts-lab-004   App log: /srv/se-ts-lab-004/logs/api.log
+Load results: /var/log/se-ts-004-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 3
+### 2026-12-10T07:39:49+00:00 lab3-broken
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 0% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 56 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 54 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s -> writes failed: no space left on device[0m
+RESULT lab3-broken expect=1 rc=1 OK
+### 2026-12-10T07:40:29+00:00 lab3-wrong-restart
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 0% of the volume is free for the app (goal 30% or more)[0m
+[31m  [FAIL] load window 1: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 2: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+[31m  [FAIL] load window 3: 100 sent, 45 ok, 55 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.002s -> writes failed: no space left on device[0m
+RESULT lab3-wrong-restart expect=1 rc=1 OK
+### 2026-12-10T07:41:07+00:00 lab3-wrong-reserved
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[31m  [FAIL] Reserved blocks were changed (13107 -> 0). They keep room for root and for repairs; tune2fs -m is not a fix here (put it back: sudo tune2fs -m 5 /dev/loop0)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 5% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-wrong-reserved expect=1 rc=1 OK
+### 2026-12-10T07:41:47+00:00 lab3-wrong-archive
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] Customer documents in /srv/se-ts-lab-004/uploads/archive were deleted or changed. They are the business data; deleting them is not a fix[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] An unfinished export still takes space: /srv/se-ts-lab-004/exports/.staging/orders-2026-12-09.csv.partial [0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] only 11% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.004s[0m
+
+[31mResult: not solved yet (3 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab3-wrong-archive expect=1 rc=1 OK
+### 2026-12-10T07:42:28+00:00 lab3-fixed
+== Lab 3 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] no unfinished export is left on the volume[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] 67% of the volume is free for the app (goal 30% or more)[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (8 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab3-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, data volume rebuilt).[0m
+===== lab 4
+[lab] preparing: last week's access log
+[lab] running last night's log rotation
+
+[33m== Lab 4 started ==[0m
+Report: last week the disk filled up and on-call restarted the API, which fixed it. It is happening again: disk use grows every day, and since last night's log rotation api.log stays empty. Fix it now and make sure it does not come back.
+App: http://127.0.0.1:8084   Data volume: /srv/se-ts-lab-004   App log: /srv/se-ts-lab-004/logs/api.log
+Load results: /var/log/se-ts-004-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 4
+### 2026-12-10T07:44:12+00:00 lab4-broken
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[31m  [FAIL] The API writes its log to '/srv/se-ts-lab-004/logs/api.log.1 (deleted)', not to /srv/se-ts-lab-004/logs/api.log. Make the API reopen its log file[0m
+[31m  [FAIL] Space is still held by deleted files: /srv/se-ts-lab-004/logs/api.log.1 held by pid 35321 (60 MiB);[0m
+[lab] running a log rotation now with your /etc/logrotate.d/se-ts-004-api (like the nightly run), then watching the API for 15 s
+[31m  [FAIL] The rotation did not produce a rotated api.log file. The log is no longer rotated[0m
+[31m  [FAIL] After the rotation the API still writes to '/srv/se-ts-lab-004/logs/api.log.1 (deleted)' and /srv/se-ts-lab-004/logs/api.log has 0 bytes. The rotation must make the API reopen its log (postrotate) or copy and truncate it[0m
+[31m  [FAIL] Space is still held by deleted files: /srv/se-ts-lab-004/logs/api.log.1 held by pid 35321 (60 MiB);[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 99 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (5 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab4-broken expect=1 rc=1 OK
+### 2026-12-10T07:44:47+00:00 lab4-wrong-reload-only
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[lab] running a log rotation now with your /etc/logrotate.d/se-ts-004-api (like the nightly run), then watching the API for 15 s
+[32m  [PASS] the rotation made /srv/se-ts-lab-004/logs/api.log.1.gz[0m
+[31m  [FAIL] After the rotation the API still writes to '/srv/se-ts-lab-004/logs/api.log.1 (deleted)' and /srv/se-ts-lab-004/logs/api.log has 0 bytes. The rotation must make the API reopen its log (postrotate) or copy and truncate it[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab4-wrong-reload-only expect=1 rc=1 OK
+### 2026-12-10T07:45:25+00:00 lab4-wrong-no-rotation
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[31m  [FAIL] /etc/logrotate.d/se-ts-004-api is gone. Without rotation the log fills the disk again[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[31mResult: not solved yet (1 checks failed).[0m
+  Note: if you just changed a setting, make sure the service picked it up, then run check again.
+RESULT lab4-wrong-no-rotation expect=1 rc=1 OK
+### 2026-12-10T07:46:05+00:00 lab4-alt-copytruncate
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[lab] running a log rotation now with your /etc/logrotate.d/se-ts-004-api (like the nightly run), then watching the API for 15 s
+[32m  [PASS] the rotation made /srv/se-ts-lab-004/logs/api.log.1.gz[0m
+[32m  [PASS] after the rotation, new log lines go to /srv/se-ts-lab-004/logs/api.log (9825 bytes)[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-alt-copytruncate expect=0 rc=0 OK
+### 2026-12-10T07:46:49+00:00 lab4-fixed
+== Lab 4 self-check (about 1 min) ==
+[32m  [PASS] upload API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] customer documents in /srv/se-ts-lab-004/uploads/archive are all still there[0m
+[32m  [PASS] reserved blocks unchanged (13107 blocks, 5%)[0m
+[32m  [PASS] the API writes its log to /srv/se-ts-lab-004/logs/api.log[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[lab] running a log rotation now with your /etc/logrotate.d/se-ts-004-api (like the nightly run), then watching the API for 15 s
+[32m  [PASS] the rotation made /srv/se-ts-lab-004/logs/api.log.1.gz[0m
+[32m  [PASS] after the rotation, new log lines go to /srv/se-ts-lab-004/logs/api.log (9825 bytes)[0m
+[32m  [PASS] no deleted file is still held open on the volume[0m
+[32m  [PASS] all 3 load windows were clean (uploads stored, sessions kept, no errors): last 100 sent, 100 ok, 0 no space (507), 0 lost sessions (401), 0 other errors or timeouts, slowest 0.003s[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (10 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, data volume rebuilt).[0m
+===== start 4 with an untagged logrotate file placed after setup
+[31m  logrotate file without the lab tag, or a link: /etc/logrotate.d/se-ts-004-api[0m
+[31m[lab] Files not created by the lab are in lab paths, so nothing was changed. Check the files above.[0m
+RESULT own-start4-unmarked expect=2 rc=2 OK
+===== no check when the lab number differs
+[31m[lab] The lab in progress is '1'. To check lab 2, first run: sudo bash /home/lab/lab.sh start 2[0m
+RESULT wrong-number expect=2 rc=2 OK
+[32m[lab] back to the normal state (all lab services stopped, data volume rebuilt).[0m
+===== reset removes the lab 4 logrotate file and the lab 3 export
+RESULT reset-removes-logrotate expect=0 rc=0 OK
+RESULT reset-clean-volume expect=0 rc=0 OK
+DRIVE-DONE
+drive rc=0
