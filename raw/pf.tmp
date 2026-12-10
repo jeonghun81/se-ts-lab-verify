@@ -1,0 +1,2 @@
+[31m  the loopback interface already has a queueing rule (netem 8001:)[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m

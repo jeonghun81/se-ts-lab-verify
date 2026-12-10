@@ -1,0 +1,5 @@
+[lab] installing packages (Ubuntu 26.04.1 LTS)
+[32m[lab] setup done (SE-TS-005 lab en-0.1).[0m
+[lab] 0 packages were installed or changed by this setup (list: /var/lib/se-ts-lab-005/pkgs.changed)
+[lab] cleanup does not remove packages. To get the VM fully back, restore the snapshot.
+setup rc=0

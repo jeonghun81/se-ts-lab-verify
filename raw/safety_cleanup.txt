@@ -1,0 +1,27 @@
+Only these assets created by this lab will be removed (install record: /var/lib/se-ts-lab-005/manifest):
+  - dir /var/lib/se-ts-lab-005
+  - user se-ts-lab-005
+  - dir /opt/se-ts-lab-005
+  - dir /etc/se-ts-lab-005
+  - unit /etc/systemd/system/se-ts-005-net.service
+  - unit /etc/systemd/system/se-ts-005-pricing@.service
+  - unit /etc/systemd/system/se-ts-005-api.service
+  - unit /etc/systemd/system/se-ts-005-load.service
+  - dropin /etc/systemd/system/se-ts-005-pricing@b1.service.d/50-cpu-limit.conf
+  - logname se-ts-005-api
+  - logname se-ts-005-load
+  - net lo
+  - nft inet/se_ts_lab_005
+  - tc lo
+Not removed: installed or upgraded packages (list kept as /root/se-ts-lab-005-pkgs.changed.<time>.txt)
+To get the VM fully back to its earlier state, restore the VM snapshot after the cleanup.
+[32m[lab] Lab assets removed. Packages were left in place.[0m
+cleanup rc=0
+RESULT safety-cleanup-rc OK
+RESULT safety-sentinel-dropin OK (kept)
+RESULT safety-sentinel-net OK (kept)
+ls: cannot access '/root/se-ts-lab-005-pkgs.changed.*.txt': No such file or directory
+## residue (after removing the sentinels)
+none
+RESULT safety-residue OK
+rc=0

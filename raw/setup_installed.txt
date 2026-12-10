@@ -1,0 +1,2 @@
+lab=SE-TS-005 version=en-0.1 os=debian date=2026-12-10T09:22:15+00:00
+SE-TS-005 lab en-0.1

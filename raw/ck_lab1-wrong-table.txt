@@ -1,0 +1,6 @@
+== Lab 1 self-check (about 1 min) ==
+[32m  [PASS] orders API, three pricing nodes and the load generator are running[0m
+[32m  [PASS] all three pricing nodes are in the pool: 10.250.5.11:9105 10.250.5.12:9105 10.250.5.13:9105[0m
+[32m  [PASS] orders API timeouts unchanged (connect 3 s, read 5 s)[0m
+[32m  [PASS] firewall services and other nftables tables unchanged[0m
+[31m  [FAIL] The lab's normal pricing rule 'no SSH on the service addresses' is gone (table inet se_ts_lab_005). Remove only the rule that causes the problem[0m

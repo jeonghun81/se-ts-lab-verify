@@ -1,0 +1,25 @@
+## conflict=dropin setup rc=2
+[31m  unit config already exists: /etc/systemd/system/se-ts-005-pricing@b1.service(.d)[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-dropin OK (stopped, nothing changed)
+## conflict=dangling setup rc=2
+[31m  path is a symlink: /opt/se-ts-lab-005[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-dangling OK (stopped, nothing changed)
+## conflict=statedir setup rc=2
+[31m  log or state path already exists: /var/lib/private/se-ts-005-load[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-statedir OK (stopped, nothing changed)
+## conflict=address setup rc=2
+[31m  address 10.250.5.12 is already in use on this VM[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-address OK (stopped, nothing changed)
+## conflict=nfttable setup rc=2
+[31m  nftables table inet se_ts_lab_005 already exists[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-nfttable OK (stopped, nothing changed)
+## conflict=loqdisc setup rc=2
+[31m  the loopback interface already has a queueing rule (netem 8001:)[0m
+[31m[lab] Conflicts found, so nothing was installed or changed. Run this on a dedicated lab VM.[0m
+RESULT safety-preflight-loqdisc OK (stopped, nothing changed)
+rc=0
