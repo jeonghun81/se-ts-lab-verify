@@ -1,0 +1,69 @@
+name: verify-se-ts-004-en
+on:
+  workflow_dispatch:
+    inputs:
+      vcpu:
+        description: "VM vCPUs (acceptance: 4)"
+        default: "4"
+      rocky_runs:
+        description: "Rocky runs (1-3)"
+        default: "3"
+      ubuntu:
+        description: "Ubuntu reference run (yes/no)"
+        default: "yes"
+permissions:
+  contents: write
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (SE-TS-004 lab.sh en-0.1)
+        run: |
+          cd se-ts-004-en
+          sha256sum lab/lab.sh lab/cleanup.sh lab/tests/test_lab.sh ci/*.sh
+          bash -n lab/lab.sh && shellcheck -S warning lab/lab.sh && echo LINT-OK
+          bash lab/tests/test_lab.sh | tee unit.txt
+          grep -qx "Result: PASS ${UNIT_EXPECT} / FAIL 0" unit.txt || { echo "unit test count differs from ${UNIT_EXPECT} or a test failed"; exit 1; }
+          bash ci/test_gate.sh ci/fixtures/gate_ok | tee gate_test.txt
+          grep -qx "gate test: PASS 12 / FAIL 0" gate_test.txt || { echo "gate self-test failed"; exit 1; }
+        env:
+          UNIT_EXPECT: "64"
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          m='['; for i in $(seq 1 ${{ inputs.rocky_runs }}); do m+="{\"os\":\"rocky\",\"run\":$i},"; done
+          [[ "${{ inputs.ubuntu }}" == yes ]] && m+='{"os":"ubuntu","run":1},'
+          echo "matrix={\"include\":${m%,}]}" >> "$GITHUB_OUTPUT"
+  vm:
+    needs: [unit, plan]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm; nproc; free -g; lscpu | grep 'Model name'
+      - name: Install QEMU
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils
+      - name: Run lab in VM and gate results
+        run: VCPU=${{ inputs.vcpu }} MEM=4096 bash se-ts-004-en/ci/vm.sh ${{ matrix.os }}
+      - name: Save raw results to branch
+        if: always()
+        run: |
+          set -x
+          B=results-se-ts-004-en01-${{ matrix.os }}-r${{ matrix.run }}
+          mkdir -p /tmp/res && cp -r out/raw /tmp/res/ || mkdir -p /tmp/res/raw
+          { echo "run_id=${{ github.run_id }} attempt=${{ github.run_attempt }} commit=${{ github.sha }} os=${{ matrix.os }} run=${{ matrix.run }} vcpu=${{ inputs.vcpu }}"; nproc; lscpu | grep 'Model name'; free -g | head -2; } > /tmp/res/raw/ci_meta.txt || true
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan "$B"; git rm -rqf . ; rm -rf work out
+          cp -r /tmp/res/raw . && git add raw && git commit -qm "SE-TS-004 en-0.1 raw ${{ matrix.os }} r${{ matrix.run }} ${{ github.run_id }}" && git push -f origin "$B"
