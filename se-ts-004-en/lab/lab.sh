@@ -1105,7 +1105,7 @@ success_banner() {
 status() {
   local u
   detect_os
-  echo "$LAB_ID lab v$LAB_VERSION"
+  echo "$LAB_ID lab $LAB_VERSION"
   echo "OS: $OS_PRETTY (family=$OS_FAMILY, target version=$OS_TARGET; acceptance status: see Evidence)"
   if installed; then echo "Installed: $(cat "$STATE_DIR/installed")"; else echo "Installed: no"; fi
   echo "Lab in progress: $(cat "$STATE_DIR/current" 2>/dev/null || echo none)"
@@ -1156,7 +1156,7 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     reset)   reset ;;
     cleanup|restore|uninstall) cleanup "${1:-}" ;;
     status)  status ;;
-    version) echo "$LAB_ID lab v$LAB_VERSION" ;;
+    version) echo "$LAB_ID lab $LAB_VERSION" ;;
     *)       usage; exit 2 ;;
   esac
 fi
