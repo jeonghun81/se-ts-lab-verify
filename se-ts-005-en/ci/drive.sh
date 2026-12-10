@@ -11,18 +11,25 @@ ck(){ # ck LABEL LAB_NUMBER EXPECTED (0=Success, 1=FAIL)
   local v=NG; [[ $rc == "$3" ]] && v=OK; echo "RESULT $1 expect=$3 rc=$rc $v" | tee -a results.txt; }
 summ(){ # per node over the last N seconds of upstream.log: calls, ok, errors, p50/p99/max total_s
   awk -v t="$(date -d "-${1:-30} sec" +%Y-%m-%dT%H:%M:%S)" '$1>=t { for(i=2;i<=NF;i++){split($i,kv,"="); v[kv[1]]=kv[2]}
-    n=v["node"]; c[n]++; if(v["status"]=="200") ok[n]++; else er[n" "v["error"]]++; tt[n]=tt[n] " " v["total_s"]; cn[n]=cn[n] " " v["connect_s"]; fb[n]=fb[n] " " v["ttfb_s"] }
-    END { for(n in c){ printf "%s calls=%d ok=%d\n", n, c[n], ok[n] } for(k in er) printf "  errors %s x%d\n", k, er[k] }' "$UL" | sort; }
-ev(){ # one bundle of evidence, as a student would collect it
-  echo "## $(date -Is) $1"
+    n=v["node"]; c[n]++; if(v["status"]=="200") ok[n]++; else er[n" "v["error"]]++; tt[n]=tt[n] " " v["total_s"]; cn[n]=cn[n] " " v["connect_s"]; fb[n]=fb[n] " " v["ttfb_s"]
+    if(v["ttfb_s"]!="-"){ ft[n]+=v["ttfb_s"]; fn[n]++; if(v["ttfb_s"]+0>fm[n]+0) fm[n]=v["ttfb_s"] } if(v["total_s"]+0>tm[n]+0) tm[n]=v["total_s"] }
+    END { for(n in c){ printf "%s calls=%d ok=%d avg_ttfb_s=%.3f max_ttfb_s=%.3f max_total_s=%.3f\n", n, c[n], ok[n], (fn[n]?ft[n]/fn[n]:0), fm[n], tm[n] } for(k in er) printf "  errors %s x%d\n", k, er[k] }' "$UL" | sort; }
+summ2(){ # per node and path over the last N seconds: calls, avg and max total_s
+  awk -v t="$(date -d "-${1:-30} sec" +%Y-%m-%dT%H:%M:%S)" '$1>=t { for(i=2;i<=NF;i++){split($i,kv,"="); v[kv[1]]=kv[2]}
+    k=v["node"] " " v["path"]; c[k]++; s[k]+=v["total_s"]; if(v["total_s"]+0>m[k]+0) m[k]=v["total_s"] }
+    END { for(k in c) printf "%s calls=%d avg_total_s=%.3f max_total_s=%.3f\n", k, c[k], s[k]/c[k], m[k] }' "$UL" | sort; }
+ev(){ # one bundle of evidence, as a student would collect it (ev LABEL NODE_IP)
+  local ip=${2:-10.250.5.13}; echo "## $(date -Is) $1"
   echo '$ tail -3 load.log'; tail -3 $LL
   echo "\$ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '...' http://127.0.0.1:8085/api/v1/quote; done"
   for i in 1 2 3 4 5 6; do curl -s -o /dev/null -m 10 -w "$W" http://127.0.0.1:8085/api/v1/quote; done
   echo '$ tail -6 upstream.log'; tail -6 $UL
   echo '$ per node, last 30 s of upstream.log'; summ 30
+  echo '$ per node and path, last 30 s'; summ2 30
   for n in 11 12 13; do
     for p in health price catalog; do echo -n "\$ curl -w ... http://10.250.5.$n:9105/$p  ->  "; curl -s -o /dev/null --connect-timeout 3 -m 10 -w "$W" "http://10.250.5.$n:9105/$p"; echo " rc=$?"; done
   done
+  for n in 11 12 13; do for i in 1 2 3; do echo -n "\$ catalog x3 10.250.5.$n -> "; curl -s -o /dev/null -m 10 -w "$W" "http://10.250.5.$n:9105/catalog"; done; done
   echo '$ ss -tan state syn-sent'; ss -tan state syn-sent
   echo '$ ss -ltn sport = :9105'; ss -ltn 'sport = :9105'
   echo '$ ss -tn dst 10.250.5.0/24 | head'; ss -tn dst 10.250.5.0/24 | head -8
@@ -33,8 +40,8 @@ ev(){ # one bundle of evidence, as a student would collect it
   echo '$ systemctl cat se-ts-005-pricing@b1'; systemctl cat se-ts-005-pricing@b1 2>&1 | tail -6
   echo "\$ cat $E/pricing-b2.env"; cat $E/pricing-b2.env; echo "\$ cat $E/pricing_pool"; cat $E/pricing_pool
   echo '$ top -b -n 1 | head -12'; top -b -n 1 -w 120 | head -12
-  echo '$ timeout 6 tcpdump -ni lo -c 8 host 10.250.5.13 and port 9105'; timeout 6 tcpdump -ni lo -c 8 host 10.250.5.13 and port 9105 2>&1
-  echo '$ nc -vz -w 3 10.250.5.12 9105'; nc -vz -w 3 10.250.5.12 9105 2>&1
+  echo "\$ timeout 6 tcpdump -nni lo -c 8 host $ip and port 9105"; timeout 6 tcpdump -nni lo -c 8 host "$ip" and port 9105 2>&1
+  echo "\$ nc -vz -w 3 $ip 9105"; nc -vz -w 3 "$ip" 9105 2>&1
 }
 pool_without(){ cp $E/pricing_pool /root/pool.bak; grep -v "$1" /root/pool.bak > $E/pricing_pool; }
 pool_back(){ cp /root/pool.bak $E/pricing_pool; rm -f /root/pool.bak; }
@@ -60,7 +67,7 @@ for n in 1 2 3 4; do
       h=$(nft -a list chain $T input | awk '/OPS-3171/{print $NF}'); echo "deleting rule handle $h"; nft delete rule $T input handle "$h"
       sleep 3; ck "lab1-fixed" 1 0
       ev "lab1 fixed" > lab1_fixed.txt 2>&1 ;;
-   2) sleep 40; ev "lab2 broken" > lab2_broken.txt 2>&1
+   2) sleep 40; ev "lab2 broken" 10.250.5.12 > lab2_broken.txt 2>&1
       ck "lab2-broken" 2 1
       # wrong fix 1: take b2 out of the pool
       pool_without 10.250.5.12; sleep 3; ck "lab2-wrong-pool" 2 1; pool_back
@@ -70,8 +77,8 @@ for n in 1 2 3 4; do
       sed -i 's/^LISTEN_ADDR=.*/LISTEN_ADDR=10.250.5.12/' $E/pricing-b2.env; ck "lab2-wrong-no-restart" 2 1
       # right fix: restart b2 so it listens on its service address
       systemctl restart se-ts-005-pricing@b2; sleep 3; ck "lab2-fixed" 2 0
-      ev "lab2 fixed" > lab2_fixed.txt 2>&1 ;;
-   3) sleep 70; ev "lab3 broken" > lab3_broken.txt 2>&1
+      ev "lab2 fixed" 10.250.5.12 > lab2_fixed.txt 2>&1 ;;
+   3) sleep 70; ev "lab3 broken" 10.250.5.11 > lab3_broken.txt 2>&1
       { for i in 1 2 3; do grep -h 'nr_throttled\|throttled_usec\|nr_periods' "/sys/fs/cgroup/system.slice/system-se\\x2dts\\x2d005\\x2dpricing.slice/se-ts-005-pricing@b$i.service/cpu.stat" 2>&1 | sed "s/^/b$i /"; done
         echo '$ systemctl status se-ts-005-pricing@b1 | head -12'; systemctl status se-ts-005-pricing@b1 --no-pager 2>&1 | head -12
         echo '$ ls /etc/systemd/system/se-ts-005-pricing@b1.service.d'; ls -l /etc/systemd/system/se-ts-005-pricing@b1.service.d; cat $DI; } > lab3_cgroup_broken.txt 2>&1
@@ -85,7 +92,7 @@ for n in 1 2 3 4; do
       pool_without 10.250.5.11; sleep 3; ck "lab3-wrong-pool" 3 1; pool_back
       # right fix: remove the drop-in that was meant for the batch job, reload, restart b1
       rm -f $DI; systemctl daemon-reload; systemctl restart se-ts-005-pricing@b1; sleep 3; ck "lab3-fixed" 3 0
-      ev "lab3 fixed" > lab3_fixed.txt 2>&1 ;;
+      ev "lab3 fixed" 10.250.5.11 > lab3_fixed.txt 2>&1 ;;
    4) sleep 40; ev "lab4 broken" > lab4_broken.txt 2>&1
       ck "lab4-broken" 4 1
       # wrong fix 1: restart pricing b3

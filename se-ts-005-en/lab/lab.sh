@@ -849,13 +849,13 @@ start() {
       mkdir -p "$DROPIN_DIR"
       cat > "$DROPIN" <<EOF
 # $LAB_TAG
-# OPS-3180 (2026-12-09): cap the nightly batch job at 5% CPU
+# OPS-3180 (2026-12-09): cap the nightly batch job at 12% CPU
 [Service]
-CPUQuota=5%
+CPUQuota=12%
 EOF
       systemctl daemon-reload
       start_services
-      MSG="Report: some order requests get slower and slower, and some end with 504 after 5 seconds. Nothing was deployed today. Last night the platform team changed CPU limits for a batch job (ticket OPS-3180)."
+      MSG="Report: some order requests take a second or more instead of about 20 ms; the others are fast. Nothing was deployed today. Last night the platform team changed CPU limits for a batch job (ticket OPS-3180)."
       ;;
     4)
       start_services
