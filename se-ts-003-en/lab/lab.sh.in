@@ -679,7 +679,7 @@ MemoryHigh=${LAB3_HIGH:-256M}
 EOF
       systemctl daemon-reload
       systemctl start se-ts-003-api se-ts-003-load
-      MSG="Report: the order API is slow and freezes now and then. The disk looks busy. CPU usage looks low."
+      MSG="Report: the order API has become very slow and many requests time out. The data disk looks busy. CPU usage looks low."
       ;;
     4)
       sed -i 's/^AUDIT_MODE=.*/AUDIT_MODE=sync/' "$ETC_DIR/api.env"

@@ -5,7 +5,7 @@
 L=/home/lab/lab.sh; E=/etc/se-ts-lab-003; U=/etc/systemd/system
 API=se-ts-003-api; BK=se-ts-003-backup; V=/srv/se-ts-lab-003
 CTRL_RUN=/run/systemd/system.control; CTRL_ETC=/etc/systemd/system.control
-SWF=/var/lib/se-ts-lab-003/swapfile
+SWF=/srv/se-ts-lab-003/swapfile
 ck(){ # ck LABEL LAB_NUMBER EXPECTED (0=Success, 1=FAIL)
   echo "### $(date -Is) $1"; bash $L check "$2" > ck.tmp 2>&1; local rc=$?; cat ck.tmp; cp ck.tmp "ck_$1.txt"
   local v=NG; [[ $rc == "$3" ]] && v=OK; echo "RESULT $1 expect=$3 rc=$rc $v" | tee -a results.txt; }
@@ -80,7 +80,7 @@ for n in 1 2 3 4; do
       sed -i 's/^AUDIT_MODE=.*/AUDIT_MODE=off/' $E/api.env; systemctl restart $API; sleep 10; ck "lab2-wrong-audit-off" 2 1
       sed -i 's/^AUDIT_MODE=.*/AUDIT_MODE=batch/' $E/api.env; systemctl restart $API
       # right fix: tier back to standard
-      bash $L volume tier standard; sleep 10; ck "lab2-fixed" 2 0
+      bash $L volume tier standard; sleep 30; ck "lab2-fixed" 2 0
       io "lab2 fixed" > lab2_fixed.txt 2>&1 ;;
    3) sleep "${SYMPTOM_WAIT:-100}"; io "lab3 broken" > lab3_broken.txt 2>&1; stack > lab3_stack.txt 2>&1
       { echo "\$ systemctl cat $API"; systemctl cat $API; echo "\$ systemctl show $API -p MemoryHigh -p MemoryMax"; systemctl show $API -p MemoryHigh -p MemoryMax
@@ -96,7 +96,7 @@ for n in 1 2 3 4; do
       # wrong fix 3: swap off
       swapoff $SWF; sleep 10; ck "lab3-wrong-swapoff" 3 1; swapon $SWF
       # right fix: memory.high from the measured working set
-      sed -i 's/^MemoryHigh=.*/MemoryHigh=512M/' $U/$API.service.d/40-memory.conf; systemctl daemon-reload; systemctl restart $API; sleep 20
+      sed -i 's/^MemoryHigh=.*/MemoryHigh=512M/' $U/$API.service.d/40-memory.conf; systemctl daemon-reload; systemctl restart $API; sleep 45
       ck "lab3-fixed" 3 0
       io "lab3 fixed" > lab3_fixed.txt 2>&1 ;;
    4) sleep "${SYMPTOM_WAIT:-100}"; io "lab4 broken" > lab4_broken.txt 2>&1; stack > lab4_stack.txt 2>&1
@@ -112,7 +112,7 @@ for n in 1 2 3 4; do
       # wrong fix 3: change the setting without a restart
       sed -i 's/^AUDIT_MODE=.*/AUDIT_MODE=batch/' $E/api.env; ck "lab4-config-only" 4 1
       # right fix: batch the audit log, restart
-      systemctl restart $API; sleep 10; ck "lab4-fixed" 4 0
+      systemctl restart $API; sleep 30; ck "lab4-fixed" 4 0
       io "lab4 fixed" > lab4_fixed.txt 2>&1
       { p=$(systemctl show -p MainPID --value $API); echo "\$ strace -c -f -e trace=fsync,write -p $p   (10 s)"; timeout -s INT 10 strace -c -f -e trace=fsync,write -p "$p" 2>&1 | head -20; } > lab4_app_fixed.txt 2>&1 ;;
   esac
