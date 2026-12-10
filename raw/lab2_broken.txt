@@ -1,0 +1,61 @@
+## 2026-12-10T07:36:15+00:00 lab2 broken
+$ df -h /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      239M   75M  147M  34% /srv/se-ts-lab-004
+$ df -i /srv/se-ts-lab-004
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+/dev/loop0       4096  4096     0  100% /srv/se-ts-lab-004
+$ df -hT /
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda1      ext4   19G  2.2G   17G  12% /
+$ du -xh --max-depth=1 /srv/se-ts-lab-004 | sort -h
+4.0K	/srv/se-ts-lab-004/exports
+16K	/srv/se-ts-lab-004/lost+found
+2.2M	/srv/se-ts-lab-004/logs
+14M	/srv/se-ts-lab-004/sessions
+59M	/srv/se-ts-lab-004/uploads
+75M	/srv/se-ts-lab-004
+$ du -sh /srv/se-ts-lab-004
+75M	/srv/se-ts-lab-004
+$ lsof +L1
+COMMAND  PID USER  FD   TYPE DEVICE SIZE/OFF NLINK  NODE NAME
+$ ls -la /srv/se-ts-lab-004/logs
+total 2256
+drwxr-xr-x 2 se-ts-lab-004 se-ts-lab-004    4096 Dec 10 07:34 .
+drwxr-xr-x 7 root          root             4096 Dec 10 07:34 ..
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 2301406 Dec 10 07:36 api.log
+$ ls -l /proc/13457/fd
+total 0
+lr-x------  1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 0 -> /dev/null
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 1 -> socket:[48730]
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 2 -> socket:[48730]
+l-wx------  1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 3 -> /srv/se-ts-lab-004/logs/api.log
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:34 4 -> socket:[48732]
+$ tail -3 /srv/se-ts-lab-004/logs/api.log
+2026-12-10T07:36:15 ERROR upload write failed: [Errno 28] No space left on device: '/srv/se-ts-lab-004/uploads/inbox/87d72730e428433690988c374cdd78cb.part'
+2026-12-10T07:36:15 127.0.0.1 "POST /api/v1/upload" 507 36 0.3ms err=28
+2026-12-10T07:36:15 127.0.0.1 "POST /api/v1/session" 200 62 0.5ms
+$ tail -4 load.log
+epoch=1796888140 window_s=10.0 target_rps=10 offered=100 sent=100 ok=45 nospace=56 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.002 max_s=0.002
+epoch=1796888150 window_s=10.0 target_rps=10 offered=100 sent=100 ok=45 nospace=55 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.004 max_s=0.004
+epoch=1796888160 window_s=10.0 target_rps=10 offered=100 sent=100 ok=45 nospace=55 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.004 max_s=0.004
+epoch=1796888170 window_s=10.0 target_rps=10 offered=100 sent=100 ok=45 nospace=55 lost=0 error=0 timeout=0 skipped=0 inflight=0 p99_s=0.002 max_s=0.002
+$ curl -s -X POST --data-binary @/etc/os-release http://127.0.0.1:8084/api/v1/upload
+{"error": "No space left on device"}
+$ sudo -u se-ts-lab-004 dd if=/dev/zero of=/srv/se-ts-lab-004/uploads/inbox/test.bin bs=64k count=1
+dd: failed to open '/srv/se-ts-lab-004/uploads/inbox/test.bin': No space left on device
+$ sudo dd if=/dev/zero of=/srv/se-ts-lab-004/root-test.bin bs=64k count=1
+dd: failed to open '/srv/se-ts-lab-004/root-test.bin': No space left on device
+$ tune2fs -l /dev/loop0 | grep -E 'Block count|Reserved block count|Free blocks|Block size|Inode count|Free inodes'
+Inode count:              4096
+Block count:              65536
+Reserved block count:     3276
+Free blocks:              61076
+Free inodes:              4084
+Block size:               4096
+$ findmnt -T /srv/se-ts-lab-004
+TARGET             SOURCE     FSTYPE OPTIONS
+/srv/se-ts-lab-004 /dev/loop0 ext4   rw,noatime
+$ losetup -l
+NAME       SIZELIMIT OFFSET AUTOCLEAR RO BACK-FILE                              DIO LOG-SEC
+/dev/loop0         0      0         0  0 /var/lib/se-ts-lab-004/data-volume.img   0     512

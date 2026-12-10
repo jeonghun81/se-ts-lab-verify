@@ -1,0 +1,5 @@
+tune2fs 1.47.2 (1-Jan-2025)
+Setting reserved blocks percentage to 0% (0 blocks)
+tune2fs 1.47.2 (1-Jan-2025)
+Setting reserved blocks percentage to 5% (3276 blocks)
+Reserved block count:     3276

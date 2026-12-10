@@ -1,0 +1,63 @@
+## 2026-12-10T07:44:19+00:00 lab4 broken
+$ df -h /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      239M  135M   86M  62% /srv/se-ts-lab-004
+$ df -i /srv/se-ts-lab-004
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+/dev/loop0       4096   771  3325   19% /srv/se-ts-lab-004
+$ df -hT /
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda1      ext4   19G  2.3G   16G  13% /
+$ du -xh --max-depth=1 /srv/se-ts-lab-004 | sort -h
+4.0K	/srv/se-ts-lab-004/exports
+16K	/srv/se-ts-lab-004/lost+found
+204K	/srv/se-ts-lab-004/sessions
+13M	/srv/se-ts-lab-004/logs
+62M	/srv/se-ts-lab-004/uploads
+75M	/srv/se-ts-lab-004
+$ du -sh /srv/se-ts-lab-004
+75M	/srv/se-ts-lab-004
+$ lsof +L1
+COMMAND   PID          USER  FD   TYPE DEVICE SIZE/OFF NLINK  NODE NAME
+python3 34682 se-ts-lab-004   3w   REG    7,0 63034373     0   646 /srv/se-ts-lab-004/logs/api.log.1 (deleted)
+$ ls -la /srv/se-ts-lab-004/logs
+total 13048
+drwxr-xr-x 2 se-ts-lab-004 se-ts-lab-004     4096 Dec 10 07:43 .
+drwxr-xr-x 7 root          root              4096 Dec 10 07:43 ..
+-rw-r----- 1 se-ts-lab-004 se-ts-lab-004        0 Dec 10 07:43 api.log
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 13351078 Dec 10 07:43 api.log.1.gz
+$ ls -l /proc/34682/fd
+total 0
+lr-x------  1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:43 0 -> /dev/null
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:43 1 -> socket:[89620]
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:43 2 -> socket:[89620]
+l-wx------  1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:43 3 -> /srv/se-ts-lab-004/logs/api.log.1 (deleted)
+lrwx------+ 1 se-ts-lab-004 se-ts-lab-004 64 Dec 10 07:43 4 -> socket:[89622]
+$ tail -3 /srv/se-ts-lab-004/logs/api.log
+$ tail -4 load.log
+epoch=1796888630 window_s=10.0 target_rps=10 offered=101 sent=101 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=1 p99_s=0.010 max_s=0.010
+epoch=1796888640 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=1 p99_s=0.003 max_s=0.003
+epoch=1796888650 window_s=10.0 target_rps=10 offered=100 sent=100 ok=100 nospace=0 lost=0 error=0 timeout=0 skipped=0 inflight=1 p99_s=0.003 max_s=0.003
+$ curl -s -X POST --data-binary @/etc/os-release http://127.0.0.1:8084/api/v1/upload
+{"id": "15063ec395024584acb21861824bb814", "bytes": 410}
+$ sudo -u se-ts-lab-004 dd if=/dev/zero of=/srv/se-ts-lab-004/uploads/inbox/test.bin bs=64k count=1
+1+0 records in
+1+0 records out
+65536 bytes (66 kB, 64 KiB) copied, 0.000200898 s, 66 MB/s
+$ sudo dd if=/dev/zero of=/srv/se-ts-lab-004/root-test.bin bs=64k count=1
+1+0 records in
+1+0 records out
+65536 bytes (66 kB, 64 KiB) copied, 0.000222182 s, 66 MB/s
+$ tune2fs -l /dev/loop0 | grep -E 'Block count|Reserved block count|Free blocks|Block size|Inode count|Free inodes'
+Inode count:              4096
+Block count:              65536
+Reserved block count:     3276
+Free blocks:              61076
+Free inodes:              4084
+Block size:               4096
+$ findmnt -T /srv/se-ts-lab-004
+TARGET             SOURCE     FSTYPE OPTIONS
+/srv/se-ts-lab-004 /dev/loop0 ext4   rw,noatime
+$ losetup -l
+NAME       SIZELIMIT OFFSET AUTOCLEAR RO BACK-FILE                              DIO LOG-SEC
+/dev/loop0         0      0         0  0 /var/lib/se-ts-lab-004/data-volume.img   0     512

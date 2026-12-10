@@ -1,0 +1,25 @@
+[lab] installing packages (Ubuntu 26.04.1 LTS)
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ /etc/needrestart/restart.d/systemd-user
+ systemctl restart multipathd.service packagekit.service polkit.service rsyslog.service systemd-networkd.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ systemctl restart getty@tty1.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart unattended-upgrades.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[32m[lab] setup done (SE-TS-004 lab en-0.1).[0m
+[lab] 15 packages were installed or changed by this setup (list: /var/lib/se-ts-lab-004/pkgs.changed)
+[lab] cleanup does not remove packages. To get the VM fully back, restore the snapshot.
+setup rc=0

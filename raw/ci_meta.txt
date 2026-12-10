@@ -1,0 +1,5 @@
+run_id=48496261773 attempt=1 commit=053c4c865e0594b3623b241199b6123308a3c0f7 os=ubuntu run=1 vcpu=4
+4
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+               total        used        free      shared  buff/cache   available
+Mem:              15           2           9           0           4          12

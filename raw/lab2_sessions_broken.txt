@@ -1,0 +1,47 @@
+$ find /srv/se-ts-lab-004/sessions -type f | wc -l
+3477
+$ find /srv/se-ts-lab-004/sessions -type f -mmin +20 | wc -l
+3447
+$ ls -lt /srv/se-ts-lab-004/sessions | tail -3
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 43 Nov 26 08:05 sess_4adbf49800bb992d51213719526f3405
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 43 Nov 26 08:03 sess_262ea4156a80b076f5d2f5af461db961
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 43 Nov 26 07:35 sess_6d0227c25ffd3d40773c2b1ad72f537c
+$ find /srv/se-ts-lab-004 -xdev -type f | cut -d/ -f4 | sort | uniq -c | sort -n
+      1 logs
+    600 uploads
+   3477 sessions
+$ systemctl list-timers se-ts-004-sweeper.timer
+NEXT                        LEFT LAST                         PASSED UNIT                    ACTIVATES
+Thu 2026-12-10 07:36:21 UTC   5s Thu 2026-12-10 07:35:21 UTC 54s ago se-ts-004-sweeper.timer se-ts-004-sweeper.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+$ systemctl status se-ts-004-sweeper --no-pager
+× se-ts-004-sweeper.service - SE-TS-004 lab session sweeper (training only)
+     Loaded: loaded (/etc/systemd/system/se-ts-004-sweeper.service; static)
+     Active: failed (Result: exit-code) since Thu 2026-12-10 07:35:21 UTC; 54s ago
+ Invocation: c8cbae6048bf42d9953ffcf42c0ff7ac
+TriggeredBy: ● se-ts-004-sweeper.timer
+    Process: 13881 ExecStart=/opt/se-ts-lab-004/session_sweeper.sh (code=exited, status=1/FAILURE)
+   Main PID: 13881 (code=exited, status=1/FAILURE)
+   Mem peak: 3.3M
+        CPU: 26ms
+
+Dec 10 07:35:21 lab-ubuntu systemd[1]: Starting se-ts-004-sweeper.service - SE-TS-004 lab session sweeper (training only)...
+Dec 10 07:35:21 lab-ubuntu session_sweeper.sh[13881]: find: ‘/srv/se-ts-lab-004/session’: No such file or directory
+$ journalctl -u se-ts-004-sweeper -n 6
+Dec 10 07:34:45 lab-ubuntu systemd[1]: Finished se-ts-004-sweeper.service - SE-TS-004 lab session sweeper (training only).
+Dec 10 07:35:21 lab-ubuntu systemd[1]: Starting se-ts-004-sweeper.service - SE-TS-004 lab session sweeper (training only)...
+Dec 10 07:35:21 lab-ubuntu session_sweeper.sh[13881]: find: ‘/srv/se-ts-lab-004/session’: No such file or directory
+Dec 10 07:35:21 lab-ubuntu systemd[1]: se-ts-004-sweeper.service: Main process exited, code=exited, status=1/FAILURE
+Dec 10 07:35:21 lab-ubuntu systemd[1]: se-ts-004-sweeper.service: Failed with result 'exit-code'.
+Dec 10 07:35:21 lab-ubuntu systemd[1]: Failed to start se-ts-004-sweeper.service - SE-TS-004 lab session sweeper (training only).
+$ tail -2 sweeper.log
+epoch=1796888121 dir=/srv/se-ts-lab-004/session ttl_min=20 deleted=0 status=error reason="find: ‘/srv/se-ts-lab-004/session’: No such file or directory"
+$ cat /etc/se-ts-lab-004/sweeper.env
+# session sweeper settings (read at every run, no restart needed)
+# SESSION_DIR    : where the API keeps one file per login session
+# SESSION_TTL_MIN: delete sessions nobody used for this many minutes (session lifetime: 20 min)
+# (storage layout change 2026-12-01, ticket OPS-3107: data moved from /var/lib/upload-api to /srv/se-ts-lab-004)
+SESSION_DIR=/srv/se-ts-lab-004/session
+SESSION_TTL_MIN=20

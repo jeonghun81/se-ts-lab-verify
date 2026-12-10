@@ -1,0 +1,3 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      239M   61M  160M  28% /srv/se-ts-lab-004
+/srv/se-ts-lab-004/exports

@@ -1,0 +1,27 @@
+$ cat /etc/logrotate.d/se-ts-004-api
+# SE-TS-004 lab: upload API access log (added by ticket OPS-3150, copied from the report service's file)
+/srv/se-ts-lab-004/logs/api.log {
+    daily
+    rotate 7
+    create 0640 se-ts-lab-004 se-ts-lab-004
+    compress
+    missingok
+    notifempty
+    postrotate
+        systemctl reload se-ts-004-api >/dev/null 2>&1 || true
+    endscript
+}
+$ ls -la /srv/se-ts-lab-004/logs
+total 13084
+drwxr-xr-x 2 se-ts-lab-004 se-ts-lab-004     4096 Dec 10 07:47 .
+drwxr-xr-x 7 root          root              4096 Dec 10 07:44 ..
+-rw-r----- 1 se-ts-lab-004 se-ts-lab-004    20501 Dec 10 07:47 api.log
+-rw-r----- 1 se-ts-lab-004 se-ts-lab-004     1120 Dec 10 07:47 api.log.1.gz
+-rw-r----- 1 se-ts-lab-004 se-ts-lab-004     1172 Dec 10 07:46 api.log.2.gz
+-rw-r----- 1 se-ts-lab-004 se-ts-lab-004      269 Dec 10 07:45 api.log.3.gz
+-rw-r--r-- 1 se-ts-lab-004 se-ts-lab-004 13351078 Dec 10 07:43 api.log.4.gz
+$ lsof +L1
+COMMAND  PID USER  FD   TYPE DEVICE SIZE/OFF NLINK  NODE NAME
+$ df -h /srv/se-ts-lab-004
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0      239M   76M  146M  35% /srv/se-ts-lab-004
