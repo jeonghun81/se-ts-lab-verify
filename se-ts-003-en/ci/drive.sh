@@ -56,8 +56,8 @@ for n in 1 2 3 4; do
       sleep "${SYMPTOM_WAIT:-60}"; tail -20 /var/log/se-ts-003-load/load.log > lab1_load_broken.txt; cat /var/log/se-ts-003-backup/backup.log > lab1_backuplog.txt
       ck "lab1-broken" 1 1
       D=$U/$BK.service.d; mkdir -p "$D"
-      # wrong fix 1: idle I/O priority (ionice) for the backup; the device scheduler is none
-      printf '[Service]\nIOSchedulingClass=idle\n' > "$D/50-ionice.conf"; systemctl daemon-reload; ck "lab1-wrong-ionice" 1 1; rm -f "${D:?}/50-ionice.conf"
+      # alternative fix: idle I/O priority for the backup. Works here because the volume uses mq-deadline, which honors I/O priority
+      printf '[Service]\nIOSchedulingClass=idle\n' > "$D/50-ionice.conf"; systemctl daemon-reload; ck "lab1-alt-ionice" 1 0; rm -f "${D:?}/50-ionice.conf"
       # wrong fix 2: low IOWeight for the backup
       printf '[Service]\nIOWeight=10\n' > "$D/50-ioweight.conf"; systemctl daemon-reload; ck "lab1-wrong-ioweight" 1 1; rm -f "${D:?}/50-ioweight.conf"
       systemctl daemon-reload

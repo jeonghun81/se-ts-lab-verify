@@ -1,5 +1,5 @@
 RESULT lab1-broken expect=1 rc=1 OK
-RESULT lab1-wrong-ionice expect=1 rc=1 OK
+RESULT lab1-alt-ionice expect=0 rc=0 OK
 RESULT lab1-wrong-ioweight expect=1 rc=1 OK
 RESULT lab1-wrong-stop-timer expect=1 rc=1 OK
 RESULT lab1-wrong-tier expect=1 rc=1 OK

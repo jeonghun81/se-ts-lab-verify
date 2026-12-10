@@ -1,7 +1,7 @@
 #!/bin/bash
 # gate.sh self-test: good raw must pass; NG, missing, duplicate, extra and rc failures must all fail
 # Usage: bash test_gate.sh <good raw directory>
-G=$(dirname "$0")/gate.sh; SRC=$1; pass=0; fail=0
+G=$(dirname "$0")/gate.sh; SRC=${1:?usage: test_gate.sh <good raw directory>}; [[ -f $SRC/results.txt ]] || { echo "no results.txt in $SRC"; exit 2; }; pass=0; fail=0
 t() { local name=$1 want=$2 d; d=$(mktemp -d); cp -r "$SRC"/. "$d"; eval "$3"; bash "$G" "$d" >/dev/null; local rc=$?
   if [[ $rc -eq $want ]]; then pass=$((pass+1)); echo "PASS $name"; else fail=$((fail+1)); echo "FAIL $name (rc=$rc)"; fi; rm -rf "$d"; }
 t ok 0 ':'

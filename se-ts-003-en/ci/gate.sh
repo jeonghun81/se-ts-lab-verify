@@ -4,7 +4,7 @@
 R=${1:-out/raw}; bad=0
 EXPECT=(
   safety-preflight-dropin safety-preflight-dangling safety-preflight-statedir safety-preflight-unmarked40 safety-preflight-link40 safety-preflight-volmnt
-  lab1-broken lab1-wrong-ionice lab1-wrong-ioweight lab1-wrong-stop-timer lab1-wrong-tier lab1-fixed
+  lab1-broken lab1-alt-ionice lab1-wrong-ioweight lab1-wrong-stop-timer lab1-wrong-tier lab1-fixed
   lab2-broken lab2-wrong-restart lab2-wrong-audit-off lab2-fixed
   lab3-broken lab3-wrong-tier lab3-wrong-unlimited lab3-wrong-swapoff lab3-fixed
   lab4-broken lab4-wrong-audit-off lab4-wrong-tier lab4-config-only lab4-fixed
