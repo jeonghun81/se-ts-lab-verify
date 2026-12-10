@@ -985,7 +985,7 @@ check_load_health() {   # check_load_health MIN_WINDOWS SINCE_EPOCH
   cmd=$(running_cmdline se-ts-004-load || true); cmd=" ${cmd% } "
   if [[ $cmd != *" $want "* ]]; then ng "The running load generator has different arguments (expected: $want). Undo the change and restart se-ts-004-load"; return; fi
   [[ $want =~ --rps\ ([0-9.]+) ]] && wrps=${BASH_REMATCH[1]}
-  lines=$(awk -v t="$since" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null || true)
+  lines=$(awk -v t="$since" -F'[= ]' '$1=="epoch" && $3=="window_s" && $2-$4>=t' "$LOAD_LOG" 2>/dev/null || true)
   if [[ $(grep -c . <<< "$lines") -lt $need ]]; then ng "Only $(grep -c . <<< "$lines") load windows were logged during the check (${need} needed, $LOAD_LOG)"; return; fi
   while read -r l; do
     [[ -n $l ]] || continue
@@ -997,7 +997,7 @@ check_load_health() {   # check_load_health MIN_WINDOWS SINCE_EPOCH
 wait_windows() {   # wait until N load windows were logged after epoch T
   local n="$1" t="$2" end=$(( $(date +%s) + ${3:-60} ))
   while (( $(date +%s) < end )); do
-    [[ $(awk -v t="$t" -F'[= ]' '$1=="epoch" && $2>t' "$LOAD_LOG" 2>/dev/null | wc -l) -ge $n ]] && return 0
+    [[ $(awk -v t="$t" -F'[= ]' '$1=="epoch" && $3=="window_s" && $2-$4>=t' "$LOAD_LOG" 2>/dev/null | wc -l) -ge $n ]] && return 0
     sleep 2
   done
   return 1
