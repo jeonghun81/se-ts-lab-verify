@@ -850,8 +850,8 @@ prepare_baseline() {
   if lab_owned_file "$LOGROTATE_CONF" || [[ -L $LOGROTATE_CONF ]]; then rm -f "$LOGROTATE_CONF"; fi
   [[ -e $LOGROTATE_CONF ]] && die "$LOGROTATE_CONF was rewritten without the lab tag. Move it away (it is the lab's file), then run this again."
   vol_fresh
-  : > "$LOAD_LOG" 2>/dev/null || true
-  : > "$SWEEP_LOG" 2>/dev/null || true
+  { : > "$LOAD_LOG"; } 2>/dev/null || true     # the log dirs exist only after the first start
+  { : > "$SWEEP_LOG"; } 2>/dev/null || true
   rm -f "$STATE_DIR/logrotate.state" "$STATE_DIR/check.state"
   for u in "${UNITS[@]}"; do systemctl reset-failed "$u.service" >/dev/null 2>&1 || true; done
 }
@@ -881,7 +881,7 @@ start() {
       start_services
       sleep 2
       rm -f "$API_LOG"    # on-call removed the big log to free space (ticket OPS-3122)
-      MSG="Report: uploads and logins fail with 'No space left on device'. Yesterday on-call deleted the 160 MB api.log to free space (ticket OPS-3122), but the disk alert is still red."
+      MSG="Report: uploads and logins fail with 'No space left on device'. Yesterday on-call deleted the 170 MB api.log to free space (ticket OPS-3122), but the disk alert is still red."
       ;;
     2)
       write_sweeper_env "$VOL_MNT/session" "(storage layout change 2026-12-01, ticket OPS-3107: data moved from /var/lib/upload-api to $VOL_MNT)"
