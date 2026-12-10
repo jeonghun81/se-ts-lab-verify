@@ -119,6 +119,13 @@ expect "unit file without the lab tag -> reported"                 0 "$(lab_path
 echo "# $LAB_TAG" > "$UNIT_DIR/se-ts-005-api.service"
 expect "unit file with the lab tag -> no report"                   "" "$(lab_paths_report)"
 
+echo "== 9. firewall signature under set -euo pipefail"
+nft(){ echo "table inet se_ts_lab_005"; }; systemctl(){ echo inactive; }
+expect "only the lab table on the host -> fw_signature still succeeds" 0 "$(bash -c "set -euo pipefail; $(declare -f nft systemctl fw_signature); NFT_NAME=se_ts_lab_005; fw_signature >/dev/null"; echo $?)"
+nft(){ printf 'table inet se_ts_lab_005\ntable inet filter\n'; }
+expect "other tables listed, the lab table left out" "firewalld=inactive ufw=inactive nftables=inactive table inet filter " "$(fw_signature)"
+unset -f nft systemctl
+
 echo
 echo "Result: PASS $P / FAIL $F"
 [[ $F -eq 0 ]]

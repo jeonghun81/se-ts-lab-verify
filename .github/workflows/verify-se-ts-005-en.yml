@@ -28,7 +28,7 @@ jobs:
           bash ci/test_gate.sh ci/fixtures/gate_ok | tee gate_test.txt
           grep -qx "gate test: PASS 12 / FAIL 0" gate_test.txt || { echo "gate self-test failed"; exit 1; }
         env:
-          UNIT_EXPECT: "60"
+          UNIT_EXPECT: "62"
   plan:
     runs-on: ubuntu-latest
     outputs:

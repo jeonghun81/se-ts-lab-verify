@@ -676,7 +676,7 @@ tc_lab_up() {   # lab 4: replies from pricing-b3 shaped to 2 Mbit/s (left over f
 fw_signature() {   # firewall state outside the lab table: services and other nft tables
   local s
   for s in firewalld ufw nftables; do printf '%s=%s ' "$s" "$(systemctl is-active "$s" 2>/dev/null || true)"; done
-  nft list tables 2>/dev/null | grep -v " $NFT_NAME\$" | sort | tr '\n' ' '
+  { nft list tables 2>/dev/null | grep -v " $NFT_NAME\$" || true; } | sort | tr '\n' ' '   # grep finds nothing on a host with no other tables
   echo
 }
 
@@ -1031,7 +1031,7 @@ status() {
   if installed; then echo "Installed: $(cat "$STATE_DIR/installed")"; else echo "Installed: no"; fi
   echo "Lab in progress: $(cat "$STATE_DIR/current" 2>/dev/null || echo none)"
   for u in "${SERVICES[@]}"; do printf '  %-24s %s\n' "$u" "$(systemctl is-active "$u" 2>/dev/null || true)"; done
-  echo "Pricing addresses on lo: $(ip -o -4 addr show dev lo 2>/dev/null | awk '{print $4}' | grep "^$NET_PREFIX\." | tr '\n' ' ')"
+  echo "Pricing addresses on lo: $(ip -o -4 addr show dev lo 2>/dev/null | awk '{print $4}' | { grep "^$NET_PREFIX\." || true; } | tr '\n' ' ')"
 }
 
 cleanup() {
