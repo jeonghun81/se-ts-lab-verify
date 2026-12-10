@@ -1,0 +1,13 @@
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] Data volume tier is 'premium'. A faster volume only makes swapping a little faster; it is not the cause here (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[31m  [FAIL] order API memory limits: memory.high=256MiB memory.max=768MiB (working set needs about 360MiB) → memory.high is below the measured working set[0m
+[31m  [FAIL] order API still takes 259.7 major page faults per second (pages read back from swap)[0m
+[31m  [FAIL] memory.events high grew by 147 during the check (the service is still pushed down to memory.high)[0m
+[31m  [FAIL] load window 1: 145 sent, 0 ok, 145 errors or timeouts, p50 21.039s p95 31.192s p99 32.956s max 33.056s, 145 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 115 sent, 0 ok, 115 errors or timeouts, p50 20.020s p95 31.255s p99 39.554s max 39.679s, 115 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 131 sent, 0 ok, 131 errors or timeouts, p50 21.052s p95 31.221s p99 39.415s max 39.454s, 131 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 137 sent, 10 ok, 127 errors or timeouts, p50 22.067s p95 39.270s p99 39.468s max 39.560s, 137 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m

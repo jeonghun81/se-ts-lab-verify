@@ -1,0 +1,4 @@
+epoch=1796879455 event=start src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup pid=7274
+epoch=1796879466 event=end src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup archive_mb=144 run_seconds=11.0 status=ok
+epoch=1796879557 event=start src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup pid=11582
+epoch=1796879568 event=end src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup archive_mb=144 run_seconds=10.8 status=ok

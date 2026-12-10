@@ -1,0 +1,336 @@
+===== lab 1
+
+[33m== Lab 1 started ==[0m
+Report: the order API freezes for a few seconds every couple of minutes. CPU usage looks low.
+App: http://127.0.0.1:8083   Data volume: /srv/se-ts-lab-003 (see: sudo bash /home/lab/lab.sh volume)
+Logs: /var/log/se-ts-003-api/access.log  /  load results: /var/log/se-ts-003-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 1
+(wait about 2 minutes for the symptoms to show)
+### 2026-12-10T05:13:19+00:00 lab1-broken
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 10.9s, status=ok[0m
+[31m  [FAIL] load window 1: 200 sent, 200 ok, 0 errors or timeouts, p50 0.010s p95 0.687s p99 0.887s max 0.948s, 0 over 1 s, 1 still waiting → p99 over 0.5 s[0m
+RESULT lab1-broken expect=1 rc=1 OK
+### 2026-12-10T05:13:36+00:00 lab1-alt-ionice
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 11.0s, status=ok[0m
+[32m  [PASS] all 2 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.010s p95 0.024s p99 0.028s max 0.050s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (7 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-alt-ionice expect=0 rc=0 OK
+### 2026-12-10T05:13:56+00:00 lab1-wrong-ioweight
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 10.9s, status=ok[0m
+[31m  [FAIL] load window 1: 200 sent, 200 ok, 0 errors or timeouts, p50 0.020s p95 0.631s p99 0.780s max 0.831s, 0 over 1 s, 1 still waiting → p99 over 0.5 s[0m
+RESULT lab1-wrong-ioweight expect=1 rc=1 OK
+### 2026-12-10T05:14:17+00:00 lab1-wrong-stop-timer
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] The backup schedule (se-ts-003-backup.timer) is stopped. Turning the backup off is not a fix[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 10.9s, status=ok[0m
+[31m  [FAIL] load window 1: 200 sent, 199 ok, 0 errors or timeouts, p50 0.010s p95 0.732s p99 1.019s max 1.070s, 2 over 1 s, 2 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+RESULT lab1-wrong-stop-timer expect=1 rc=1 OK
+### 2026-12-10T05:14:37+00:00 lab1-wrong-tier
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] Data volume tier is 'premium'. This lab's volume tier was standard from the start; a faster tier only hides a neighbor job (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 5.3s, status=ok[0m
+[31m  [FAIL] Only 1 load windows were logged during the check (2 needed, /var/log/se-ts-003-load/load.log)[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.
+RESULT lab1-wrong-tier expect=1 rc=1 OK
+### 2026-12-10T05:14:45+00:00 lab1-fixed
+== Lab 1 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] backup schedule still active[0m
+[lab] starting one backup run now and watching the order API while it runs (up to 2 minutes)
+[32m  [PASS] backup run finished: archive 144MB to /srv/se-ts-lab-003/backup in 45.2s, status=ok[0m
+[32m  [PASS] all 5 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.010s p95 0.067s p99 0.133s max 0.137s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 1 solved. Your fix is right.[0m
+  (7 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab1-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+===== lab 2
+
+[33m== Lab 2 started ==[0m
+Report: since this morning, orders are slow all the time and sometimes take seconds. CPU usage looks low.
+App: http://127.0.0.1:8083   Data volume: /srv/se-ts-lab-003 (see: sudo bash /home/lab/lab.sh volume)
+Logs: /var/log/se-ts-003-api/access.log  /  load results: /var/log/se-ts-003-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 2
+(wait about 2 minutes for the symptoms to show)
+### 2026-12-10T05:17:33+00:00 lab2-broken
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] Data volume tier is 'economy'. Requests on the economy tier take too long for this workload[0m
+[31m  [FAIL] load window 1: 200 sent, 201 ok, 0 errors or timeouts, p50 0.405s p95 0.859s p99 1.048s max 1.061s, 3 over 1 s, 7 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 2: 200 sent, 195 ok, 0 errors or timeouts, p50 0.497s p95 0.994s p99 1.098s max 1.143s, 8 over 1 s, 12 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 3: 200 sent, 203 ok, 0 errors or timeouts, p50 0.551s p95 0.963s p99 1.248s max 1.352s, 9 over 1 s, 9 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 4: 200 sent, 202 ok, 0 errors or timeouts, p50 0.447s p95 0.812s p99 0.939s max 1.150s, 1 over 1 s, 7 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+RESULT lab2-broken expect=1 rc=1 OK
+### 2026-12-10T05:18:19+00:00 lab2-wrong-restart
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] Data volume tier is 'economy'. Requests on the economy tier take too long for this workload[0m
+[31m  [FAIL] load window 1: 200 sent, 204 ok, 0 errors or timeouts, p50 0.416s p95 0.832s p99 0.969s max 1.225s, 2 over 1 s, 5 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 2: 200 sent, 192 ok, 0 errors or timeouts, p50 0.481s p95 0.980s p99 1.125s max 1.134s, 6 over 1 s, 13 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 3: 200 sent, 204 ok, 0 errors or timeouts, p50 0.502s p95 0.962s p99 1.181s max 1.248s, 9 over 1 s, 9 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 4: 200 sent, 199 ok, 0 errors or timeouts, p50 0.442s p95 0.904s p99 1.053s max 1.063s, 5 over 1 s, 10 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+RESULT lab2-wrong-restart expect=1 rc=1 OK
+### 2026-12-10T05:19:10+00:00 lab2-wrong-audit-off
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The audit log is off (--audit-mode off). The business needs the audit trail; turning it off is not a fix[0m
+[31m  [FAIL] Data volume tier is 'economy'. Requests on the economy tier take too long for this workload[0m
+[31m  [FAIL] load window 1: 200 sent, 198 ok, 0 errors or timeouts, p50 0.397s p95 0.742s p99 0.968s max 1.018s, 1 over 1 s, 9 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 2: 200 sent, 201 ok, 0 errors or timeouts, p50 0.428s p95 0.778s p99 0.892s max 1.001s, 1 over 1 s, 8 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 3: 200 sent, 200 ok, 0 errors or timeouts, p50 0.384s p95 0.695s p99 0.858s max 1.029s, 1 over 1 s, 8 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+[31m  [FAIL] load window 4: 200 sent, 203 ok, 0 errors or timeouts, p50 0.434s p95 0.843s p99 1.072s max 1.122s, 5 over 1 s, 5 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s[0m
+RESULT lab2-wrong-audit-off expect=1 rc=1 OK
+[32m[lab] volume tier is now standard. The change applies to new requests right away.[0m
+### 2026-12-10T05:20:19+00:00 lab2-fixed
+== Lab 2 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.010s p95 0.010s p99 0.018s max 0.018s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 2 solved. Your fix is right.[0m
+  (5 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab2-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+===== lab 3
+
+[33m== Lab 3 started ==[0m
+Report: the order API has become very slow and many requests time out. The data disk looks busy. CPU usage looks low.
+App: http://127.0.0.1:8083   Data volume: /srv/se-ts-lab-003 (see: sudo bash /home/lab/lab.sh volume)
+Logs: /var/log/se-ts-003-api/access.log  /  load results: /var/log/se-ts-003-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 3
+(wait about 2 minutes for the symptoms to show)
+### 2026-12-10T05:23:22+00:00 lab3-broken
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[31m  [FAIL] order API memory limits: memory.high=256MiB memory.max=768MiB (working set needs about 360MiB) → memory.high is below the measured working set[0m
+[31m  [FAIL] order API still takes 127.8 major page faults per second (pages read back from swap)[0m
+[31m  [FAIL] memory.events high grew by 65 during the check (the service is still pushed down to memory.high)[0m
+[31m  [FAIL] load window 1: 121 sent, 0 ok, 120 errors or timeouts, p50 20.020s p95 27.177s p99 39.609s max 39.710s, 120 over 1 s, 299 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 132 sent, 0 ok, 133 errors or timeouts, p50 22.047s p95 31.253s p99 39.599s max 39.750s, 133 over 1 s, 298 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 134 sent, 0 ok, 134 errors or timeouts, p50 21.075s p95 39.332s p99 39.506s max 39.620s, 134 over 1 s, 298 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 130 sent, 0 ok, 128 errors or timeouts, p50 21.011s p95 31.226s p99 39.374s max 39.471s, 128 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab3-broken expect=1 rc=1 OK
+### 2026-12-10T05:23:56+00:00 lab3-wrong-tier
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[31m  [FAIL] Data volume tier is 'premium'. A faster volume only makes swapping a little faster; it is not the cause here (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[31m  [FAIL] order API memory limits: memory.high=256MiB memory.max=768MiB (working set needs about 360MiB) → memory.high is below the measured working set[0m
+[31m  [FAIL] order API still takes 259.7 major page faults per second (pages read back from swap)[0m
+[31m  [FAIL] memory.events high grew by 147 during the check (the service is still pushed down to memory.high)[0m
+[31m  [FAIL] load window 1: 145 sent, 0 ok, 145 errors or timeouts, p50 21.039s p95 31.192s p99 32.956s max 33.056s, 145 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 115 sent, 0 ok, 115 errors or timeouts, p50 20.020s p95 31.255s p99 39.554s max 39.679s, 115 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 131 sent, 0 ok, 131 errors or timeouts, p50 21.052s p95 31.221s p99 39.415s max 39.454s, 131 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 137 sent, 10 ok, 127 errors or timeouts, p50 22.067s p95 39.270s p99 39.468s max 39.560s, 137 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab3-wrong-tier expect=1 rc=1 OK
+### 2026-12-10T05:24:54+00:00 lab3-wrong-unlimited
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[31m  [FAIL] order API memory limits: memory.high=max memory.max=max (working set needs about 360MiB) → no memory limit (memory.max=max): the safety net is gone[0m
+[31m  [FAIL] order API still takes 218.5 major page faults per second (pages read back from swap)[0m
+[32m  [PASS] memory.events high did not grow during the check[0m
+[31m  [FAIL] load window 1: 122 sent, 0 ok, 122 errors or timeouts, p50 22.051s p95 38.588s p99 39.559s max 39.588s, 122 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 128 sent, 0 ok, 128 errors or timeouts, p50 22.038s p95 38.543s p99 39.711s max 39.753s, 128 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 140 sent, 0 ok, 140 errors or timeouts, p50 22.070s p95 39.606s p99 39.689s max 39.724s, 140 over 1 s, 300 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 139 sent, 29 ok, 111 errors or timeouts, p50 21.213s p95 31.231s p99 39.483s max 39.488s, 140 over 1 s, 299 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab3-wrong-unlimited expect=1 rc=1 OK
+### 2026-12-10T05:26:46+00:00 lab3-wrong-swapoff
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[31m  [FAIL] The lab swap file was turned off. Without swap, a too-low memory.high throttles the app instead; the cause stays (turn it back on: sudo bash /home/lab/lab.sh start 3)[0m
+[31m  [FAIL] order API memory limits: memory.high=256MiB memory.max=768MiB (working set needs about 360MiB) → memory.high is below the measured working set[0m
+[32m  [PASS] order API major page faults: 0.0/s (under 20/s)[0m
+[31m  [FAIL] memory.events high grew by 576 during the check (the service is still pushed down to memory.high)[0m
+[31m  [FAIL] load window 1: 116 sent, 0 ok, 117 errors or timeouts, p50 20.018s p95 20.020s p99 20.021s max 20.021s, 117 over 1 s, 299 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 135 sent, 0 ok, 143 errors or timeouts, p50 20.020s p95 39.612s p99 39.751s max 39.760s, 143 over 1 s, 291 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 133 sent, 0 ok, 131 errors or timeouts, p50 20.019s p95 39.702s p99 39.752s max 39.754s, 131 over 1 s, 293 still waiting → requests not sent (backlog) errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 135 sent, 0 ok, 128 errors or timeouts, p50 20.019s p95 39.623s p99 39.693s max 39.743s, 128 over 1 s, 300 still waiting → requests not sent (backlog) sent requests did not finish in the window errors or timeouts p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab3-wrong-swapoff expect=1 rc=1 OK
+### 2026-12-10T05:28:10+00:00 lab3-fixed
+== Lab 3 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] lab swap still on (the fix must work with swap present)[0m
+[32m  [PASS] order API memory limits: memory.high=512MiB memory.max=768MiB (working set needs about 360MiB)[0m
+[32m  [PASS] order API major page faults: 0.0/s (under 20/s)[0m
+[32m  [PASS] memory.events high did not grow during the check[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.009s p95 0.010s p99 0.018s max 0.018s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 3 solved. Your fix is right.[0m
+  (9 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+RESULT lab3-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+===== lab 4
+
+[33m== Lab 4 started ==[0m
+Report: since yesterday's deploy, orders are slow and freeze for a second or more. CPU usage looks low.
+App: http://127.0.0.1:8083   Data volume: /srv/se-ts-lab-003 (see: sudo bash /home/lab/lab.sh volume)
+Logs: /var/log/se-ts-003-api/access.log  /  load results: /var/log/se-ts-003-load/load.log
+Collect evidence, find the cause, fix it, then run:  sudo bash /home/lab/lab.sh check 4
+(wait about 2 minutes for the symptoms to show)
+### 2026-12-10T05:30:56+00:00 lab4-broken
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The running order API uses --audit-mode sync (expected batch). If you changed api.env, restart se-ts-003-api[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] audit log is still written (555 KiB during the check)[0m
+[31m  [FAIL] load window 1: 200 sent, 213 ok, 0 errors or timeouts, p50 2.805s p95 4.705s p99 5.035s max 5.197s, 133 over 1 s, 35 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 200 sent, 203 ok, 0 errors or timeouts, p50 2.657s p95 3.042s p99 3.129s max 3.300s, 123 over 1 s, 32 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 200 sent, 197 ok, 0 errors or timeouts, p50 2.629s p95 2.985s p99 3.150s max 3.207s, 117 over 1 s, 35 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 200 sent, 200 ok, 0 errors or timeouts, p50 2.644s p95 2.947s p99 3.183s max 3.225s, 120 over 1 s, 35 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab4-broken expect=1 rc=1 OK
+### 2026-12-10T05:31:42+00:00 lab4-wrong-audit-off
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The audit log is off (--audit-mode off). The business needs the audit trail; turning it off is not a fix[0m
+[32m  [PASS] data volume tier: standard[0m
+[31m  [FAIL] No audit lines were written during the check (/srv/se-ts-lab-003/orders/audit.log)[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.009s p95 0.010s p99 0.013s max 0.014s, 0 over 1 s, 1 still waiting[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.
+RESULT lab4-wrong-audit-off expect=1 rc=1 OK
+### 2026-12-10T05:32:32+00:00 lab4-wrong-tier
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The running order API uses --audit-mode sync (expected batch). If you changed api.env, restart se-ts-003-api[0m
+[31m  [FAIL] Data volume tier is 'premium'. A faster volume only hides the extra fsync calls (put it back: sudo bash /home/lab/lab.sh volume tier standard)[0m
+[32m  [PASS] audit log is still written (567 KiB during the check)[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.128s p95 0.170s p99 0.175s max 0.176s, 0 over 1 s, 2 still waiting[0m
+
+[31mResult: not solved yet (2 checks failed).[0m
+  Note: if you just changed a setting, make sure you restarted the service, then run check again.
+RESULT lab4-wrong-tier expect=1 rc=1 OK
+### 2026-12-10T05:33:10+00:00 lab4-config-only
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[31m  [FAIL] The running order API uses --audit-mode sync (expected batch). If you changed api.env, restart se-ts-003-api[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] audit log is still written (578 KiB during the check)[0m
+[31m  [FAIL] load window 1: 200 sent, 170 ok, 0 errors or timeouts, p50 0.899s p95 2.953s p99 3.166s max 3.189s, 84 over 1 s, 32 still waiting → sent requests did not finish in the window p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 2: 200 sent, 198 ok, 0 errors or timeouts, p50 2.653s p95 2.946s p99 3.082s max 3.143s, 118 over 1 s, 34 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 3: 200 sent, 200 ok, 0 errors or timeouts, p50 2.654s p95 3.055s p99 3.169s max 3.237s, 120 over 1 s, 34 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+[31m  [FAIL] load window 4: 200 sent, 199 ok, 0 errors or timeouts, p50 2.689s p95 3.077s p99 3.237s max 3.319s, 119 over 1 s, 35 still waiting → p99 over 0.5 s slowest over 1.0 s requests over 1 s responses are piling up[0m
+RESULT lab4-config-only expect=1 rc=1 OK
+### 2026-12-10T05:34:21+00:00 lab4-fixed
+== Lab 4 self-check (about 1 to 3 min) ==
+[32m  [PASS] order API service running[0m
+[32m  [PASS] load generator running[0m
+[32m  [PASS] running audit mode: batch[0m
+[32m  [PASS] data volume tier: standard[0m
+[32m  [PASS] audit log is still written (597 KiB during the check)[0m
+[32m  [PASS] all 4 load windows met the goal (no errors, p99 under 0.5s, none over 1.0s): last 200 sent, 200 ok, 0 errors or timeouts, p50 0.010s p95 0.010s p99 0.014s max 0.018s, 0 over 1 s, 1 still waiting[0m
+
+[32m  ____                                 _ _ [0m
+[32m / ___| _   _  ___ ___ ___  ___ ___  | | |[0m
+[32m \___ \| | | |/ __/ __/ _ \/ __/ __| | | |[0m
+[32m  ___) | |_| | (_| (_|  __/\__ \__ \ |_|_|[0m
+[32m |____/ \__,_|\___\___\___||___/___/ (_|_)[0m
+
+[32m  Success!!  Lab 4 solved. Your fix is right.[0m
+  (6 checks passed) Compare your cause write-up with the answer key too. Before the next lab: sudo bash /home/lab/lab.sh reset
+[32m  All 4 labs solved. Clean up: sudo bash /home/lab/lab.sh cleanup, then restore the VM snapshot[0m
+RESULT lab4-fixed expect=0 rc=0 OK
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+===== start 3 with an untagged 40-memory.conf placed after setup
+[31m  drop-in without the lab tag, or a link: /etc/systemd/system/se-ts-003-api.service.d/40-memory.conf[0m
+[31m[lab] Files not created by the lab are in lab paths, so nothing was changed. Check the files above.[0m
+RESULT own-start3-unmarked expect=2 rc=2 OK
+===== no check when the lab number differs
+[31m[lab] The lab in progress is '1'. To check lab 2, first run: sudo bash /home/lab/lab.sh start 2[0m
+RESULT wrong-number expect=2 rc=2 OK
+[32m[lab] back to the normal state (all lab services stopped, volume tier standard).[0m
+===== reset also removes a persistent set-property
+RESULT reset-removes-setprop expect=0 rc=0 OK
+===== reset leaves no lab swap
+RESULT reset-no-swap expect=0 rc=0 OK
+DRIVE-DONE
+drive rc=0

@@ -1,0 +1,38 @@
+$ systemctl cat se-ts-003-backup
+# /etc/systemd/system/se-ts-003-backup.service
+# SE-TS-003 lab
+[Unit]
+Description=SE-TS-003 lab catalog backup (training only)
+RequiresMountsFor=/srv/se-ts-lab-003
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/se-ts-lab-003/backup.env
+ExecStart=/opt/se-ts-lab-003/backup_job.sh
+User=se-ts-lab-003
+Group=se-ts-lab-003
+LogsDirectory=se-ts-003-backup
+
+# /etc/systemd/system/se-ts-003-backup.service.d/50-io-limit.conf
+[Service]
+# limit the catalog backup on the order data volume
+IOReadBandwidthMax=/srv/se-ts-lab-003 6M
+IOWriteBandwidthMax=/srv/se-ts-lab-003 6M
+$ systemctl show -p IOReadBandwidthMax -p IOWriteBandwidthMax
+IOReadBandwidthMax=/srv/se-ts-lab-003 6000000
+IOWriteBandwidthMax=/srv/se-ts-lab-003 6000000
+epoch=1796879682 event=end src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup archive_mb=144 run_seconds=5.3 status=ok
+epoch=1796879686 event=start src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup pid=17727
+epoch=1796879731 event=end src=/srv/se-ts-lab-003/catalog dest=/srv/se-ts-lab-003/backup archive_mb=144 run_seconds=45.2 status=ok
+epoch=1796879625 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.014 p95_s=0.029 p99_s=0.038 max_s=0.048 slow1s=0
+epoch=1796879635 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.024 p99_s=0.028 max_s=0.050 slow1s=0
+epoch=1796879645 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.020 p95_s=0.631 p99_s=0.780 max_s=0.831 slow1s=0
+epoch=1796879655 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.067 p99_s=0.168 max_s=0.218 slow1s=0
+epoch=1796879665 window_s=10.0 target_rps=20 offered=200 sent=200 ok=199 error=0 timeout=0 skipped=0 inflight=2 p50_s=0.010 p95_s=0.732 p99_s=1.019 max_s=1.070 slow1s=2
+epoch=1796879675 window_s=10.0 target_rps=20 offered=200 sent=200 ok=201 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.065 p99_s=0.164 max_s=0.166 slow1s=0
+epoch=1796879685 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.006 p95_s=0.159 p99_s=0.208 max_s=0.218 slow1s=0
+epoch=1796879695 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.036 p99_s=0.045 max_s=0.049 slow1s=0
+epoch=1796879705 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.026 p99_s=0.043 max_s=0.044 slow1s=0
+epoch=1796879715 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.059 p99_s=0.082 max_s=0.120 slow1s=0
+epoch=1796879725 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.066 p99_s=0.095 max_s=0.133 slow1s=0
+epoch=1796879735 window_s=10.0 target_rps=20 offered=200 sent=200 ok=200 error=0 timeout=0 skipped=0 inflight=1 p50_s=0.010 p95_s=0.067 p99_s=0.133 max_s=0.137 slow1s=0

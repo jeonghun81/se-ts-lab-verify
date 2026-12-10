@@ -1,0 +1,22 @@
+$ strace -c -f -e trace=fsync,write -p 47624   (10 s)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 93.00    5.876986        2630      2234           fsync
+  7.00    0.442093         183      2413           write
+------ ----------- ----------- --------- --------- ----------------
+100.00    6.319079        1359      4647           total
+$ grep -n "" api.env
+1:# order API settings (after a change: systemctl restart se-ts-003-api)
+2:# DATA_DIR  : order journal and audit log (on the data volume /srv/se-ts-lab-003)
+3:# AUDIT_MODE: batch (audit lines buffered, one fsync per second)
+4:#             sync  (fsync after every audit line, 20 per order)
+5:#             off   (no audit log; the audit log is required by the business)
+6:# (deploy 2026-12-08: AUDIT_MODE=sync turned on to debug the audit trail, ticket DEV-4410)
+7:# INDEX_MB  : in-memory product index size (MB)
+8:DATA_DIR=/srv/se-ts-lab-003/orders
+9:AUDIT_MODE=sync
+10:INDEX_MB=300
+$ tail -3 audit.log
+1796880656.042319 audit order step=0 actor=order-api result=ok
+1796880655.997464 audit order step=0 actor=order-api result=ok
+1796880655.944729 audit order step=0 actor=order-api result=ok

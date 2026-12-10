@@ -1,0 +1,37 @@
+$ systemctl cat se-ts-003-api
+# /etc/systemd/system/se-ts-003-api.service
+# SE-TS-003 lab
+[Unit]
+Description=SE-TS-003 lab order API (training only)
+RequiresMountsFor=/srv/se-ts-lab-003
+
+[Service]
+EnvironmentFile=/etc/se-ts-lab-003/api.env
+ExecStart=/usr/bin/python3 /opt/se-ts-lab-003/order_api_lab.py --host 127.0.0.1 --port 8083 --data-dir ${DATA_DIR} --audit-mode ${AUDIT_MODE} --index-mb ${INDEX_MB}
+User=se-ts-lab-003
+Group=se-ts-lab-003
+LogsDirectory=se-ts-003-api
+MemoryAccounting=yes
+Restart=always
+RestartSec=2
+
+# /etc/systemd/system/se-ts-003-api.service.d/40-memory.conf
+# SE-TS-003 lab: order API memory limit (set from the usage measured at rollout, product index 300MB)
+[Service]
+MemoryMax=768M
+# SE-TS-003 lab: memory cost review (soft limit added, ticket OPS-2291)
+MemoryHigh=256M
+$ systemctl show se-ts-003-api -p MemoryHigh -p MemoryMax
+MemoryHigh=268435456
+MemoryMax=805306368
+$ grep -E 'VmRSS|VmSwap' /proc/<pid>/status
+VmRSS:	  244128 kB
+VmSwap:	  105612 kB
+$ vmstat 1 5
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0 182820 1038016   7368 1117072  106  229  2045  2843 1744    4  2  2 63 34  0  0
+ 0  1 184812 1038576   7368 1117044  856 2008   864  2039 2957 4949  0  2 73 26  0  0
+ 0  2 185576 1038128   7368 1116968  876  768   888   815 2427 4406  0  2 72 26  0  0
+ 0  1 186632 1038156   7368 1116864  904 1064   912  1075 2753 4642  0  1 74 25  0  0
+ 0  1 187856 1038408   7368 1116864  860 1232   864  1272 2424 4305  0  1 73 26  0  0

@@ -1,0 +1,21 @@
+Only these assets created by this lab will be removed (install record: /var/lib/se-ts-lab-003/manifest):
+  - dir /var/lib/se-ts-lab-003
+  - user se-ts-lab-003
+  - dir /opt/se-ts-lab-003
+  - dir /etc/se-ts-lab-003
+  - unit /etc/systemd/system/se-ts-003-api.service
+  - unit /etc/systemd/system/se-ts-003-load.service
+  - unit /etc/systemd/system/se-ts-003-backup.service
+  - unit /etc/systemd/system/se-ts-003-backup.timer
+  - logname se-ts-003-api
+  - logname se-ts-003-load
+  - logname se-ts-003-backup
+  - module scsi_debug
+  - dir /srv/se-ts-lab-003
+  - the lab swap file /srv/se-ts-lab-003/swapfile (if lab 3 left it on)
+Not removed: installed or upgraded packages (list kept as /root/se-ts-lab-003-pkgs.changed.<time>.txt) and drop-ins you created
+To get the VM fully back to its earlier state, restore the VM snapshot after the cleanup.
+[lab] Package change list saved as /root/se-ts-lab-003-pkgs.changed.20261210-053537.txt.
+[33m  [lab] left drop-ins you created in place (they will affect the next lab): /etc/systemd/system/se-ts-003-api.service.d/90-student.conf [0m
+[33m  [lab] left drop-ins you created in place (they will affect the next lab): /etc/systemd/system.control/se-ts-003-api.service.d/60-other.conf [0m
+[32m[lab] Lab assets removed. Packages were left in place.[0m
