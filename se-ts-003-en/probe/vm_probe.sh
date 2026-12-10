@@ -15,5 +15,5 @@ qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 4096 -drive file
   -netdev user,id=n0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=n0 -display none -serial file:"$W/console.log" -daemonize
 S="ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i key -p 2222 lab@127.0.0.1"
 for i in $(seq 90); do $S 'test -f /run/seed-done' 2>/dev/null && break; sleep 5; done
-scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i key -P 2222 "$B/probe.sh" lab@127.0.0.1:~/
+scp -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i key -P 2222 "$B/probe.sh" "$B/lat.py" lab@127.0.0.1:~/
 $S 'sudo bash ~/probe.sh' | tee ../out/probe_$OS.txt
